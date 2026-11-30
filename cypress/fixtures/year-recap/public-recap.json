@@ -1,0 +1,38 @@
+{
+  "year": 2026,
+  "displayName": "Ada Maker",
+  "persona": "print-farm",
+  "topMaterial": "PETG",
+  "printCount": 142,
+  "printHours": 610.4,
+  "filamentGrams": 18250,
+  "filamentMeters": 6020,
+  "successRate": 92.3,
+  "busiestMonth": 11,
+  "palette": [
+    {
+      "hex": "#1f6feb",
+      "name": "Galaxy Blue",
+      "grams": 4200
+    },
+    {
+      "hex": "#f2f2f2",
+      "name": "Jade White",
+      "grams": 3900
+    },
+    {
+      "hex": "#111111",
+      "name": "Black",
+      "grams": 3100
+    }
+  ],
+  "badges": [
+    {
+      "key": "prints-logged",
+      "tier": 3
+    }
+  ],
+  "printsByMonth": [8, 10, 12, 9, 14, 11, 7, 13, 15, 18, 25, 0],
+  "featuredPrint": null,
+  "version": 3
+}

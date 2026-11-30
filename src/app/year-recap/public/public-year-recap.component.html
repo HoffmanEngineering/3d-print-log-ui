@@ -1,0 +1,100 @@
+@switch (state().phase) {
+  @case ('loading') {
+    <div class="page app-skeleton-immediate" aria-busy="true">
+      <p class="visually-hidden" role="status">Loading this year in prints</p>
+      <div class="column loading">
+        <app-skeleton width="50%" height="1rem" />
+        <app-skeleton width="90%" height="3rem" radius="8px" />
+        <app-skeleton width="70%" height="1.5rem" />
+      </div>
+    </div>
+  }
+  @case ('missing') {
+    <app-not-found />
+  }
+  @case ('error') {
+    <div class="page page--message" data-cy="recap-public-error">
+      <app-empty-state
+        icon="cloud_off"
+        heading="This year in prints didn't load"
+        message="Check your connection, then try again."
+      >
+        <button mat-flat-button color="primary" type="button" (click)="retry()">
+          Try again
+        </button>
+      </app-empty-state>
+    </div>
+  }
+  @case ('ready') {
+    @if (recap(); as r) {
+      <article class="page">
+        <div class="column">
+          <header class="masthead">
+            <div class="masthead__text">
+              <p class="masthead__context">3D Print Log</p>
+              <h1 class="masthead__title">
+                {{ r.displayName }}'s {{ r.year }} in prints
+              </h1>
+              <p class="masthead__summary">
+                {{ compact(r.printHours) }} hours of printing and
+                {{ mass(r.filamentGrams) }} of filament, logged on 3D Print Log.
+              </p>
+            </div>
+          </header>
+
+          @if (slides(); as s) {
+            <app-recap-totals-slide [recap]="s" layout="page" />
+            @if (hasRhythm()) {
+              <app-recap-rhythm-slide [recap]="s" layout="page" />
+            }
+            @if (r.palette.length) {
+              <app-recap-palette-slide [recap]="s" layout="page" />
+            }
+            @if (r.badges.length) {
+              <app-recap-badges-slide [recap]="s" layout="page" />
+            }
+            <app-recap-persona-slide [recap]="s" layout="page" />
+          }
+
+          @if (r.featuredPrint; as print) {
+            <section
+              class="featured"
+              data-cy="recap-public-featured"
+              aria-labelledby="recap-featured-heading"
+            >
+              <p class="featured__context" id="recap-featured-heading">
+                Print of the year
+              </p>
+              <a class="featured__link" [routerLink]="['/prints', print.id]">
+                <app-recap-print-thumb
+                  class="featured__thumb"
+                  [thumbnailUrl]="print.thumbnailUrl"
+                  [alt]="print.title || 'Print of the year'"
+                />
+                <span class="featured__title">{{
+                  print.title || 'Untitled print'
+                }}</span>
+              </a>
+            </section>
+          }
+
+          <section class="cta">
+            <h2 class="cta__title">Keep a record of every print you make.</h2>
+            <p class="cta__body">
+              3D Print Log captures your prints from the slicer you already use:
+              times, filament, photos and what came off the bed.
+            </p>
+            <a
+              mat-flat-button
+              color="primary"
+              routerLink="/welcome"
+              data-cy="recap-public-cta"
+              (click)="signUpClicked()"
+              >Log your prints, free</a
+            >
+          </section>
+        </div>
+      </article>
+    }
+  }
+}

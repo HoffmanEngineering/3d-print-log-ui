@@ -41,7 +41,7 @@ export type SeoResult =
   | { kind: 'not-found' }
   | { kind: 'error'; reason: string };
 
-const KINDS: readonly SeoKind[] = ['print', 'project', 'profile'];
+const KINDS: readonly SeoKind[] = ['print', 'project', 'profile', 'recap'];
 
 /** The longest the Worker keeps a /seo answer, whatever the API says. */
 export const MAX_SEO_CACHE_SECONDS = 300;

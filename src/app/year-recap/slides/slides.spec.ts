@@ -5,6 +5,7 @@ import { of, Subject, throwError } from 'rxjs';
 import { AchievementService } from '../../core/services/achievement.service';
 import { AchievementCategory } from '../../core/types/achievement';
 import { YearRecap } from '../../core/types/year-recap';
+import { PERSONAS, PersonaKey } from '../personas';
 import { fullStats, lightStats, recap } from '../testing/recap-fixtures';
 import { BadgesSlideComponent } from './badges-slide/badges-slide.component';
 import { CommunitySlideComponent } from './community-slide/community-slide.component';
@@ -184,6 +185,25 @@ describe('recap slides', () => {
     expect(el.querySelector('img')?.getAttribute('src')).toContain(
       'assets/year-recap/personas/material-purist.svg'
     );
+  });
+
+  it('persona speaks about the maker, not to them, on the public page', () => {
+    for (const key of Object.keys(PERSONAS)) {
+      TestBed.resetTestingModule();
+      const { text } = render(
+        PersonaSlideComponent,
+        recap({ persona: key }),
+        'page'
+      );
+      expect(text, key).not.toMatch(/you(r)?/i);
+      expect(text, key).toContain(PERSONAS[key as PersonaKey].pageDescription);
+    }
+    TestBed.resetTestingModule();
+    const story = render(
+      PersonaSlideComponent,
+      recap({ persona: 'marathoner' })
+    );
+    expect(story.text).toContain(PERSONAS.marathoner.description);
   });
 
   it('community: together line and percentiles only when present', () => {

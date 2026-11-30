@@ -131,6 +131,14 @@ export const appRoutes: Routes = [
     canActivate: [authGuard],
   },
   {
+    // A public year recap. No guard and no resolver: logged-out visitors must see it.
+    path: 'recap/:year/:slug',
+    loadComponent: () =>
+      import('./year-recap/public/public-year-recap.component').then(
+        (m) => m.PublicYearRecapComponent
+      ),
+  },
+  {
     // Year in Prints: the yearly recap story. Not preloaded; it is reached from a banner or email.
     path: 'year',
     loadChildren: () =>

@@ -19,6 +19,18 @@ describe('matchSeoRoute', () => {
     ['/users/7/', 'profile', '7', '/api/Users/7/seo'],
     ['/users/7/achievements', 'profile', '7', '/api/Users/7/seo'],
     ['/users/7/achievements/', 'profile', '7', '/api/Users/7/seo'],
+    [
+      '/recap/2026/abc123def4',
+      'recap',
+      'abc123def4',
+      '/api/YearRecaps/public/abc123def4/seo',
+    ],
+    [
+      '/recap/2026/abc123def4/',
+      'recap',
+      'abc123def4',
+      '/api/YearRecaps/public/abc123def4/seo',
+    ],
   ])('%s is a %s page', (path, kind, id, seoPath) => {
     expect(matchSeoRoute(path)).toEqual({ kind, id, seoPath });
   });
@@ -51,6 +63,17 @@ describe('matchSeoRoute', () => {
     '/users/not-found',
     '/printers/1',
     '/docs/prints',
+    '/recap',
+    '/recap/2026',
+    '/recap/2026/',
+    '/recap/2026/ABC',
+    '/recap/2026/ABC123DEF4',
+    '/recap/2026/abc123def',
+    '/recap/2026/abc123def45',
+    '/recap/2026/abc-23def4',
+    '/recap/1999/abc123def4',
+    '/recap/26/abc123def4',
+    '/recap/2026/abc123def4/edit',
     // A numeric id with more digits than a 64-bit id can hold is not an id.
     '/prints/99999999999999999999',
   ])('%s passes through', (path) => {

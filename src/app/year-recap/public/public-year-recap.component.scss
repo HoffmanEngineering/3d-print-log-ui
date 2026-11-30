@@ -1,0 +1,134 @@
+// The story's build plate as a page: same layer lines and colors, one readable column.
+
+:host {
+  display: block;
+}
+
+.page {
+  min-block-size: 100%;
+  color: var(--app-recap-ink);
+  background-color: var(--app-recap-plate);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 5px,
+    var(--app-recap-layer) 5px 6px
+  );
+}
+
+// On the app's own background, as the not-found page is: the plate stopped partway down the
+// screen and left a seam.
+.page--message {
+  display: grid;
+  place-items: center;
+  min-block-size: 60dvh;
+  padding: 2rem 1.25rem;
+  color: inherit;
+  background: none;
+}
+
+.column {
+  inline-size: min(100%, 40rem);
+  margin-inline: auto;
+  padding: 2rem 1.25rem 3rem;
+}
+
+.loading {
+  display: grid;
+  gap: 1rem;
+}
+
+.masthead {
+  padding-block-end: 1.5rem;
+  border-block-end: 1px solid var(--app-recap-track);
+}
+
+.masthead__context {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--app-recap-accent);
+}
+
+.masthead__title {
+  margin: 0.25rem 0 0;
+  font-size: clamp(1.75rem, 1.25rem + 2.5vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.masthead__summary {
+  margin: 0.5rem 0 0;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  color: var(--app-recap-muted);
+}
+
+.featured {
+  display: grid;
+  gap: 0.75rem;
+  padding-block: 2.5rem;
+  border-block-end: 1px solid var(--app-recap-track);
+}
+
+.featured__context {
+  margin: 0;
+  font-weight: 500;
+  color: var(--app-recap-accent);
+}
+
+.featured__link {
+  display: grid;
+  gap: 0.75rem;
+  color: inherit;
+  text-decoration: none;
+
+  &:hover .featured__title,
+  &:focus-visible .featured__title {
+    text-decoration: underline;
+  }
+}
+
+.featured__thumb {
+  inline-size: min(100%, 22rem);
+}
+
+.featured__title {
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.cta {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+  padding-block-start: 2.5rem;
+}
+
+.cta__title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.cta__body {
+  margin: 0;
+  max-inline-size: 36ch;
+  line-height: 1.5;
+  color: var(--app-recap-muted);
+}
+
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

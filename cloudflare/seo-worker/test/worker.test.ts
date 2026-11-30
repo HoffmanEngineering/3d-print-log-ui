@@ -7,7 +7,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import worker from '../src/index';
 import type { Env } from '../src/env';
 import shell from './fixtures/app-shell.html?raw';
-import { clone, PRINT_SEO, PROFILE_SEO, PROJECT_SEO } from './samples';
+import {
+  clone,
+  PRINT_SEO,
+  PROFILE_SEO,
+  PROJECT_SEO,
+  RECAP_SEO,
+} from './samples';
 
 const SITE = 'https://www.3dprintlog.com';
 const API = 'https://api.3dprintlog.com';
@@ -826,3 +832,56 @@ function jsonLd(html: string): Record<string, unknown> {
   if (!match) throw new Error('no JSON-LD');
   return JSON.parse(match[1]!) as Record<string, unknown>;
 }
+
+describe('a public year recap', () => {
+  /** A slug no other test uses: ten lowercase letters and digits. */
+  const freshSlug = () => `r${String(freshId()).padStart(9, '0')}`;
+
+  it('reads the recap /seo and writes its tags', async () => {
+    const slug = freshSlug();
+    const seo = clone(RECAP_SEO);
+    seo.canonicalUrl = `${SITE}/recap/2026/${slug}`;
+    const mock = mockFetch({ api: json(seo) });
+    const res = await run(`/recap/2026/${slug}`);
+    const html = await res.text();
+
+    expect(mock.apiCalls().map((c) => new URL(c.url).pathname)).toEqual([
+      `/api/YearRecaps/public/${slug}/seo`,
+    ]);
+    expect(res.status).toBe(200);
+    expect(html).toContain(
+      '<title>Ada Maker&#39;s 2026 in prints | 3D Print Log</title>'
+    );
+    expect(metaContent(html, 'property', 'og:image')).toBe(
+      'https://api.3dprintlog.com/api/YearRecaps/public/abc123def4/social-image?v=3'
+    );
+    expect(metaContent(html, 'property', 'og:type')).toBe('article');
+    expect(html).toContain(
+      `<link rel="canonical" href="${SITE}/recap/2026/${slug}">`
+    );
+    expect(html).toContain('"@type":"WebPage"');
+  });
+
+  it('leaves a private or missing recap noindex', async () => {
+    const mock = mockFetch({
+      api: new Response(JSON.stringify({ title: 'Not Found', status: 404 }), {
+        status: 404,
+        headers: { 'content-type': 'application/problem+json' },
+      }),
+    });
+    const res = await run(`/recap/2026/${freshSlug()}`);
+    const html = await res.text();
+    expect(mock.apiCalls()).toHaveLength(1);
+    expect(res.status).toBe(404);
+    expect(count(html, /<meta name="robots" content="noindex">/)).toBe(1);
+  });
+
+  it.each(['/recap/2026', '/recap/2026/ABC123DEF4'])(
+    '%s goes straight to the origin',
+    async (path) => {
+      const mock = mockFetch();
+      await run(path);
+      expect(mock.apiCalls()).toHaveLength(0);
+    }
+  );
+});

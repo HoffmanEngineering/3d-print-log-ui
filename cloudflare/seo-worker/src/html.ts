@@ -84,7 +84,13 @@ export function jsonLdFor(seo: SeoMetadata): Record<string, unknown> {
     : {};
   return {
     '@context': 'https://schema.org',
-    '@type': seo.type === 'print' ? 'CreativeWork' : 'CollectionPage',
+    // A recap is one person's year on one page; projects are collections of prints.
+    '@type':
+      seo.type === 'print'
+        ? 'CreativeWork'
+        : seo.type === 'recap'
+          ? 'WebPage'
+          : 'CollectionPage',
     name,
     headline: name,
     ...description,

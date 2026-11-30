@@ -1,4 +1,4 @@
-export type SeoKind = 'print' | 'project' | 'profile';
+export type SeoKind = 'print' | 'project' | 'profile' | 'recap';
 
 export interface SeoRoute {
   kind: SeoKind;
@@ -13,6 +13,9 @@ export interface SeoRoute {
 const DIGITS = '([0-9]{1,19})';
 const GUID =
   '([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})';
+
+// A public year recap: the year, then the API's 10-character slug of lowercase letters and digits.
+const RECAP = new RegExp('^/recap/(?:20[0-9]{2})/([a-z0-9]{10})/?$');
 
 const ROUTES: { pattern: RegExp; kind: SeoKind; api: string }[] = [
   {
@@ -39,6 +42,11 @@ const ROUTES: { pattern: RegExp; kind: SeoKind; api: string }[] = [
  * a query string such as `?utm_source=…` does not change which page it is.
  */
 export function matchSeoRoute(pathname: string): SeoRoute | null {
+  const recap = RECAP.exec(pathname);
+  if (recap) {
+    const id = recap[1]!;
+    return { kind: 'recap', id, seoPath: `/api/YearRecaps/public/${id}/seo` };
+  }
   for (const route of ROUTES) {
     const match = route.pattern.exec(pathname);
     if (match) {

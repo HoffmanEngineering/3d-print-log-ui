@@ -8,8 +8,8 @@ import { Observable, of } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import { environment } from 'src/environments/environment';
 
-/** `print`, `project` or `profile`: the kinds of public page the API describes. */
-export type SeoPageType = 'print' | 'project' | 'profile';
+/** `print`, `project`, `profile` or `recap`: the kinds of public page the API describes. */
+export type SeoPageType = 'print' | 'project' | 'profile' | 'recap';
 
 /**
  * The API's `SeoMetadataDto` (`GET /api/{Prints,Projects,Users}/{id}/seo`), after validation.
@@ -56,7 +56,12 @@ export const SEO_PENDING = { kind: 'pending' } as const;
 export type SeoLookupState = SeoLookup | typeof SEO_PENDING;
 
 const UNAVAILABLE: SeoLookup = { kind: 'unavailable' };
-const PAGE_TYPES: readonly SeoPageType[] = ['print', 'project', 'profile'];
+const PAGE_TYPES: readonly SeoPageType[] = [
+  'print',
+  'project',
+  'profile',
+  'recap',
+];
 
 /**
  * The route-not-found 404 of an API that has no `/seo` endpoint carries this detail
@@ -82,6 +87,13 @@ export class SeoService {
 
   forUser(userId: number): Observable<SeoLookup> {
     return this.lookup(`/api/Users/${userId}/seo`);
+  }
+
+  /** A public year recap, by its slug (`/recap/:year/:slug`). */
+  forRecap(slug: string): Observable<SeoLookup> {
+    return this.lookup(
+      `/api/YearRecaps/public/${encodeURIComponent(slug)}/seo`
+    );
   }
 
   /** Never errors: every failure is `unavailable`. */

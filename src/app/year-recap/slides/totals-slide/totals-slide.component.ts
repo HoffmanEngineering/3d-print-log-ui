@@ -8,7 +8,7 @@ import { RecapSlideBase } from '../recap-slide-base';
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: '../slide.scss',
   template: `
-    <p class="context">You logged</p>
+    <p class="context">{{ isPage() ? 'Prints logged' : 'You logged' }}</p>
     <p class="hero">{{ whole(stats().printCount) }}</p>
     <h2 class="lead">
       {{ stats().printCount === 1 ? 'print' : 'prints' }} in
@@ -30,6 +30,12 @@ import { RecapSlideBase } from '../recap-slide-base';
         <div>
           <dt>Laid end to end</dt>
           <dd>{{ whole(stats().filamentMeters) }} m</dd>
+        </div>
+      }
+      @if (stats().successRate !== null) {
+        <div>
+          <dt>Success rate</dt>
+          <dd>{{ percent(stats().successRate) }}</dd>
         </div>
       }
       @if ((stats().filamentMl ?? 0) > 0) {

@@ -57,10 +57,11 @@ import { RecapSlideBase } from '../recap-slide-base';
     }
   `,
   template: `
-    <p class="context">Your palette</p>
+    <p class="context">{{ isPage() ? 'The palette' : 'Your palette' }}</p>
     <p class="hero">{{ whole(colorCount()) }}</p>
     <h2 class="lead">
-      {{ colorCount() === 1 ? 'color' : 'colors' }} went through your printers
+      {{ colorCount() === 1 ? 'color' : 'colors' }} went through
+      {{ isPage() ? 'the' : 'your' }} printers
     </h2>
     <div class="strip" aria-hidden="true">
       @for (entry of palette(); track entry.hex) {

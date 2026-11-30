@@ -55,11 +55,15 @@ interface Bar {
     }
   `,
   template: `
-    <p class="context">Your rhythm</p>
+    <p class="context">{{ isPage() ? 'Month by month' : 'Your rhythm' }}</p>
     @if (busiestMonth(); as month) {
-      <h2 class="lead">{{ month }} was your busiest month.</h2>
+      <h2 class="lead">
+        {{ month }} was {{ isPage() ? 'the' : 'your' }} busiest month.
+      </h2>
     } @else {
-      <h2 class="lead">Your year, month by month.</h2>
+      <h2 class="lead">
+        {{ isPage() ? 'The' : 'Your' }} year, month by month.
+      </h2>
     }
     <ol class="bars" role="img" [attr.aria-label]="chartLabel()">
       @for (bar of bars(); track bar.label) {
@@ -69,7 +73,7 @@ interface Bar {
         </li>
       }
     </ol>
-    @if (hourLabel(stats().busiestHour); as hour) {
+    @if (!isPage() && hourLabel(stats().busiestHour); as hour) {
       <p class="body">
         Most of your prints started around {{ hour
         }}{{ hour.endsWith('.') ? '' : '.' }}

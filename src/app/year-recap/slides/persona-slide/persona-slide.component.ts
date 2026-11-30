@@ -17,7 +17,9 @@ import { RecapSlideBase } from '../recap-slide-base';
     }
   `,
   template: `
-    <p class="context">Your {{ recap().year }} persona</p>
+    <p class="context">
+      {{ isPage() ? '' : 'Your ' }}{{ recap().year }} persona
+    </p>
     <img
       class="art"
       [ngSrc]="'/' + art().art"

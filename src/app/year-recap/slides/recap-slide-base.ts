@@ -24,6 +24,8 @@ export abstract class RecapSlideBase {
   readonly layout = input<SlideLayout>('story');
 
   protected readonly stats = computed(() => this.recap().stats);
+  /** The public page is read by someone else, so its copy says "the", not "your". */
+  protected readonly isPage = computed(() => this.layout() === 'page');
 
   protected readonly whole = whole;
   protected readonly compact = compact;

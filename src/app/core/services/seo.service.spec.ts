@@ -63,6 +63,18 @@ describe('SeoService', () => {
     }
   });
 
+  it('reads a public year recap by its slug, typed recap', () => {
+    const results = collect(service.forRecap('abc123def4'));
+    const req = http.expectOne(`${api}/api/YearRecaps/public/abc123def4/seo`);
+    expect(req.request.headers.get('allow-anonymous-request')).toBe('true');
+    req.flush({
+      ...body,
+      type: 'recap',
+      canonicalUrl: 'https://www.3dprintlog.com/recap/2026/abc123def4',
+    });
+    expect(results[0]).toMatchObject({ kind: 'ok', seo: { type: 'recap' } });
+  });
+
   it('returns the metadata for a public page', () => {
     const results = collect(service.forPrint(42));
     http.expectOne(`${api}/api/Prints/42/seo`).flush(body);

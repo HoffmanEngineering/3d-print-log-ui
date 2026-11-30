@@ -61,6 +61,24 @@ export const PROFILE_SEO = {
   facts: [{ label: 'Public prints', value: '42' }],
 };
 
+export const RECAP_SEO = {
+  type: 'recap',
+  title: "Ada Maker's 2026 in prints | 3D Print Log",
+  description:
+    '142 prints, 610 hours and 18.3 kg of filament in 2026. Print Farm Operator.',
+  canonicalUrl: 'https://www.3dprintlog.com/recap/2026/abc123def4',
+  image: {
+    url: 'https://api.3dprintlog.com/api/YearRecaps/public/abc123def4/social-image?v=3',
+    width: 1200,
+    height: 630,
+    alt: "Ada Maker's 2026 in prints",
+  },
+  author: { name: 'Ada Maker', url: null },
+  publishedAt: null,
+  updatedAt: '2026-12-10T09:04:00+00:00',
+  facts: [{ label: 'Prints', value: '142' }],
+};
+
 export function clone<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T;
 }

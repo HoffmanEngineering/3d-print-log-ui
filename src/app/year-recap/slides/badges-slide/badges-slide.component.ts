@@ -86,25 +86,28 @@ interface ShownBadge {
         </li>
       }
     </ul>
-    @if (badges().length > shown().length) {
+    @if (shown().length && badges().length > shown().length) {
       <p class="body">And {{ badges().length - shown().length }} more.</p>
     }
   `,
 })
 export class BadgesSlideComponent extends RecapSlideBase {
   // Public catalog only: the public page has no signed-in user to reveal hidden badges, and the
-  // story shows a hidden badge's art without its name either way.
+  // story shows a hidden badge's art without its name either way. Undefined until it answers, and
+  // null if it fails: the list waits for it rather than showing every badge as hidden.
   private readonly catalog = toSignal(
     inject(AchievementService)
       .catalog()
       .pipe(catchError(() => of<AchievementCatalog | null>(null))),
-    { initialValue: null }
+    { initialValue: undefined }
   );
 
   protected readonly badges = computed(() => this.stats().badges ?? []);
 
   protected readonly shown = computed<ShownBadge[]>(() => {
-    const families = this.catalog()?.families ?? [];
+    const catalog = this.catalog();
+    if (!catalog) return [];
+    const families = catalog.families;
     return this.badges()
       .slice(0, MAX_SHOWN)
       .map((ref) => {

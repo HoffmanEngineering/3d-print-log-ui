@@ -1,6 +1,6 @@
 import { Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 
 import { AchievementService } from '../../core/services/achievement.service';
 import { AchievementCategory } from '../../core/types/achievement';
@@ -137,6 +137,45 @@ describe('recap slides', () => {
     expect(el.querySelectorAll('app-achievement-badge').length).toBe(2);
     expect(text).toContain('Prints logged');
     expect(text).toContain('Hidden badge');
+  });
+
+  it('badges wait for the catalog instead of showing every badge as hidden', () => {
+    const catalog = new Subject<typeof CATALOG>();
+    TestBed.configureTestingModule({
+      imports: [BadgesSlideComponent],
+      providers: [
+        { provide: AchievementService, useValue: { catalog: () => catalog } },
+      ],
+    });
+    const fixture = TestBed.createComponent(BadgesSlideComponent);
+    fixture.componentRef.setInput('recap', recap());
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelectorAll('app-achievement-badge').length).toBe(0);
+    expect(el.textContent).not.toContain('Hidden badge');
+    expect(el.textContent).toContain('earned this year');
+
+    catalog.next(CATALOG);
+    fixture.detectChanges();
+    expect(el.querySelectorAll('app-achievement-badge').length).toBe(2);
+  });
+
+  it('badges leave out the list when the catalog fails to load', () => {
+    TestBed.configureTestingModule({
+      imports: [BadgesSlideComponent],
+      providers: [
+        {
+          provide: AchievementService,
+          useValue: { catalog: () => throwError(() => new Error('offline')) },
+        },
+      ],
+    });
+    const fixture = TestBed.createComponent(BadgesSlideComponent);
+    fixture.componentRef.setInput('recap', recap());
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelectorAll('app-achievement-badge').length).toBe(0);
+    expect(el.textContent).toContain('earned this year');
   });
 
   it('persona shows the purist title and its art', () => {

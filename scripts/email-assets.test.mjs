@@ -6,6 +6,7 @@ import sharp from 'sharp';
 
 import {
   EMAIL_ASSET_ROOT,
+  REPO_ROOT,
   badgeFileName,
   badgeSvg,
   loadBadgeArt,
@@ -127,7 +128,19 @@ test('every email image has the pixel size the templates declare', async () => {
     assert.deepEqual([meta.width, meta.height], [w, h], file);
   }
   const personas = manifest.filter((f) => f.startsWith('v1/personas/'));
-  assert.equal(personas.length, 8, 'one image per year-recap persona');
+  // One PNG per persona the app draws: a new SVG without its email image fails here.
+  const svgs = readdirSync(
+    join(REPO_ROOT, 'src', 'assets', 'year-recap', 'personas')
+  )
+    .filter((f) => f.endsWith('.svg'))
+    .map((f) => `v1/personas/${f.replace(/\.svg$/, '.png')}`)
+    .sort();
+  assert.ok(svgs.length > 0, 'expected the persona SVGs');
+  assert.deepEqual(
+    [...personas].sort(),
+    svgs,
+    'one image per year-recap persona'
+  );
   for (const file of personas) {
     const meta = await sharp(join(EMAIL_ASSET_ROOT, file)).metadata();
     assert.deepEqual([meta.width, meta.height], [240, 240], file);

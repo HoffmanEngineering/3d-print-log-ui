@@ -15,11 +15,15 @@
   );
 }
 
+// On the app's own background, as the not-found page is: the plate stopped partway down the
+// screen and left a seam.
 .page--message {
   display: grid;
   place-items: center;
   min-block-size: 60dvh;
   padding: 2rem 1.25rem;
+  color: inherit;
+  background: none;
 }
 
 .column {

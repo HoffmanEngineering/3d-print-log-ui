@@ -4,8 +4,9 @@
 :host {
   position: fixed;
   inset: 0;
-  // Above the app's toolbar and ads, below CDK overlays (1000) so the outro's selects still open.
-  z-index: 900;
+  // Level with the app's loading bar (1000) and later in the DOM, so the story covers it. CDK
+  // overlays also sit at 1000 but are appended to <body> after the app, so they still open above.
+  z-index: 1000;
   display: block;
 }
 

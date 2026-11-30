@@ -71,7 +71,8 @@ interface Bar {
     </ol>
     @if (hourLabel(stats().busiestHour); as hour) {
       <p class="body">
-        Most of your prints started around {{ hour }}.
+        Most of your prints started around {{ hour
+        }}{{ hour.endsWith('.') ? '' : '.' }}
         @if ((stats().nightShare ?? 0) >= 0.25) {
           {{ percent((stats().nightShare ?? 0) * 100) }} started between 10 p.m.
           and 4 a.m.

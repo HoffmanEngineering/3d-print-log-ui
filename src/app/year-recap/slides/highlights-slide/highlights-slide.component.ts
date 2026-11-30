@@ -24,7 +24,7 @@ import { RecapSlideBase } from '../recap-slide-base';
         </div>
       }
       @if (stats().longestPrint; as longest) {
-        <div>
+        <div class="fact--wide">
           <dt>Longest print</dt>
           <dd>
             {{ longest.title || 'Untitled print' }},

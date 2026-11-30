@@ -49,7 +49,9 @@ import { RecapSlideBase } from '../recap-slide-base';
       white-space: nowrap;
     }
     .grams {
+      flex: none;
       margin-inline-start: auto;
+      white-space: nowrap;
       color: var(--app-recap-muted);
       font-variant-numeric: tabular-nums;
     }

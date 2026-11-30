@@ -83,6 +83,10 @@
     border-block-start: 2px solid var(--app-recap-track);
   }
 
+  .fact--wide {
+    grid-column: 1 / -1;
+  }
+
   dt {
     font-size: 0.875rem;
     color: var(--app-recap-muted);

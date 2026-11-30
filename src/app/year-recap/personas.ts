@@ -95,8 +95,21 @@ export function persona(key: string): Persona {
 /** The persona's title; the purist is named for the material, as in "PETG Purist". */
 export function personaTitle(key: string, topMaterial: string | null): string {
   if (key === 'material-purist') {
-    const material = topMaterial?.trim();
+    const material = topMaterial ? shortMaterial(topMaterial) : '';
     return material ? `${material} Purist` : PERSONAS['material-purist'].title;
   }
   return persona(key).title;
+}
+
+/**
+ * A material type label without its trailing description: "PLA (Polylactic Acid)" becomes
+ * "PLA". A label that is nothing but a parenthetical is kept whole. Matches the API's
+ * `PersonaRules.Title`, which titles the email and the share images.
+ */
+function shortMaterial(material: string): string {
+  const label = material.trim();
+  const open = label.indexOf(' (');
+  return open > 0 && label.endsWith(')')
+    ? label.slice(0, open).trimEnd()
+    : label;
 }

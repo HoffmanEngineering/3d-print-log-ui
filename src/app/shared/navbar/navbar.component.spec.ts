@@ -114,7 +114,9 @@ describe('NavbarComponent', () => {
     const styles = getComputedStyle(navLinks);
 
     expect(styles.flexWrap).toBe('nowrap');
-    expect(styles.justifyContent).toBe('flex-start');
+    // Newer Chromium (CI since 2026-11-28) reports the stylesheet's flex-start
+    // as flow-start; either means start-packed, which is what this guards.
+    expect(['flex-start', 'flow-start']).toContain(styles.justifyContent);
   });
 
   describe('the account area', () => {

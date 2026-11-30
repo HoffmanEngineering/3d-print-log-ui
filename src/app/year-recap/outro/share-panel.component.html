@@ -1,0 +1,75 @@
+<section class="panel" aria-labelledby="recap-share-title">
+  <h3 class="panel__title" id="recap-share-title">Share your year</h3>
+
+  <div class="panel__actions">
+    <button
+      mat-flat-button
+      color="primary"
+      type="button"
+      data-cy="recap-download"
+      [disabled]="busy() === 'download'"
+      (click)="download()"
+    >
+      <mat-icon>download</mat-icon>
+      Download image
+    </button>
+    @if (canShareFiles()) {
+      <button
+        mat-stroked-button
+        type="button"
+        data-cy="recap-share"
+        [disabled]="busy() === 'share'"
+        (click)="share()"
+      >
+        <mat-icon>ios_share</mat-icon>
+        Share
+      </button>
+    }
+  </div>
+
+  <mat-slide-toggle
+    data-cy="recap-public-toggle"
+    [checked]="isPublic()"
+    [disabled]="busy() === 'visibility'"
+    (change)="setPublic($event)"
+  >
+    Make my recap public
+  </mat-slide-toggle>
+  <p class="panel__note">
+    A public recap has its own page with your display name, totals, colors and
+    badges. Never your costs, printer names or private prints.
+  </p>
+
+  @if (isPublic() && publicUrl(); as url) {
+    <div class="link">
+      <a
+        class="link__url"
+        data-cy="recap-public-url"
+        [href]="url"
+        target="_blank"
+        rel="noopener"
+        >{{ url }}</a
+      >
+      <span class="copy">
+        <button
+          mat-stroked-button
+          type="button"
+          data-cy="recap-copy-link"
+          (click)="copyLink()"
+        >
+          <mat-icon>{{
+            copyStatus() === 'Copied' ? 'check' : 'content_copy'
+          }}</mat-icon>
+          Copy link
+        </button>
+        <span class="copy__status" role="status" data-cy="recap-copy-status">{{
+          copyStatus()
+        }}</span>
+      </span>
+    </div>
+  }
+
+  @if (message()) {
+    <p class="panel__note panel__note--error" role="alert">{{ message() }}</p>
+  }
+</section>

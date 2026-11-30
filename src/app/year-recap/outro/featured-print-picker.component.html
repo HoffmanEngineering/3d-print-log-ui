@@ -1,0 +1,126 @@
+<section class="panel" aria-labelledby="recap-featured-title">
+  <h3 class="panel__title" id="recap-featured-title">Your print of the year</h3>
+
+  @if (featured(); as print) {
+    <div class="current">
+      <app-recap-print-thumb
+        class="current__thumb"
+        [thumbnailUrl]="print.thumbnailUrl"
+        [alt]="print.title || 'Your print of the year'"
+      />
+      <div class="current__text">
+        <p class="current__title">{{ print.title || 'Untitled print' }}</p>
+        <p class="panel__note">
+          {{
+            print.isDefault
+              ? 'Picked for you: your longest successful print with a photo.'
+              : 'Your pick.'
+          }}
+        </p>
+      </div>
+    </div>
+  } @else {
+    <p class="panel__note">
+      Pick the print that stood out. It goes on your share image.
+    </p>
+  }
+
+  <div class="panel__actions">
+    <button
+      mat-stroked-button
+      type="button"
+      data-cy="recap-featured-change"
+      [attr.aria-expanded]="open()"
+      aria-controls="recap-featured-options"
+      (click)="toggle()"
+    >
+      {{ open() ? 'Close' : featured() ? 'Choose another' : 'Choose a print' }}
+    </button>
+  </div>
+
+  @if (open()) {
+    <div
+      id="recap-featured-options"
+      class="options"
+      [attr.aria-busy]="saving()"
+    >
+      @if (loaded() && !options().length) {
+        <p class="panel__note" data-cy="recap-featured-empty">
+          No prints from {{ recap().year }} to pick from.
+        </p>
+      }
+      <ul class="grid">
+        @for (print of options(); track print.id) {
+          <li>
+            <button
+              type="button"
+              class="option"
+              data-cy="recap-featured-option"
+              [class.option--selected]="featured()?.id === print.id"
+              [attr.aria-pressed]="featured()?.id === print.id"
+              [disabled]="saving()"
+              (click)="pick(print.id)"
+            >
+              <span class="option__image">
+                <app-print-image
+                  [printId]="print.id"
+                  [imageId]="print.defaultPrintImageId"
+                  [thumbnailUrl]="print.defaultPrintImageThumbnailUrl"
+                  [alt]="print.title"
+                />
+              </span>
+              <span class="option__title">{{ print.title }}</span>
+            </button>
+          </li>
+        }
+      </ul>
+      @if (loadFailed()) {
+        <div
+          class="panel__note panel__note--error"
+          role="alert"
+          data-cy="recap-featured-load-error"
+        >
+          Your prints didn't load.
+          <button
+            mat-button
+            type="button"
+            [disabled]="loading()"
+            (click)="loadMore()"
+          >
+            Try again
+          </button>
+        </div>
+      }
+      <div class="panel__actions">
+        @if (page() < totalPages()) {
+          <button
+            mat-button
+            type="button"
+            data-cy="recap-featured-more"
+            [disabled]="loading()"
+            (click)="loadMore()"
+          >
+            Show more prints
+          </button>
+        }
+        @if (featured() && !featured()!.isDefault) {
+          <button
+            mat-button
+            type="button"
+            data-cy="recap-featured-default"
+            [disabled]="saving()"
+            (click)="pick(null)"
+          >
+            Let 3D Print Log pick
+          </button>
+        }
+      </div>
+    </div>
+  }
+
+  @if (failed()) {
+    <p class="panel__note panel__note--error" role="alert">
+      That didn't save. Try again.
+    </p>
+  }
+</section>

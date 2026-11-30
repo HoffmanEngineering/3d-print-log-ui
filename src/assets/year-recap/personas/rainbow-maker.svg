@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240" role="img" aria-label="Rainbow Maker">
+<title>Rainbow Maker</title>
+<defs>
+<clipPath id="disc"><circle cx="120" cy="120" r="120"/></clipPath>
+<pattern id="layers" width="240" height="8" patternUnits="userSpaceOnUse"><rect y="7" width="240" height="1" fill="#ffffff" fill-opacity="0.07"/></pattern>
+</defs>
+<circle cx="120" cy="120" r="120" fill="#3f51b5"/>
+<g clip-path="url(#disc)">
+<rect width="240" height="240" fill="url(#layers)"/>
+<rect y="186" width="240" height="54" fill="#283593"/>
+</g>
+<circle cx="120" cy="112" r="72" fill="#1a237e"/>
+<circle cx="120" cy="112" r="61.92" fill="#ef5350"/><circle cx="120" cy="112" r="56.160000000000004" fill="#ff8a3d"/><circle cx="120" cy="112" r="50.4" fill="#ffc845"/><circle cx="120" cy="112" r="44.64" fill="#43b581"/><circle cx="120" cy="112" r="38.88" fill="#29b6f6"/><circle cx="120" cy="112" r="33.12" fill="#7e57c2"/>
+<circle cx="120" cy="112" r="25.919999999999998" fill="#e8eaf6"/>
+<circle cx="120" cy="112" r="10.080000000000002" fill="#1a237e"/>
+<circle cx="120" cy="112" r="72" fill="none" stroke="#ffffff" stroke-width="5"/>
+<path d="M62 150 C48 166, 42 174, 36 186" stroke="#ef5350" stroke-width="6" fill="none" stroke-linecap="round"/>
+<path d="M178 150 C192 166, 198 174, 204 186" stroke="#29b6f6" stroke-width="6" fill="none" stroke-linecap="round"/>
+</svg>

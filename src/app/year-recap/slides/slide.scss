@@ -1,0 +1,111 @@
+// Shared by every recap slide. A slide is one thought: a context line, the number it is about
+// (in the hot-end color, revealed layer by layer as if it were printing), a sentence, and a few
+// supporting facts. Text is left aligned, like a print log, not centered like a greeting card.
+
+:host {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1rem;
+  min-block-size: 100%;
+  color: var(--app-recap-ink);
+  overflow-wrap: anywhere;
+}
+
+// On the public page the slides are sections of one scrolling page.
+:host(.slide--page) {
+  min-block-size: auto;
+  padding-block: 2.5rem;
+  border-block-end: 1px solid var(--app-recap-track);
+}
+
+.context {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--app-recap-accent);
+}
+
+.hero {
+  margin: 0;
+  font-size: clamp(3.5rem, 1.5rem + 16cqi, 7rem);
+  font-weight: 700;
+  line-height: 0.92;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+  color: var(--app-recap-heat);
+
+  // The number builds up from the plate in twelve layers. Reduced motion shows it at once.
+  @media (prefers-reduced-motion: no-preference) {
+    animation: recap-print 0.9s steps(12, end) 0.15s both;
+  }
+}
+
+@keyframes recap-print {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.lead {
+  margin: 0;
+  font-size: clamp(1.5rem, 1rem + 3.5cqi, 2.25rem);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.body {
+  margin: 0;
+  max-inline-size: 36ch;
+  font-size: 1.0625rem;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--app-recap-muted);
+  text-wrap: pretty;
+}
+
+.facts {
+  display: grid;
+  gap: 0.75rem 1.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  margin: 0.5rem 0 0;
+
+  div {
+    min-inline-size: 0;
+    padding-block-start: 0.5rem;
+    border-block-start: 2px solid var(--app-recap-track);
+  }
+
+  .fact--wide {
+    grid-column: 1 / -1;
+  }
+
+  dt {
+    font-size: 0.875rem;
+    color: var(--app-recap-muted);
+  }
+
+  dd {
+    margin: 0.125rem 0 0;
+    font-size: 1.25rem;
+    font-weight: 500;
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

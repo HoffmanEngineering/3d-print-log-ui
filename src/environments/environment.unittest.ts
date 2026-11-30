@@ -33,4 +33,6 @@ export const environment = {
     proMonthlyPriceId: '',
     proAnnualPriceId: '',
   },
+  /** Banners never show in unit tests unless a spec provides its own YEAR_RECAP_CONFIG. */
+  yearRecap: { year: 2026, bannerFrom: '2000-01-01', bannerTo: '2000-01-02' },
 };

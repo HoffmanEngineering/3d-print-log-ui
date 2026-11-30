@@ -1,0 +1,177 @@
+// The story covers the app like a phone's story viewer. The plate fills the screen with faint
+// layer lines; the slides sit in one phone-width column, so a desktop reads the same story.
+
+:host {
+  position: fixed;
+  inset: 0;
+  // Above the app's toolbar and ads, below CDK overlays (1000) so the outro's selects still open.
+  z-index: 900;
+  display: block;
+}
+
+.recap {
+  block-size: 100%;
+  color: var(--app-recap-ink);
+  background-color: var(--app-recap-plate);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 5px,
+    var(--app-recap-layer) 5px 6px
+  );
+}
+
+.frame {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  inline-size: min(100%, 34rem);
+  block-size: 100dvh;
+  margin-inline: auto;
+  padding: max(0.75rem, env(safe-area-inset-top)) 1.25rem
+    max(0.5rem, env(safe-area-inset-bottom));
+}
+
+.frame--message {
+  grid-template-rows: 1fr;
+  align-items: center;
+}
+
+.loading {
+  display: grid;
+  align-content: center;
+  gap: 1rem;
+  grid-row: 2;
+}
+
+.top {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.progress {
+  display: flex;
+  gap: 4px;
+}
+
+// Each segment is a strand of filament: track color until reached, then the brand accent.
+.progress__segment {
+  flex: 1;
+  block-size: 4px;
+  border-radius: 2px;
+  background: var(--app-recap-track);
+  transition: background-color 0.2s ease;
+}
+
+.progress__segment--done {
+  background: var(--app-recap-accent);
+}
+
+.top__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-block-size: 40px;
+}
+
+.so-far {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--app-recap-muted);
+}
+
+.close {
+  color: var(--app-recap-ink);
+}
+
+.stage {
+  position: relative;
+  min-block-size: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  // Horizontal swipes are ours; vertical panning still scrolls a tall slide.
+  touch-action: pan-y;
+  user-select: none;
+  cursor: pointer;
+}
+
+.slide {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100%;
+  padding-block: 1rem;
+
+  > * {
+    flex: 1;
+  }
+}
+
+// Moving forward slides the next plate in from the right; back, from the left.
+.recap:not(.recap--crossfade) .slide {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: recap-in-forward 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+}
+
+.recap--back:not(.recap--crossfade) .slide {
+  @media (prefers-reduced-motion: no-preference) {
+    animation-name: recap-in-back;
+  }
+}
+
+// Reduced motion: the next slide fades in where the last one was. No travel.
+.recap--crossfade .slide {
+  animation: recap-fade 0.25s ease both;
+}
+
+@keyframes recap-in-forward {
+  from {
+    opacity: 0;
+    translate: 12% 0;
+  }
+}
+
+@keyframes recap-in-back {
+  from {
+    opacity: 0;
+    translate: -12% 0;
+  }
+}
+
+@keyframes recap-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  color: var(--app-recap-ink);
+
+  button {
+    color: inherit;
+  }
+
+  button:disabled {
+    opacity: 0.35;
+  }
+}
+
+.controls__count {
+  min-inline-size: 4ch;
+  font-size: 0.875rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  color: var(--app-recap-muted);
+}
+
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

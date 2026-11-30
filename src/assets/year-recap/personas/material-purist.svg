@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240" role="img" aria-label="Material Purist">
+<title>Material Purist</title>
+<defs>
+<clipPath id="disc"><circle cx="120" cy="120" r="120"/></clipPath>
+<pattern id="layers" width="240" height="8" patternUnits="userSpaceOnUse"><rect y="7" width="240" height="1" fill="#ffffff" fill-opacity="0.07"/></pattern>
+</defs>
+<circle cx="120" cy="120" r="120" fill="#3f51b5"/>
+<g clip-path="url(#disc)">
+<rect width="240" height="240" fill="url(#layers)"/>
+<rect y="186" width="240" height="54" fill="#283593"/>
+</g>
+<circle cx="120" cy="112" r="72" fill="#1a237e"/>
+<circle cx="120" cy="112" r="61.92" fill="#ff8a3d"/><circle cx="120" cy="112" r="36.0" fill="none" stroke="#000" stroke-opacity="0.12" stroke-width="2"/><circle cx="120" cy="112" r="44.64" fill="none" stroke="#000" stroke-opacity="0.12" stroke-width="2"/><circle cx="120" cy="112" r="53.28" fill="none" stroke="#000" stroke-opacity="0.12" stroke-width="2"/>
+<circle cx="120" cy="112" r="25.919999999999998" fill="#e8eaf6"/>
+<circle cx="120" cy="112" r="10.080000000000002" fill="#1a237e"/>
+<circle cx="120" cy="112" r="72" fill="none" stroke="#ffffff" stroke-width="5"/>
+<path d="M178 150 C192 166, 198 174, 204 186" stroke="#ff8a3d" stroke-width="6" fill="none" stroke-linecap="round"/>
+<path d="M64 188 h112" stroke="#c5cae9" stroke-width="8" stroke-linecap="round"/>
+</svg>

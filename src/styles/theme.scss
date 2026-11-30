@@ -153,6 +153,16 @@ html {
   // Translucent tints, so they read the same on the page, a card or a dialog.
   // Callouts, chips and code blocks.
   --app-surface-container: rgba(0, 0, 0, 0.05);
+
+  // Year recap (/year, /recap): the slide's build plate, its ink, the brand accent and the
+  // hot-end orange that marks the one number each slide is about.
+  --app-recap-plate: #eef0fa;
+  --app-recap-layer: rgba(63, 81, 181, 0.07);
+  --app-recap-ink: #171a3a;
+  --app-recap-muted: #4a4f75;
+  --app-recap-accent: #3f51b5;
+  --app-recap-heat: #ad3a10;
+  --app-recap-track: rgba(23, 26, 58, 0.14);
 }
 
 // mat-elevation-z* class rules are not emitted by the custom M2 theme (only the prebuilt does this).
@@ -202,4 +212,11 @@ html.dark-theme {
   --app-error-text: #ef9a9a;
   --app-surface-raised: #424242;
   --app-surface-container: rgba(255, 255, 255, 0.08);
+  --app-recap-plate: #14172b;
+  --app-recap-layer: rgba(140, 158, 255, 0.06);
+  --app-recap-ink: #eceeff;
+  --app-recap-muted: #b4b9df;
+  --app-recap-accent: #8c9eff;
+  --app-recap-heat: #ff9b66;
+  --app-recap-track: rgba(236, 238, 255, 0.18);
 }

@@ -131,6 +131,13 @@ export const appRoutes: Routes = [
     canActivate: [authGuard],
   },
   {
+    // Year in Prints: the yearly recap story. Not preloaded; it is reached from a banner or email.
+    path: 'year',
+    loadChildren: () =>
+      import('./year-recap/year-recap.routes').then((m) => m.YEAR_RECAP_ROUTES),
+    canActivate: [authGuard],
+  },
+  {
     // Not preloaded: only new users with no printers ever land here.
     path: 'welcome',
     loadChildren: () =>

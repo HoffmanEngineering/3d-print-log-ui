@@ -126,6 +126,12 @@ test('every email image has the pixel size the templates declare', async () => {
     const meta = await sharp(join(EMAIL_ASSET_ROOT, file)).metadata();
     assert.deepEqual([meta.width, meta.height], [w, h], file);
   }
+  const personas = manifest.filter((f) => f.startsWith('v1/personas/'));
+  assert.equal(personas.length, 8, 'one image per year-recap persona');
+  for (const file of personas) {
+    const meta = await sharp(join(EMAIL_ASSET_ROOT, file)).metadata();
+    assert.deepEqual([meta.width, meta.height], [240, 240], file);
+  }
   for (const file of manifest.filter((f) => f.startsWith('v1/badges/'))) {
     const meta = await sharp(join(EMAIL_ASSET_ROOT, file)).metadata();
     assert.deepEqual([meta.width, meta.height], [112, 125], file);

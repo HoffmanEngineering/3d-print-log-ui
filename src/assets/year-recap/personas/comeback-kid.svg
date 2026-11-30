@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240" role="img" aria-label="Comeback Kid">
+<title>Comeback Kid</title>
+<defs>
+<clipPath id="disc"><circle cx="120" cy="120" r="120"/></clipPath>
+<pattern id="layers" width="240" height="8" patternUnits="userSpaceOnUse"><rect y="7" width="240" height="1" fill="#ffffff" fill-opacity="0.07"/></pattern>
+</defs>
+<circle cx="120" cy="120" r="120" fill="#3f51b5"/>
+<g clip-path="url(#disc)">
+<rect width="240" height="240" fill="url(#layers)"/>
+<rect y="186" width="240" height="54" fill="#283593"/>
+</g>
+<path d="M30 168 c10 -20 24 6 14 -14 c-8 -16 22 -8 10 6 c-10 12 18 14 8 -4" stroke="#ffc845" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M66 160 L102 136 L130 146 L196 74" stroke="#e8eaf6" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M174 70 h24 v24" stroke="#e8eaf6" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="66" cy="160" r="8" fill="#ef5350"/>
+<circle cx="196" cy="74" r="10" fill="#43b581"/>
+<path d="M191 74 l4 4 7 -8" stroke="#ffffff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="150" y="180" width="44" height="4.5" rx="1.5" fill="#ff8a3d"/>
+<rect x="150" y="174" width="44" height="4.5" rx="1.5" fill="#ff8a3d"/>
+<rect x="150" y="168" width="44" height="4.5" rx="1.5" fill="#ff8a3d"/>
+<rect x="150" y="162" width="44" height="4.5" rx="1.5" fill="#ff8a3d"/>
+<rect x="150" y="156" width="44" height="4.5" rx="1.5" fill="#ff8a3d"/>
+</svg>

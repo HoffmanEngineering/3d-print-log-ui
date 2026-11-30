@@ -106,6 +106,29 @@ async function brandImages() {
   );
 }
 
+/**
+ * The year recap's persona art (`src/assets/year-recap/personas/<key>.svg`) at 240x240, shown at
+ * 120px in the year-recap email. The API's `EmailAssets.Persona(key)` builds the same names.
+ */
+async function personas() {
+  const dir = join(ASSETS, 'year-recap', 'personas');
+  const keys = readdirSync(dir)
+    .filter((f) => f.endsWith('.svg'))
+    .map((f) => f.replace(/\.svg$/, ''));
+  for (const key of keys) {
+    save(
+      `personas/${key}.png`,
+      await png(
+        sharp(readFileSync(join(dir, `${key}.svg`)), { density: 144 }).resize(
+          240,
+          240
+        )
+      )
+    );
+  }
+  return keys.length;
+}
+
 async function badges(catalog, art) {
   const plan = planBadges(catalog, art);
   for (const badge of plan) {
@@ -138,7 +161,8 @@ const catalog = await loadCatalog(arg('--catalog') ?? DEFAULT_CATALOG);
 const art = await loadBadgeArt();
 await brandImages();
 const badgeCount = await badges(catalog, art);
+const personaCount = await personas();
 const total = writeManifest();
 console.log(
-  `Email assets: ${badgeCount} badges planned, ${written} written, ${unchanged} unchanged, ${total} in manifest.`
+  `Email assets: ${badgeCount} badges planned, ${personaCount} personas, ${written} written, ${unchanged} unchanged, ${total} in manifest.`
 );

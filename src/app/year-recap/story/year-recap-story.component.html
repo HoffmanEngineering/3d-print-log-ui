@@ -1,0 +1,165 @@
+<div
+  class="recap"
+  [class.recap--crossfade]="reducedMotion()"
+  [class.recap--back]="direction() === 'back'"
+>
+  @switch (state().phase) {
+    @case ('loading') {
+      <div class="frame app-skeleton-immediate" aria-busy="true">
+        <p class="visually-hidden" role="status">Loading your year in prints</p>
+        <div class="loading">
+          <app-skeleton width="40%" height="1rem" />
+          <app-skeleton width="70%" height="5rem" radius="8px" />
+          <app-skeleton width="85%" height="1.75rem" />
+          <app-skeleton width="60%" height="1.75rem" />
+        </div>
+      </div>
+    }
+    @case ('empty') {
+      <div class="frame frame--message" data-cy="recap-empty">
+        <app-empty-state
+          icon="history_edu"
+          heading="No prints logged this year yet"
+          message="Your year in prints fills in as you log prints. Log one and it shows up here after the nightly update."
+        >
+          <a mat-flat-button color="primary" routerLink="/prints/new/edit"
+            >Log a print</a
+          >
+          <a mat-button routerLink="/home-redirect">Back to your prints</a>
+        </app-empty-state>
+      </div>
+    }
+    @case ('error') {
+      <div class="frame frame--message" data-cy="recap-error">
+        <app-empty-state
+          icon="cloud_off"
+          heading="Your year in prints didn't load"
+          message="Check your connection, then try again."
+        >
+          <button
+            mat-flat-button
+            color="primary"
+            type="button"
+            (click)="retry()"
+          >
+            Try again
+          </button>
+          <a mat-button routerLink="/home-redirect">Back to your prints</a>
+        </app-empty-state>
+      </div>
+    }
+    @case ('ready') {
+      @if (recap(); as r) {
+        <div class="frame">
+          <h1 class="visually-hidden">Your {{ r.year }} in prints</h1>
+          <header class="top">
+            <div class="progress" aria-hidden="true">
+              @for (kind of slides(); track $index) {
+                <span
+                  class="progress__segment"
+                  [class.progress__segment--done]="$index <= index()"
+                ></span>
+              }
+            </div>
+            <div class="top__row">
+              @if (!r.isFinal) {
+                <p class="so-far" data-cy="recap-so-far">
+                  {{ r.year }} so far, updated nightly
+                </p>
+              } @else {
+                <p class="so-far">Your {{ r.year }}</p>
+              }
+              <button
+                mat-icon-button
+                type="button"
+                class="close"
+                aria-label="Close your year in prints"
+                (click)="exit()"
+              >
+                <mat-icon>close</mat-icon>
+              </button>
+            </div>
+          </header>
+
+          <section
+            class="stage"
+            aria-roledescription="slide show"
+            [attr.aria-label]="'Your ' + r.year + ' in prints'"
+            (click)="onTap($event)"
+            (pointerdown)="onPointerDown($event)"
+            (pointerup)="onPointerUp($event)"
+            (pointercancel)="onPointerCancel()"
+          >
+            @for (slide of current(); track slide.index) {
+              <div
+                class="slide"
+                data-cy="recap-slide"
+                [attr.data-kind]="slide.kind"
+                role="group"
+                aria-roledescription="slide"
+                [attr.aria-label]="slide.index + 1 + ' of ' + slides().length"
+              >
+                @switch (slide.kind) {
+                  @case ('intro') {
+                    <app-recap-intro-slide [recap]="r" />
+                  }
+                  @case ('totals') {
+                    <app-recap-totals-slide [recap]="r" />
+                  }
+                  @case ('rhythm') {
+                    <app-recap-rhythm-slide [recap]="r" />
+                  }
+                  @case ('palette') {
+                    <app-recap-palette-slide [recap]="r" />
+                  }
+                  @case ('highlights') {
+                    <app-recap-highlights-slide [recap]="r" />
+                  }
+                  @case ('failures') {
+                    <app-recap-failures-slide [recap]="r" />
+                  }
+                  @case ('badges') {
+                    <app-recap-badges-slide [recap]="r" />
+                  }
+                  @case ('persona') {
+                    <app-recap-persona-slide [recap]="r" />
+                  }
+                  @case ('community') {
+                    <app-recap-community-slide [recap]="r" />
+                  }
+                  @case ('outro') {
+                    <app-recap-outro-slide [recap]="r" />
+                  }
+                }
+              </div>
+            }
+          </section>
+
+          <nav class="controls" aria-label="Slides">
+            <button
+              mat-icon-button
+              type="button"
+              aria-label="Previous slide"
+              [disabled]="index() === 0"
+              (click)="previous()"
+            >
+              <mat-icon>chevron_left</mat-icon>
+            </button>
+            <span class="controls__count" aria-live="polite"
+              >{{ index() + 1 }} / {{ slides().length }}</span
+            >
+            <button
+              mat-icon-button
+              type="button"
+              aria-label="Next slide"
+              [disabled]="index() === slides().length - 1"
+              (click)="next()"
+            >
+              <mat-icon>chevron_right</mat-icon>
+            </button>
+          </nav>
+        </div>
+      }
+    }
+  }
+</div>

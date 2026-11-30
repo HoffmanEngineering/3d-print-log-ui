@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240" role="img" aria-label="The Maker">
+<title>The Maker</title>
+<defs>
+<clipPath id="disc"><circle cx="120" cy="120" r="120"/></clipPath>
+<pattern id="layers" width="240" height="8" patternUnits="userSpaceOnUse"><rect y="7" width="240" height="1" fill="#ffffff" fill-opacity="0.07"/></pattern>
+</defs>
+<circle cx="120" cy="120" r="120" fill="#3f51b5"/>
+<g clip-path="url(#disc)">
+<rect width="240" height="240" fill="url(#layers)"/>
+<rect y="186" width="240" height="54" fill="#283593"/>
+</g>
+<rect x="30" y="62" width="180" height="10" rx="5" fill="#c5cae9"/>
+<rect x="98" y="52" width="44" height="40" rx="6" fill="#e8eaf6"/>
+<rect x="108" y="92" width="24" height="12" fill="#c5cae9"/>
+<path d="M110 104 h20 l-10 16 z" fill="#ff8a3d"/>
+<path d="M120 120 v6" stroke="#ff8a3d" stroke-width="5" stroke-linecap="round"/>
+<path d="M70 180 h100 l-14 -22 h-72 z" fill="#ffc845"/>
+<rect x="96" y="134" width="40" height="24" rx="3" fill="#ff8a3d"/>
+<path d="M70 174 h100 M75 166 h90" stroke="#000" stroke-opacity="0.15" stroke-width="2"/>
+<rect x="40" y="182" width="160" height="6" rx="3" fill="#c5cae9"/>
+</svg>

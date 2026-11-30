@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240" role="img" aria-label="Print Farm Operator">
+<title>Print Farm Operator</title>
+<defs>
+<clipPath id="disc"><circle cx="120" cy="120" r="120"/></clipPath>
+<pattern id="layers" width="240" height="8" patternUnits="userSpaceOnUse"><rect y="7" width="240" height="1" fill="#ffffff" fill-opacity="0.07"/></pattern>
+</defs>
+<circle cx="120" cy="120" r="120" fill="#3f51b5"/>
+<g clip-path="url(#disc)">
+<rect width="240" height="240" fill="url(#layers)"/>
+<rect y="186" width="240" height="54" fill="#283593"/>
+</g>
+<g>
+<rect x="22" y="90" width="64" height="84" rx="6" fill="#1a237e" stroke="#ffffff" stroke-width="4"/>
+<line x1="26" y1="116.88" x2="82" y2="116.88" stroke="#c5cae9" stroke-width="4" stroke-linecap="round"/>
+<rect x="46.0" y="110.88" width="16" height="14" rx="2" fill="#c5cae9"/>
+<path d="M50.0 124.88 h8 l-4 6 z" fill="#ff8a3d"/>
+<rect x="30" y="160" width="48" height="5" rx="2" fill="#c5cae9"/>
+<rect x="44" y="159" width="20" height="4.5" rx="1.5" fill="#ff8a3d"/>
+<rect x="44" y="153" width="20" height="4.5" rx="1.5" fill="#ff8a3d"/>
+<rect x="44" y="147" width="20" height="4.5" rx="1.5" fill="#ff8a3d"/>
+</g>
+<g>
+<rect x="88" y="90" width="64" height="84" rx="6" fill="#1a237e" stroke="#ffffff" stroke-width="4"/>
+<line x1="92" y1="116.88" x2="148" y2="116.88" stroke="#c5cae9" stroke-width="4" stroke-linecap="round"/>
+<rect x="112.0" y="110.88" width="16" height="14" rx="2" fill="#c5cae9"/>
+<path d="M116.0 124.88 h8 l-4 6 z" fill="#ff8a3d"/>
+<rect x="96" y="160" width="48" height="5" rx="2" fill="#c5cae9"/>
+<rect x="110" y="159" width="20" height="4.5" rx="1.5" fill="#43b581"/>
+<rect x="110" y="153" width="20" height="4.5" rx="1.5" fill="#43b581"/>
+<rect x="110" y="147" width="20" height="4.5" rx="1.5" fill="#43b581"/>
+<rect x="110" y="141" width="20" height="4.5" rx="1.5" fill="#43b581"/>
+</g>
+<g>
+<rect x="154" y="90" width="64" height="84" rx="6" fill="#1a237e" stroke="#ffffff" stroke-width="4"/>
+<line x1="158" y1="116.88" x2="214" y2="116.88" stroke="#c5cae9" stroke-width="4" stroke-linecap="round"/>
+<rect x="178.0" y="110.88" width="16" height="14" rx="2" fill="#c5cae9"/>
+<path d="M182.0 124.88 h8 l-4 6 z" fill="#ff8a3d"/>
+<rect x="162" y="160" width="48" height="5" rx="2" fill="#c5cae9"/>
+<rect x="176" y="159" width="20" height="4.5" rx="1.5" fill="#ffc845"/>
+<rect x="176" y="153" width="20" height="4.5" rx="1.5" fill="#ffc845"/>
+<rect x="176" y="147" width="20" height="4.5" rx="1.5" fill="#ffc845"/>
+<rect x="176" y="141" width="20" height="4.5" rx="1.5" fill="#ffc845"/>
+<rect x="176" y="135" width="20" height="4.5" rx="1.5" fill="#ffc845"/>
+</g>
+<rect x="14" y="174" width="212" height="8" rx="4" fill="#c5cae9"/>
+<circle cx="54" cy="58" r="5" fill="#43b581"/><circle cx="120" cy="58" r="5" fill="#43b581"/><circle cx="186" cy="58" r="5" fill="#43b581"/>
+<path d="M54 63 v20 M120 63 v20 M186 63 v20" stroke="#c5cae9" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 5"/>
+</svg>

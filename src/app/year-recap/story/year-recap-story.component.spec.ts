@@ -5,7 +5,7 @@ import {
   provideRouter,
   Router,
 } from '@angular/router';
-import { of, Subject } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import type { MockedObject } from 'vitest';
 
 import { AchievementService } from '../../core/services/achievement.service';
@@ -241,5 +241,57 @@ describe('YearRecapStoryComponent', () => {
     expect(el().querySelector('[data-cy="recap-slide"]')).toBeNull();
     expect(el().querySelector('[data-cy="recap-empty"]')).toBeNull();
     pending.complete();
+  });
+
+  it('shows an empty state linking to logging a print when the year has no prints', async () => {
+    await create(null);
+    const empty = el().querySelector('[data-cy="recap-empty"]');
+    expect(empty).not.toBeNull();
+    expect(empty!.querySelector('a')?.getAttribute('href')).toBe(
+      '/prints/new/edit'
+    );
+    expect(el().querySelector('[data-cy="recap-error"]')).toBeNull();
+    expect(el().querySelector('[data-cy="recap-slide"]')).toBeNull();
+  });
+
+  it('offers a retry when the request fails', async () => {
+    service = {
+      get: vi
+        .fn()
+        .mockReturnValueOnce(throwError(() => new Error('offline')))
+        .mockReturnValue(of(recap())),
+    } as unknown as MockedObject<YearRecapService>;
+    TestBed.configureTestingModule({
+      imports: [YearRecapStoryComponent],
+      providers: [
+        provideRouter([]),
+        { provide: YearRecapService, useValue: service },
+        { provide: LoggingService, useValue: { logEvent: vi.fn() } },
+        {
+          provide: AchievementService,
+          useValue: {
+            catalog: () => of({ version: 1, hiddenCount: 0, families: [] }),
+          },
+        },
+        {
+          provide: ActivatedRoute,
+          useValue: { paramMap: of(convertToParamMap({ year: '2026' })) },
+        },
+      ],
+    });
+    fixture = TestBed.createComponent(YearRecapStoryComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const retry = el().querySelector(
+      '[data-cy="recap-error"] button'
+    ) as HTMLButtonElement;
+    expect(retry).not.toBeNull();
+    retry.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(service.get).toHaveBeenCalledTimes(2);
+    expect(current()).toBe('intro');
   });
 });

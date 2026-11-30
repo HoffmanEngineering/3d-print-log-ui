@@ -1,0 +1,39 @@
+@if (visible()) {
+  <aside
+    class="banner"
+    data-cy="year-recap-banner"
+    [attr.aria-label]="'Your ' + year + ' in prints'"
+  >
+    <img
+      class="banner__art"
+      [ngSrc]="'/' + art().art"
+      width="56"
+      height="56"
+      alt=""
+    />
+    <div class="banner__text">
+      <p class="banner__title">Your {{ year }} in prints is ready</p>
+      <p class="banner__summary">
+        {{ summary() }} See which maker you were this year.
+      </p>
+    </div>
+    <a
+      mat-flat-button
+      color="primary"
+      class="banner__open"
+      [routerLink]="['/year', year]"
+      (click)="opened()"
+      >See your year</a
+    >
+    <button
+      mat-icon-button
+      type="button"
+      class="banner__dismiss"
+      data-cy="year-recap-banner-dismiss"
+      [attr.aria-label]="'Hide your ' + year + ' in prints banner'"
+      (click)="dismiss()"
+    >
+      <mat-icon>close</mat-icon>
+    </button>
+  </aside>
+}

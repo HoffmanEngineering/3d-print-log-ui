@@ -108,6 +108,7 @@ import { loadFilterFilaments } from '../resolvers/filament-filter.resolver';
 import { DurationPipe } from '../../shared/pipes/duration.pipe';
 import { LocaleDatePipe } from '../../shared/pipes/locale-date.pipe';
 import { FilamentColorSwatchStylePipe } from '../../shared/pipes/filament-color-swatch-style.pipe';
+import { YearRecapBannerComponent } from '../../year-recap/banner/year-recap-banner.component';
 
 export interface ColumnDefinition {
   key: string;
@@ -170,6 +171,7 @@ export function resetAddPrinterToastShown(): void {
     MatTooltip,
     MatChipRemove,
     PrintListHintSlotComponent,
+    YearRecapBannerComponent,
     MatButtonToggleGroup,
     MatButtonToggle,
     PrintBulkActionBarComponent,

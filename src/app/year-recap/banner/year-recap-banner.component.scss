@@ -1,0 +1,66 @@
+:host {
+  display: block;
+}
+
+// A strip of the story's build plate: same layer lines and colors, so it reads as a way in.
+.banner {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin-block: 0.75rem;
+  padding: 0.75rem 0.5rem 0.75rem 1rem;
+  border: 1px solid var(--mat-divider-color);
+  border-radius: 12px;
+  color: var(--app-recap-ink);
+  background-color: var(--app-recap-plate);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 5px,
+    var(--app-recap-layer) 5px 6px
+  );
+}
+
+.banner__art {
+  inline-size: 56px;
+  block-size: 56px;
+}
+
+.banner__text {
+  min-inline-size: 0;
+}
+
+.banner__title {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.banner__summary {
+  margin: 0.125rem 0 0;
+  font-size: 0.875rem;
+  color: var(--app-recap-muted);
+  overflow-wrap: anywhere;
+}
+
+.banner__dismiss {
+  color: var(--app-recap-muted);
+}
+
+// Narrow screens: the button drops under the text, the close button stays top right.
+@media (max-width: 599px) {
+  .banner {
+    grid-template-columns: auto 1fr auto;
+  }
+
+  .banner__open {
+    grid-column: 2 / 3;
+    justify-self: start;
+  }
+
+  .banner__dismiss {
+    grid-row: 1;
+    grid-column: 3;
+  }
+}

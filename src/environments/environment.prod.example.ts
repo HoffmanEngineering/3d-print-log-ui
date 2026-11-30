@@ -24,4 +24,6 @@ export const environment = {
     proMonthlyPriceId: 'YOUR_STRIPE_MONTHLY_PRICE_ID',
     proAnnualPriceId: 'YOUR_STRIPE_ANNUAL_PRICE_ID',
   },
+  /** Year in Prints: the recap's year and when its banners show (inclusive, local dates). */
+  yearRecap: { year: 2026, bannerFrom: '2026-12-10', bannerTo: '2027-01-31' },
 };

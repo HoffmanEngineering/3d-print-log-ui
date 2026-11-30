@@ -16,6 +16,7 @@ import { CostsTabComponent } from './tabs/costs/costs-tab.component';
 import { OverviewTabComponent } from './tabs/overview/overview-tab.component';
 import { MaterialsTabComponent } from './tabs/materials/materials-tab.component';
 import { PrintersTabComponent } from './tabs/printers/printers-tab.component';
+import { YearRecapBannerComponent } from '../year-recap/banner/year-recap-banner.component';
 
 /**
  * Owns the single AnalyticsFilterStore instance for the page. The filter bar, the mobile
@@ -30,6 +31,7 @@ import { PrintersTabComponent } from './tabs/printers/printers-tab.component';
     AccuracyTabComponent,
     ActivityTabComponent,
     AnalyticsFilterBarComponent,
+    YearRecapBannerComponent,
     CostsTabComponent,
     MaterialsTabComponent,
     MatTabsModule,

@@ -16,7 +16,7 @@
       </div>
     }
     @case ('empty') {
-      <div class="frame frame--message" data-cy="recap-empty">
+      <div class="frame frame--message" tabindex="-1" data-cy="recap-empty">
         <app-empty-state
           icon="history_edu"
           heading="No prints logged this year yet"
@@ -30,7 +30,7 @@
       </div>
     }
     @case ('error') {
-      <div class="frame frame--message" data-cy="recap-error">
+      <div class="frame frame--message" tabindex="-1" data-cy="recap-error">
         <app-empty-state
           icon="cloud_off"
           heading="Your year in prints didn't load"
@@ -50,7 +50,7 @@
     }
     @case ('ready') {
       @if (recap(); as r) {
-        <div class="frame">
+        <div class="frame" tabindex="-1">
           <h1 class="visually-hidden">Your {{ r.year }} in prints</h1>
           <header class="top">
             <div class="progress" aria-hidden="true">

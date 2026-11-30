@@ -29,6 +29,12 @@
   margin-inline: auto;
   padding: max(0.75rem, env(safe-area-inset-top)) 1.25rem
     max(0.5rem, env(safe-area-inset-bottom));
+
+  // Focused by script when the story opens, so a screen reader starts inside it. The frame is
+  // the whole screen: a ring around it says nothing.
+  &:focus {
+    outline: none;
+  }
 }
 
 .frame--message {

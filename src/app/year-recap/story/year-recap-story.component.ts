@@ -1,11 +1,15 @@
 import { isPlatformBrowser } from '@angular/common';
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
   effect,
+  ElementRef,
   inject,
+  Injector,
+  linkedSignal,
   PLATFORM_ID,
   signal,
   untracked,
@@ -15,7 +19,13 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { combineLatest, of } from 'rxjs';
-import { catchError, map, switchMap } from 'rxjs/operators';
+import {
+  catchError,
+  distinctUntilChanged,
+  map,
+  shareReplay,
+  switchMap,
+} from 'rxjs/operators';
 
 import { LoggingService } from '../../core/services/logging.service';
 import { YearRecapService } from '../../core/services/year-recap.service';
@@ -59,6 +69,17 @@ const SWIPE_CLICK_MS = 500;
 const INTERACTIVE =
   'a, button, input, select, textarea, label, [role="button"], [role="combobox"], [role="listbox"], [role="option"], [role="switch"], [contenteditable], mat-form-field, [data-no-tap]';
 
+/**
+ * Left alone when the story makes the page behind it inert: overlays (a select's panel, a dialog),
+ * toasts, and the live region screen readers hear announcements through.
+ */
+const KEEP_LIVE =
+  '.cdk-overlay-container, .cdk-live-announcer-element, #toast-container, .toast-container, script, style, link, template';
+
+/** A dialog open above the story owns the keyboard. */
+const OPEN_DIALOG =
+  '.cdk-overlay-container [role="dialog"], .cdk-overlay-container [role="alertdialog"]';
+
 /** Where the arrow keys and Escape belong to the control, not the story. */
 const FIELDS =
   'input, textarea, select, [role="combobox"], [role="listbox"], [role="option"], [contenteditable]';
@@ -86,6 +107,9 @@ const FIELDS =
   templateUrl: './year-recap-story.component.html',
   styleUrl: './year-recap-story.component.scss',
   host: {
+    role: 'dialog',
+    'aria-modal': 'true',
+    'aria-label': 'Your year in prints',
     '(document:keydown)': 'onKey($event)',
   },
 })
@@ -94,13 +118,18 @@ export class YearRecapStoryComponent {
   private readonly router = inject(Router);
   private readonly logging = inject(LoggingService);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
 
   /** Bumped by "Try again" to refetch. */
   private readonly attempt = signal(0);
 
   private readonly year$ = inject(ActivatedRoute).paramMap.pipe(
-    map((params) => Number(params.get('year')))
+    map((params) => Number(params.get('year'))),
+    distinctUntilChanged(),
+    shareReplay({ bufferSize: 1, refCount: true })
   );
+  private readonly year = toSignal(this.year$);
 
   protected readonly state = toSignal(
     combineLatest([this.year$, toObservable(this.attempt)]).pipe(
@@ -135,7 +164,11 @@ export class YearRecapStoryComponent {
     return r ? buildSlides(r.stats, r.community) : [];
   });
 
-  protected readonly index = signal(0);
+  /** Back to the intro whenever the route's year changes. */
+  protected readonly index = linkedSignal({
+    source: this.year,
+    computation: () => 0,
+  });
   protected readonly direction = signal<'forward' | 'back'>('forward');
 
   /** One element, keyed by index, so each move renders a fresh slide and replays its entrance. */
@@ -151,6 +184,7 @@ export class YearRecapStoryComponent {
   private swipedAt = -Infinity;
 
   constructor() {
+    this.setUpModal();
     if (this.isBrowser && typeof window.matchMedia === 'function') {
       const query = window.matchMedia('(prefers-reduced-motion: reduce)');
       this.reducedMotion.set(query.matches);
@@ -162,17 +196,75 @@ export class YearRecapStoryComponent {
       );
     }
 
-    let opened = false;
+    let opened: number | null = null;
     effect(() => {
       const r = this.recap();
-      if (r && !opened) {
-        opened = true;
+      if (r && opened !== r.year) {
+        opened = r.year;
         const slides = untracked(this.slides).length;
         this.logging.logEvent('YearRecapStory_Opened', {
           year: r.year,
           slides,
         });
       }
+    });
+  }
+
+  /**
+   * A full-screen modal: everything behind it is inert while it is open, focus moves in once there
+   * is something to show, and goes back where it was on the way out.
+   */
+  private setUpModal(): void {
+    if (!this.isBrowser) return;
+    const returnTo =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
+    const madeInert: HTMLElement[] = [];
+
+    afterNextRender(
+      () => {
+        for (
+          let node: HTMLElement | null = this.host.nativeElement;
+          node && node !== document.body;
+          node = node.parentElement
+        ) {
+          for (const sibling of Array.from(
+            node.parentElement?.children ?? []
+          )) {
+            if (
+              sibling === node ||
+              !(sibling instanceof HTMLElement) ||
+              sibling.inert ||
+              sibling.matches(KEEP_LIVE)
+            ) {
+              continue;
+            }
+            sibling.inert = true;
+            madeInert.push(sibling);
+          }
+        }
+      },
+      { injector: this.injector }
+    );
+
+    let focused = false;
+    effect(() => {
+      const phase = this.state().phase;
+      if (focused || phase === 'idle' || phase === 'loading') return;
+      focused = true;
+      afterNextRender(
+        () =>
+          this.host.nativeElement
+            .querySelector<HTMLElement>('.frame')
+            ?.focus({ preventScroll: true }),
+        { injector: this.injector }
+      );
+    });
+
+    inject(DestroyRef).onDestroy(() => {
+      for (const el of madeInert) el.inert = false;
+      if (returnTo?.isConnected) returnTo.focus({ preventScroll: true });
     });
   }
 
@@ -210,6 +302,8 @@ export class YearRecapStoryComponent {
 
   protected onKey(event: KeyboardEvent): void {
     if (event.defaultPrevented || this.recap() === null) return;
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (document.querySelector(OPEN_DIALOG)) return;
     // Arrow keys move the caret in a field, and Escape closes a select's panel.
     if (event.target instanceof Element && event.target.closest(FIELDS)) {
       return;
@@ -229,12 +323,21 @@ export class YearRecapStoryComponent {
     }
   }
 
-  /** Left third goes back, the rest goes forward, as in every story viewer. */
+  /**
+   * Left third goes back, the rest goes forward, as in every story viewer. Not on the outro, which
+   * is a form: a stray tap there would leave the slide and lose what was typed. Nor for the click
+   * that ends a text selection.
+   */
   protected onTap(event: MouseEvent): void {
     if (performance.now() - this.swipedAt < SWIPE_CLICK_MS) return;
-    if (event.target instanceof Element && event.target.closest(INTERACTIVE)) {
+    if (
+      event.target instanceof Element &&
+      (event.target.closest(INTERACTIVE) ||
+        event.target.closest('[data-kind="outro"]'))
+    ) {
       return;
     }
+    if (window.getSelection()?.isCollapsed === false) return;
     const stage = event.currentTarget as HTMLElement;
     const rect = stage.getBoundingClientRect();
     if (event.clientX - rect.left < rect.width / 3) {
@@ -255,7 +358,7 @@ export class YearRecapStoryComponent {
   protected onPointerUp(event: PointerEvent): void {
     const start = this.pointerStart;
     this.pointerStart = null;
-    if (!start) return;
+    if (!start || window.getSelection()?.isCollapsed === false) return;
     const dx = event.clientX - start.x;
     const dy = event.clientY - start.y;
     if (Math.abs(dx) >= SWIPE_PX && Math.abs(dx) > Math.abs(dy) * 1.5) {

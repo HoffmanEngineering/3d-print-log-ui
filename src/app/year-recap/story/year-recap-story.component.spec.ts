@@ -3,10 +3,11 @@ import { TestBed, ComponentFixture } from '@angular/core/testing';
 import {
   ActivatedRoute,
   convertToParamMap,
+  ParamMap,
   provideRouter,
   Router,
 } from '@angular/router';
-import { of, Subject, throwError } from 'rxjs';
+import { BehaviorSubject, Observable, of, Subject, throwError } from 'rxjs';
 import type { MockedObject } from 'vitest';
 
 import { AchievementService } from '../../core/services/achievement.service';
@@ -26,7 +27,10 @@ describe('YearRecapStoryComponent', () => {
   let logging: MockedObject<LoggingService>;
   let router: Router;
 
-  async function create(value: YearRecap | null = recap()) {
+  async function create(
+    value: YearRecap | null = recap(),
+    paramMap: Observable<ParamMap> = of(convertToParamMap({ year: '2026' }))
+  ) {
     service = {
       get: vi.fn().mockReturnValue(of(value)),
       goals: vi.fn().mockReturnValue(of([])),
@@ -52,7 +56,7 @@ describe('YearRecapStoryComponent', () => {
         },
         {
           provide: ActivatedRoute,
-          useValue: { paramMap: of(convertToParamMap({ year: '2026' })) },
+          useValue: { paramMap },
         },
       ],
     });
@@ -67,8 +71,8 @@ describe('YearRecapStoryComponent', () => {
   const el = () => fixture.nativeElement as HTMLElement;
   const current = () =>
     el().querySelector('[data-cy="recap-slide"]')?.getAttribute('data-kind');
-  const key = async (k: string) => {
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: k }));
+  const key = async (k: string, init: KeyboardEventInit = {}) => {
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: k, ...init }));
     fixture.detectChanges();
     await fixture.whenStable();
   };
@@ -301,5 +305,133 @@ describe('YearRecapStoryComponent', () => {
     fixture.detectChanges();
     expect(service.get).toHaveBeenCalledTimes(2);
     expect(current()).toBe('intro');
+  });
+  describe('taps that must not move', () => {
+    const tapAt = async (target: Element, fraction: number) => {
+      const stage = el().querySelector('.stage') as HTMLElement;
+      const rect = stage.getBoundingClientRect();
+      target.dispatchEvent(
+        new MouseEvent('click', {
+          bubbles: true,
+          clientX: rect.left + rect.width * fraction,
+          clientY: rect.top + rect.height / 2,
+        })
+      );
+      fixture.detectChanges();
+      await fixture.whenStable();
+    };
+
+    afterEach(() => window.getSelection()?.removeAllRanges());
+
+    it('ignores taps on the outro, so typed goals are not lost', async () => {
+      await create();
+      for (let i = 0; i < 9; i++) await key('ArrowRight');
+      expect(current()).toBe('outro');
+      const slide = el().querySelector('[data-cy="recap-slide"]')!;
+      await tapAt(slide, 0.1);
+      expect(current()).toBe('outro');
+      await tapAt(slide, 0.9);
+      expect(current()).toBe('outro');
+    });
+
+    it('ignores the click that ends a text selection', async () => {
+      await create();
+      const slide = el().querySelector('[data-cy="recap-slide"]')!;
+      window.getSelection()!.selectAllChildren(slide);
+      await tapAt(slide, 0.9);
+      expect(current()).toBe('intro');
+      window.getSelection()!.removeAllRanges();
+      await tapAt(slide, 0.9);
+      expect(current()).toBe('totals');
+    });
+  });
+
+  it('leaves arrow keys with Alt, Ctrl or Meta to the browser', async () => {
+    await create();
+    await key('ArrowRight', { altKey: true });
+    await key('ArrowRight', { ctrlKey: true });
+    await key('ArrowRight', { metaKey: true });
+    expect(current()).toBe('intro');
+    await key('ArrowRight');
+    expect(current()).toBe('totals');
+  });
+
+  it('starts over at the intro when the year in the route changes', async () => {
+    const params = new BehaviorSubject(convertToParamMap({ year: '2026' }));
+    await create(recap(), params);
+    await key('ArrowRight');
+    await key('ArrowRight');
+    expect(current()).toBe('rhythm');
+
+    service.get.mockReturnValue(of(recap({ year: 2025 })));
+    params.next(convertToParamMap({ year: '2025' }));
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(current()).toBe('intro');
+    const opened = logging.logEvent.mock.calls.filter(
+      ([name]) => name === 'YearRecapStory_Opened'
+    );
+    expect(opened.map(([, props]) => props)).toEqual([
+      { year: 2026, slides: 10 },
+      { year: 2025, slides: 10 },
+    ]);
+  });
+
+  describe('as a modal', () => {
+    let outside: HTMLButtonElement;
+
+    beforeEach(() => {
+      outside = document.createElement('button');
+      outside.textContent = 'Behind the story';
+      document.body.appendChild(outside);
+      outside.focus();
+    });
+
+    afterEach(() => outside.remove());
+
+    it('moves focus into the story when it opens', async () => {
+      await create();
+      await new Promise((r) => requestAnimationFrame(r));
+      expect(el().contains(document.activeElement)).toBe(true);
+    });
+
+    it('makes the page behind it inert, and undoes that and returns focus on exit', async () => {
+      await create();
+      await new Promise((r) => requestAnimationFrame(r));
+      expect(outside.inert).toBe(true);
+      expect(el().closest('[inert]')).toBeNull();
+
+      fixture.destroy();
+      expect(outside.inert).toBe(false);
+      expect(document.activeElement).toBe(outside);
+    });
+
+    it('leaves an element that was already inert as it was', async () => {
+      outside.inert = true;
+      await create();
+      await new Promise((r) => requestAnimationFrame(r));
+      fixture.destroy();
+      expect(outside.inert).toBe(true);
+    });
+
+    it('ignores arrow keys and Escape while a dialog is open above it', async () => {
+      await create();
+      const overlay = document.createElement('div');
+      overlay.className = 'cdk-overlay-container';
+      overlay.innerHTML = '<div role="dialog">A dialog</div>';
+      document.body.appendChild(overlay);
+      try {
+        await key('ArrowRight');
+        await key('Escape');
+        expect(current()).toBe('intro');
+        expect(router.navigateByUrl).not.toHaveBeenCalled();
+      } finally {
+        overlay.remove();
+      }
+      await key('ArrowRight');
+      expect(current()).toBe('totals');
+    });
   });
 });

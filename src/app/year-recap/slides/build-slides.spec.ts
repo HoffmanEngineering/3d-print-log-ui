@@ -88,6 +88,23 @@ describe('personas', () => {
     expect(personaTitle('material-purist', null)).toBe('Material Purist');
   });
 
+  // Production material type labels carry a description, as in "PLA (Polylactic Acid)".
+  it('drops the material description from the purist title', () => {
+    expect(personaTitle('material-purist', 'PLA (Polylactic Acid)')).toBe(
+      'PLA Purist'
+    );
+    expect(
+      personaTitle(
+        'material-purist',
+        '  PETG (Polyethylene Terephthalate Glycol)  '
+      )
+    ).toBe('PETG Purist');
+    expect(personaTitle('material-purist', 'PLA+')).toBe('PLA+ Purist');
+    expect(personaTitle('material-purist', '(Unnamed)')).toBe(
+      '(Unnamed) Purist'
+    );
+  });
+
   it('titles every key and falls back to the maker', () => {
     expect(personaTitle('print-farm', null)).toBe('Print Farm Operator');
     expect(personaTitle('night-shift', 'PLA')).toBe('The Night Shift');

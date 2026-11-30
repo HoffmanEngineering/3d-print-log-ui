@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import type { MockedObject } from 'vitest';
 
 import { LoggingService } from '../../core/services/logging.service';
@@ -145,5 +145,68 @@ describe('SharePanelComponent', () => {
     await new Promise((r) => setTimeout(r));
     fixture.detectChanges();
     expect(byCy('recap-copy-status')?.textContent).toContain('Copy failed');
+  });
+  describe('the story image', () => {
+    const sharing = () => ({
+      share: vi.fn().mockResolvedValue(undefined),
+      canShare: vi.fn().mockReturnValue(true),
+      clipboard: { writeText: vi.fn() },
+    });
+
+    it('is fetched again ahead of Share when the recap gets a new version', async () => {
+      await create(sharing());
+      expect(service.storyImage).toHaveBeenCalledWith(2026, 3);
+
+      fixture.componentRef.setInput('recap', recap({ version: 4 }));
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      expect(service.storyImage).toHaveBeenCalledWith(2026, 4);
+      expect(service.storyImage).toHaveBeenCalledTimes(2);
+    });
+
+    it('Share waits on the prefetch already in flight instead of asking again', async () => {
+      const pending = new Subject<Blob>();
+      const n = sharing();
+      await create(n);
+      service.storyImage.mockClear();
+      service.storyImage.mockReturnValue(pending);
+      fixture.componentRef.setInput('recap', recap({ version: 4 }));
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      byCy('recap-share')!.click();
+      pending.next(new Blob(['png'], { type: 'image/png' }));
+      pending.complete();
+      await fixture.whenStable();
+      await new Promise((r) => setTimeout(r));
+
+      expect(service.storyImage).toHaveBeenCalledTimes(1);
+      expect(n.share).toHaveBeenCalled();
+    });
+
+    it('Download twice while the first is loading asks once, with the link in the page', async () => {
+      const pending = new Subject<Blob>();
+      await create({ clipboard: { writeText: vi.fn() } });
+      service.storyImage.mockReturnValue(pending);
+      const connected: boolean[] = [];
+      vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(
+        function (this: HTMLAnchorElement) {
+          connected.push(this.isConnected);
+        }
+      );
+
+      byCy('recap-download')!.click();
+      byCy('recap-download')!.click();
+      pending.next(new Blob(['png'], { type: 'image/png' }));
+      pending.complete();
+      await fixture.whenStable();
+      await new Promise((r) => setTimeout(r));
+
+      expect(service.storyImage).toHaveBeenCalledTimes(1);
+      expect(connected.length).toBeGreaterThan(0);
+      expect(connected.every(Boolean)).toBe(true);
+      expect(document.querySelector('a[download]')).toBeNull();
+    });
   });
 });

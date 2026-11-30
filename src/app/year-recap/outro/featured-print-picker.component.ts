@@ -58,7 +58,12 @@ export class FeaturedPrintPickerComponent {
   protected readonly totalPages = signal(0);
   protected readonly loading = signal(false);
   protected readonly saving = signal(false);
+  /** A pick that didn't save. */
   protected readonly failed = signal(false);
+  /** The list of prints that didn't load. */
+  protected readonly loadFailed = signal(false);
+  /** A page has loaded, so an empty list means the year has no prints. */
+  protected readonly loaded = signal(false);
 
   protected toggle(): void {
     this.open.update((o) => !o);
@@ -71,6 +76,7 @@ export class FeaturedPrintPickerComponent {
     const year = this.recap().year;
     const next = this.page() + 1;
     this.loading.set(true);
+    this.loadFailed.set(false);
     this.prints
       .getPrintSummaries(
         next,
@@ -83,10 +89,12 @@ export class FeaturedPrintPickerComponent {
         PrintSummarySortColumn.StartDate,
         undefined,
         undefined,
-        // Local midnights: the API checks the pick against the user's local year anyway.
+        // The recap's year is local to the zone the API holds for the user, which the DTO doesn't
+        // carry. A day wider each side than this browser's year covers any zone, and the API
+        // refuses a pick from outside the recap's year.
         {
-          fromDate: new Date(year, 0, 1).toISOString(),
-          toDate: new Date(year + 1, 0, 1).toISOString(),
+          fromDate: new Date(year - 1, 11, 31).toISOString(),
+          toDate: new Date(year + 1, 0, 2).toISOString(),
         }
       )
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -96,10 +104,11 @@ export class FeaturedPrintPickerComponent {
           this.page.set(list.paging.currentPage);
           this.totalPages.set(list.paging.totalPages);
           this.loading.set(false);
+          this.loaded.set(true);
         },
         error: () => {
           this.loading.set(false);
-          this.failed.set(true);
+          this.loadFailed.set(true);
         },
       });
   }

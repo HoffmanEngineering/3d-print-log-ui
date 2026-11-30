@@ -56,10 +56,31 @@ describe('OutroSlideComponent', () => {
     expect(supporter(el)?.querySelector('a')).toBeNull();
   });
 
+  /** Only `Date` is faked: the components still need real timers. */
+  const today = (iso: string) => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(iso));
+  };
+
   it('holds the print of the year, the goals and the share panel', () => {
+    today('2026-12-15T12:00:00');
     const el = render(false);
     expect(el.querySelector('app-recap-featured-print-picker')).not.toBeNull();
     expect(el.querySelector('app-recap-goal-form')).not.toBeNull();
+    expect(el.querySelector('app-recap-share-panel')).not.toBeNull();
+  });
+
+  it('offers goals in January for the year that just started', () => {
+    today('2027-01-20T12:00:00');
+    const el = render(false);
+    expect(el.querySelector('app-recap-goal-form')).not.toBeNull();
+  });
+
+  it('leaves out goals for a year already past, when reopened later', () => {
+    today('2028-03-01T12:00:00');
+    const el = render(false);
+    expect(el.querySelector('app-recap-goal-form')).toBeNull();
+    expect(el.textContent).not.toContain('goals');
     expect(el.querySelector('app-recap-share-panel')).not.toBeNull();
   });
 });

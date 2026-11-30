@@ -122,7 +122,12 @@ export class GoalFormComponent implements OnInit {
         this.saved = new Set(goals.map((g) => g.metric));
         for (const goal of goals) {
           const key = METRICS.find((m) => m.metric === goal.metric)?.key;
-          if (key) this.form.controls[key].setValue(goal.target);
+          // The form takes whole numbers; a goal saved elsewhere may carry a fraction.
+          if (key) {
+            this.form.controls[key].setValue(
+              Math.max(1, Math.round(goal.target))
+            );
+          }
         }
       });
     this.form.valueChanges

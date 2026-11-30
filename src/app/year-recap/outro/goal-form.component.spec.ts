@@ -72,6 +72,16 @@ describe('GoalFormComponent', () => {
     expect(field('prints').value).toBe('300');
   });
 
+  it('rounds a saved goal with a fraction to a whole number', async () => {
+    await create([
+      { metric: PrintGoalMetric.Hours, target: 250.6, current: 0 },
+      { metric: PrintGoalMetric.SuccessRate, target: 0.4, current: 0 },
+    ]);
+    expect(field('hours').value).toBe('251');
+    expect(field('successRate').value).toBe('1');
+    expect(saveButton().disabled).toBe(false);
+  });
+
   it('validates as the API does', async () => {
     await create();
     type('prints', '0');

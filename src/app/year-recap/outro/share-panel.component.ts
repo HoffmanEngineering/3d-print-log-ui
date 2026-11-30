@@ -4,14 +4,15 @@ import {
   Component,
   computed,
   DestroyRef,
+  effect,
   inject,
   InjectionToken,
   input,
   linkedSignal,
-  OnInit,
   output,
   PLATFORM_ID,
   signal,
+  untracked,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
@@ -59,7 +60,7 @@ const COPY_STATUS_MS = 2500;
   templateUrl: './share-panel.component.html',
   styleUrls: ['./outro-panel.scss', './share-panel.component.scss'],
 })
-export class SharePanelComponent implements OnInit {
+export class SharePanelComponent {
   readonly recap = input.required<YearRecap>();
   /** The recap with its new visibility and public link. */
   readonly recapChange = output<YearRecap>();
@@ -96,25 +97,37 @@ export class SharePanelComponent implements OnInit {
     () => `my-${this.recap().year}-in-prints.png`
   );
 
-  /** Fetched ahead when sharing is possible: Safari drops a share() that waits on the network. */
-  private image: { version: number; blob: Blob } | null = null;
+  /**
+   * The current version's image, fetched or in flight. Download and Share both wait on it, so two
+   * clicks never ask twice.
+   */
+  private image: { version: number; blob: Promise<Blob> } | null = null;
   private copyTimer: ReturnType<typeof setTimeout> | undefined;
 
   constructor() {
     this.destroyRef.onDestroy(() => clearTimeout(this.copyTimer));
+
+    // Fetched ahead where files can be shared, and again for each new version (a new featured
+    // print): iOS Safari drops a share() that first waits on the network, as no longer a response
+    // to the tap.
+    effect(() => {
+      this.recap().version;
+      if (this.canShareFiles()) {
+        untracked(() => void this.storyImage().catch(() => undefined));
+      }
+    });
   }
 
-  ngOnInit(): void {
-    if (this.canShareFiles()) {
-      void this.storyImage().catch(() => undefined);
-    }
-  }
-
-  private async storyImage(): Promise<Blob> {
+  private storyImage(): Promise<Blob> {
     const { year, version } = this.recap();
     if (this.image?.version === version) return this.image.blob;
-    const blob = await firstValueFrom(this.service.storyImage(year, version));
-    this.image = { version, blob };
+    const blob = firstValueFrom(this.service.storyImage(year, version));
+    const entry = { version, blob };
+    this.image = entry;
+    // A failure is not kept, so the next click asks again.
+    blob.catch(() => {
+      if (this.image === entry) this.image = null;
+    });
     return blob;
   }
 
@@ -124,11 +137,18 @@ export class SharePanelComponent implements OnInit {
     try {
       const blob = await this.storyImage();
       const url = URL.createObjectURL(blob);
+      // In the page for the click: Firefox ignores a click on a detached link.
       const a = document.createElement('a');
       a.href = url;
       a.download = this.fileName();
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      a.hidden = true;
+      document.body.appendChild(a);
+      try {
+        a.click();
+      } finally {
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
       this.logging.logEvent('YearRecapShare_Downloaded', {
         year: this.recap().year,
       });

@@ -44,6 +44,11 @@
       class="options"
       [attr.aria-busy]="saving()"
     >
+      @if (loaded() && !options().length) {
+        <p class="panel__note" data-cy="recap-featured-empty">
+          No prints from {{ recap().year }} to pick from.
+        </p>
+      }
       <ul class="grid">
         @for (print of options(); track print.id) {
           <li>
@@ -69,6 +74,23 @@
           </li>
         }
       </ul>
+      @if (loadFailed()) {
+        <div
+          class="panel__note panel__note--error"
+          role="alert"
+          data-cy="recap-featured-load-error"
+        >
+          Your prints didn't load.
+          <button
+            mat-button
+            type="button"
+            [disabled]="loading()"
+            (click)="loadMore()"
+          >
+            Try again
+          </button>
+        </div>
+      }
       <div class="panel__actions">
         @if (page() < totalPages()) {
           <button

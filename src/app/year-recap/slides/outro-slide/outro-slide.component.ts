@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   inject,
   output,
 } from '@angular/core';
@@ -52,16 +53,22 @@ import { RecapSlideBase } from '../recap-slide-base';
     <h2 class="lead">That was your {{ recap().year }}.</h2>
     <p class="body">
       {{ whole(stats().printCount) }}
-      {{ stats().printCount === 1 ? 'print' : 'prints' }} on the record. Pick
-      your print of the year, set a few goals for {{ recap().year + 1 }}, and
-      share it if you like.
+      {{ stats().printCount === 1 ? 'print' : 'prints' }} on the record.
+      @if (offerGoals()) {
+        Pick your print of the year, set a few goals for
+        {{ recap().year + 1 }}, and share it if you like.
+      } @else {
+        Pick your print of the year, and share it if you like.
+      }
     </p>
 
     <app-recap-featured-print-picker
       [recap]="recap()"
       (recapChange)="recapChange.emit($event)"
     />
-    <app-recap-goal-form [recap]="recap()" />
+    @if (offerGoals()) {
+      <app-recap-goal-form [recap]="recap()" />
+    }
     <app-recap-share-panel
       [recap]="recap()"
       (recapChange)="recapChange.emit($event)"
@@ -88,4 +95,9 @@ export class OutroSlideComponent extends RecapSlideBase {
 
   protected readonly isPro = inject(SubscriptionService).isPro;
   protected readonly canPurchasePro = inject(CAN_PURCHASE_PRO);
+
+  /** Goals for next year, while next year hasn't passed: not when an old recap is reopened. */
+  protected readonly offerGoals = computed(
+    () => this.recap().year + 1 >= new Date().getFullYear()
+  );
 }

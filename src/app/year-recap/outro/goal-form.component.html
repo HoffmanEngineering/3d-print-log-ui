@@ -1,0 +1,80 @@
+<form class="panel" [formGroup]="form" (ngSubmit)="save()">
+  <h3 class="panel__title">Set your {{ nextYear() }} goals</h3>
+  <p class="panel__note">
+    Prefilled with this year plus 10%. Leave a field empty to skip it.
+  </p>
+
+  <div class="goals">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Prints</mat-label>
+      <input
+        matInput
+        type="number"
+        inputmode="numeric"
+        min="1"
+        max="100000"
+        formControlName="prints"
+      />
+      <mat-hint>This year: {{ whole(stats().printCount) }}</mat-hint>
+      @if (form.controls.prints.invalid) {
+        <mat-error>A whole number from 1 to 100,000</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Hours of printing</mat-label>
+      <input
+        matInput
+        type="number"
+        inputmode="numeric"
+        min="1"
+        max="100000"
+        formControlName="hours"
+      />
+      <mat-hint>This year: {{ compact(stats().printHours) }}</mat-hint>
+      @if (form.controls.hours.invalid) {
+        <mat-error>A whole number from 1 to 100,000</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Success rate (%)</mat-label>
+      <input
+        matInput
+        type="number"
+        inputmode="numeric"
+        min="1"
+        max="100"
+        formControlName="successRate"
+      />
+      @if (stats().successRate !== null) {
+        <mat-hint>This year: {{ whole(stats().successRate) }}%</mat-hint>
+      }
+      @if (form.controls.successRate.invalid) {
+        <mat-error>A whole number from 1 to 100</mat-error>
+      }
+    </mat-form-field>
+  </div>
+
+  <div class="panel__actions">
+    <button
+      mat-flat-button
+      color="primary"
+      type="submit"
+      data-cy="recap-goals-save"
+      [disabled]="invalid() || status() === 'saving'"
+    >
+      Save goals
+    </button>
+    <span class="panel__status" role="status">
+      @switch (status()) {
+        @case ('saved') {
+          Saved. You'll see your progress in your monthly recap.
+        }
+        @case ('error') {
+          Your goals weren't saved. Try again.
+        }
+      }
+    </span>
+  </div>
+</form>

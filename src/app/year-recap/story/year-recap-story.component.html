@@ -128,7 +128,10 @@
                     <app-recap-community-slide [recap]="r" />
                   }
                   @case ('outro') {
-                    <app-recap-outro-slide [recap]="r" />
+                    <app-recap-outro-slide
+                      [recap]="r"
+                      (recapChange)="onRecapChanged($event)"
+                    />
                   }
                 }
               </div>

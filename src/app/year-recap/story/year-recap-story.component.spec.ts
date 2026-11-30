@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import {
   ActivatedRoute,
@@ -10,6 +11,9 @@ import type { MockedObject } from 'vitest';
 
 import { AchievementService } from '../../core/services/achievement.service';
 import { LoggingService } from '../../core/services/logging.service';
+import { PrintService } from '../../core/services/print.service';
+import { SubscriptionService } from '../../core/services/subscription.service';
+import { RECAP_NAVIGATOR } from '../outro/share-panel.component';
 import { YearRecapService } from '../../core/services/year-recap.service';
 import { YearRecap } from '../../core/types/year-recap';
 import { buildSlides } from '../slides/build-slides';
@@ -25,6 +29,7 @@ describe('YearRecapStoryComponent', () => {
   async function create(value: YearRecap | null = recap()) {
     service = {
       get: vi.fn().mockReturnValue(of(value)),
+      goals: vi.fn().mockReturnValue(of([])),
     } as unknown as MockedObject<YearRecapService>;
     logging = {
       logEvent: vi.fn(),
@@ -36,6 +41,9 @@ describe('YearRecapStoryComponent', () => {
         provideRouter([]),
         { provide: YearRecapService, useValue: service },
         { provide: LoggingService, useValue: logging },
+        { provide: SubscriptionService, useValue: { isPro: signal(false) } },
+        { provide: PrintService, useValue: { getPrintSummaries: vi.fn() } },
+        { provide: RECAP_NAVIGATOR, useValue: null },
         {
           provide: AchievementService,
           useValue: {

@@ -86,9 +86,10 @@ export class YearRecapService {
   }
 
   /**
-   * A public recap, or null. Never errors: this backs a public route, and a failed request must
-   * render the not-found page rather than bounce a logged-out visitor. A slug from another year's
-   * URL is treated as missing, so `/recap/2025/<slug of 2026>` does not render.
+   * A public recap, or null when there is none to show: the API's 404 (missing, or made private),
+   * or a slug from another year's URL, so `/recap/2025/<slug of 2026>` does not render. Any other
+   * failure errors, for the page to offer a retry. It backs a public route with no resolver, so an
+   * error never bounces a logged-out visitor.
    */
   getPublic(year: number, slug: string): Observable<PublicYearRecap | null> {
     return this.http
@@ -98,7 +99,11 @@ export class YearRecapService {
       )
       .pipe(
         map((r) => (r && r.year === year ? r : null)),
-        catchError(() => of(null))
+        catchError((err: unknown) =>
+          err instanceof HttpErrorResponse && err.status === 404
+            ? of(null)
+            : throwError(() => err)
+        )
       );
   }
 

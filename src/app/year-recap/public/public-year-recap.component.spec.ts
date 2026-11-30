@@ -4,7 +4,7 @@ import {
   convertToParamMap,
   provideRouter,
 } from '@angular/router';
-import { of } from 'rxjs';
+import { Observable, of, throwError } from 'rxjs';
 import type { MockedObject } from 'vitest';
 
 import { AchievementService } from '../../core/services/achievement.service';
@@ -23,12 +23,17 @@ describe('PublicYearRecapComponent', () => {
   let seo: MockedObject<SeoService>;
 
   async function create(
-    value: PublicYearRecap | null = publicRecap(),
+    value:
+      | PublicYearRecap
+      | null
+      | Observable<PublicYearRecap | null> = publicRecap(),
     params = { year: '2026', slug: 'abc123def4' },
     lookup: SeoLookup = { kind: 'unavailable' }
   ) {
     service = {
-      getPublic: vi.fn().mockReturnValue(of(value)),
+      getPublic: vi
+        .fn()
+        .mockReturnValue(value instanceof Observable ? value : of(value)),
     } as unknown as MockedObject<YearRecapService>;
     seo = {
       forRecap: vi.fn().mockReturnValue(of(lookup)),
@@ -167,5 +172,46 @@ describe('PublicYearRecapComponent', () => {
     await create();
     fixture.destroy();
     expect(meta.restoreShellRobots).toHaveBeenCalled();
+  });
+  it('keeps a missing recap out of the index even when /seo answered', async () => {
+    const ok: SeoLookup = {
+      kind: 'ok',
+      seo: {
+        type: 'recap',
+        title: 'x',
+        description: '',
+        canonicalUrl: 'https://www.3dprintlog.com/recap/2026/abc123def4',
+        image: null,
+        author: null,
+        publishedAt: null,
+        updatedAt: null,
+        facts: [],
+      },
+    };
+    // A slug from another year: /seo knows the slug, the page shows not-found.
+    await create(null, undefined, ok);
+    expect(meta.applySeoMetadata).not.toHaveBeenCalled();
+    expect(meta.preventIndexing).toHaveBeenCalled();
+  });
+
+  it('a malformed slug is kept out of the index too', async () => {
+    await create(publicRecap(), { year: '2026', slug: 'ABC' });
+    expect(meta.preventIndexing).toHaveBeenCalled();
+  });
+
+  it('a failed request offers a retry instead of the not-found page', async () => {
+    await create(throwError(() => new Error('503')));
+    expect(el().querySelector('app-not-found')).toBeNull();
+    const error = el().querySelector('[data-cy="recap-public-error"]');
+    expect(error?.textContent).toContain("didn't load");
+    expect(meta.preventIndexing).toHaveBeenCalled();
+
+    service.getPublic.mockReturnValue(of(publicRecap()));
+    (error!.querySelector('button') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(service.getPublic).toHaveBeenCalledTimes(2);
+    expect(el().querySelector('h1')?.textContent).toContain('in prints');
   });
 });

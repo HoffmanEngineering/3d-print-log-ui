@@ -123,7 +123,18 @@ describe('YearRecapService', () => {
     });
   });
 
-  it('getPublic is anonymous and never errors', () => {
+  it('getPublic lets errors other than a 404 through, so the page can offer a retry', () => {
+    let error: unknown;
+    service
+      .getPublic(2026, 'abc123def4')
+      .subscribe({ error: (e) => (error = e) });
+    http
+      .expectOne(`${base}/YearRecaps/public/abc123def4`)
+      .flush(null, { status: 503, statusText: 'Unavailable' });
+    expect(error).toBeTruthy();
+  });
+
+  it('getPublic is anonymous, and a 404 is null', () => {
     let seen: unknown = 'unset';
     service.getPublic(2026, 'abc123def4').subscribe((r) => (seen = r));
     const req = http.expectOne(`${base}/YearRecaps/public/abc123def4`);

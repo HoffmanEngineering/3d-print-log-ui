@@ -5,12 +5,13 @@ import {
   DestroyRef,
   effect,
   inject,
+  signal,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { of } from 'rxjs';
-import { map, startWith, switchMap } from 'rxjs/operators';
+import { combineLatest, of } from 'rxjs';
+import { catchError, map, startWith, switchMap } from 'rxjs/operators';
 
 import { LoggingService } from '../../core/services/logging.service';
 import { MetaTagService } from '../../core/services/meta-tag.service';
@@ -22,6 +23,7 @@ import {
 import { YearRecapService } from '../../core/services/year-recap.service';
 import { PublicYearRecap } from '../../core/types/year-recap';
 import { NotFoundComponent } from '../../not-found/not-found.component';
+import { EmptyStateComponent } from '../../shared/empty-state/empty-state.component';
 import { SkeletonComponent } from '../../shared/skeleton/skeleton.component';
 import { withDeferredSkeleton } from '../../shared/skeleton/deferred-skeleton';
 import { RecapPrintThumbComponent } from '../print-thumb/recap-print-thumb.component';
@@ -40,11 +42,13 @@ type PageState =
   | { phase: 'idle' }
   | { phase: 'loading' }
   | { phase: 'ready'; recap: PublicYearRecap }
-  | { phase: 'missing' };
+  | { phase: 'missing' }
+  | { phase: 'error' };
 
 const IDLE: PageState = { phase: 'idle' };
 const LOADING: PageState = { phase: 'loading' };
 const MISSING: PageState = { phase: 'missing' };
+const ERROR: PageState = { phase: 'error' };
 
 /**
  * `/recap/:year/:slug`: someone's public year in prints, as one scrolling page built from the
@@ -58,6 +62,7 @@ const MISSING: PageState = { phase: 'missing' };
     MatButtonModule,
     RouterLink,
     NotFoundComponent,
+    EmptyStateComponent,
     SkeletonComponent,
     RecapPrintThumbComponent,
     TotalsSlideComponent,
@@ -82,15 +87,20 @@ export class PublicYearRecapComponent {
     }))
   );
 
+  /** Bumped by "Try again". */
+  private readonly attempt = signal(0);
+
   protected readonly state = toSignal(
-    this.params$.pipe(
-      switchMap(({ year, slug }) =>
+    combineLatest([this.params$, toObservable(this.attempt)]).pipe(
+      switchMap(([{ year, slug }]) =>
         Number.isInteger(year) && SLUG.test(slug)
           ? this.service.getPublic(year, slug).pipe(
               map(
                 (recap): PageState =>
                   recap ? { phase: 'ready', recap } : MISSING
               ),
+              // Not "not found": the recap may well exist, and the visitor can try again.
+              catchError(() => of(ERROR)),
               withDeferredSkeleton(LOADING)
             )
           : of(MISSING)
@@ -129,8 +139,16 @@ export class PublicYearRecapComponent {
 
   constructor() {
     effect(() => {
+      const phase = this.state().phase;
       const seo = this.seo();
       const recap = this.recap();
+      // Not-found and error pages stay out of the index, whatever /seo said: it knows the slug,
+      // not the year in the URL.
+      if (phase === 'missing' || phase === 'error') {
+        this.metaTags.preventIndexing();
+        return;
+      }
+      if (!recap) return;
       if (seo.kind === 'ok') {
         this.metaTags.applySeoMetadata(seo.seo);
         return;
@@ -138,15 +156,17 @@ export class PublicYearRecapComponent {
       if (seo.kind === 'not-public') {
         this.metaTags.preventIndexing();
       }
-      if (recap) {
-        this.metaTags.setTitle(
-          `${recap.displayName}'s ${recap.year} in prints | 3D Print Log`
-        );
-      }
+      this.metaTags.setTitle(
+        `${recap.displayName}'s ${recap.year} in prints | 3D Print Log`
+      );
     });
 
     // A public recap lifts the shell's noindex; the next page, reached in-app, gets it back.
     inject(DestroyRef).onDestroy(() => this.metaTags.restoreShellRobots());
+  }
+
+  protected retry(): void {
+    this.attempt.update((n) => n + 1);
   }
 
   protected signUpClicked(): void {

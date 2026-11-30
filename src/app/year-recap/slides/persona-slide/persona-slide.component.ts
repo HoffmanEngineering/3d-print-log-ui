@@ -29,7 +29,9 @@ import { RecapSlideBase } from '../recap-slide-base';
       data-cy="recap-persona-art"
     />
     <h2 class="lead">{{ title() }}</h2>
-    <p class="body">{{ art().description }}</p>
+    <p class="body">
+      {{ isPage() ? art().pageDescription : art().description }}
+    </p>
   `,
 })
 export class PersonaSlideComponent extends RecapSlideBase {

@@ -15,6 +15,13 @@
   );
 }
 
+.page--message {
+  display: grid;
+  place-items: center;
+  min-block-size: 60dvh;
+  padding: 2rem 1.25rem;
+}
+
 .column {
   inline-size: min(100%, 40rem);
   margin-inline: auto;

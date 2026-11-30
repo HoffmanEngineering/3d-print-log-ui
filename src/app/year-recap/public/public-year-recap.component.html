@@ -12,6 +12,19 @@
   @case ('missing') {
     <app-not-found />
   }
+  @case ('error') {
+    <div class="page page--message" data-cy="recap-public-error">
+      <app-empty-state
+        icon="cloud_off"
+        heading="This year in prints didn't load"
+        message="Check your connection, then try again."
+      >
+        <button mat-flat-button color="primary" type="button" (click)="retry()">
+          Try again
+        </button>
+      </app-empty-state>
+    </div>
+  }
   @case ('ready') {
     @if (recap(); as r) {
       <article class="page">

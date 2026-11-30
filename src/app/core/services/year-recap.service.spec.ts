@@ -57,6 +57,72 @@ describe('YearRecapService', () => {
     expect(error).toBeTruthy();
   });
 
+  describe('get caches per year', () => {
+    it('asks the API once per year, a 404 included', () => {
+      const seen: unknown[] = [];
+      service.get(2026).subscribe((r) => seen.push(r));
+      http.expectOne(`${base}/YearRecaps/2026`).flush(recap());
+      service.get(2026).subscribe((r) => seen.push(r));
+      http.expectNone(`${base}/YearRecaps/2026`);
+
+      service.get(2025).subscribe((r) => seen.push(r));
+      http
+        .expectOne(`${base}/YearRecaps/2025`)
+        .flush(null, { status: 404, statusText: 'Not Found' });
+      service.get(2025).subscribe((r) => seen.push(r));
+      http.expectNone(`${base}/YearRecaps/2025`);
+
+      expect(seen).toEqual([recap(), recap(), null, null]);
+    });
+
+    it('does not keep an error, so a retry asks again', () => {
+      service.get(2026).subscribe({ error: () => undefined });
+      http
+        .expectOne(`${base}/YearRecaps/2026`)
+        .flush(null, { status: 500, statusText: 'Boom' });
+      service.get(2026).subscribe();
+      http.expectOne(`${base}/YearRecaps/2026`).flush(recap());
+    });
+
+    function cached(): void {
+      service.get(2026).subscribe();
+      http.expectOne(`${base}/YearRecaps/2026`).flush(recap());
+    }
+
+    it('forgets the recap after a new featured print', () => {
+      cached();
+      service.setFeaturedPrint(2026, 7).subscribe();
+      http.expectOne(`${base}/YearRecaps/2026/featured-print`).flush(null);
+      service.get(2026).subscribe();
+      http.expectOne(`${base}/YearRecaps/2026`).flush(recap());
+    });
+
+    it('forgets the recap after a visibility change', () => {
+      cached();
+      service.setVisibility(2026, true).subscribe();
+      http
+        .expectOne(`${base}/YearRecaps/2026/visibility`)
+        .flush({ publicUrl: 'https://x/recap/2026/abc123def4' });
+      service.get(2026).subscribe();
+      http.expectOne(`${base}/YearRecaps/2026`).flush(recap());
+    });
+
+    it('forgets the recaps after a goal is saved or deleted', () => {
+      cached();
+      service.saveGoal(2027, PrintGoalMetric.Prints, 10).subscribe();
+      http
+        .expectOne(`${base}/PrintGoals/2027`)
+        .flush({ metric: 1, target: 10, current: 0 });
+      service.get(2026).subscribe();
+      http.expectOne(`${base}/YearRecaps/2026`).flush(recap());
+
+      service.deleteGoal(2027, PrintGoalMetric.Prints).subscribe();
+      http.expectOne((r) => r.url === `${base}/PrintGoals/2027`).flush(null);
+      service.get(2026).subscribe();
+      http.expectOne(`${base}/YearRecaps/2026`).flush(recap());
+    });
+  });
+
   it('getPublic is anonymous and never errors', () => {
     let seen: unknown = 'unset';
     service.getPublic(2026, 'abc123def4').subscribe((r) => (seen = r));

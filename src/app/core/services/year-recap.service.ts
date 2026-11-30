@@ -5,8 +5,8 @@ import {
   HttpParams,
 } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { Observable, of, throwError } from 'rxjs';
-import { catchError, map } from 'rxjs/operators';
+import { MonoTypeOperatorFunction, Observable, of, throwError } from 'rxjs';
+import { catchError, map, shareReplay, tap } from 'rxjs/operators';
 
 import { environment } from '../../../environments/environment';
 import {
@@ -28,27 +28,37 @@ export class YearRecapService {
     'true'
   );
 
+  /**
+   * Each year's answer, kept for the session: the banners ask on every prints-list and analytics
+   * visit. A 404 (null) is kept too; an error is not, so "Try again" asks again. Writes that change
+   * a recap drop it.
+   */
+  private readonly recaps = new Map<number, Observable<YearRecap | null>>();
+
   /** The signed-in user's recap, or null when they logged no print that year (the API's 404). */
   get(year: number): Observable<YearRecap | null> {
-    return this.http
+    const cached = this.recaps.get(year);
+    if (cached) return cached;
+    const request = this.http
       .get<YearRecap>(`${this.base}/YearRecaps/${year}`)
       .pipe(
         catchError((err: unknown) =>
           err instanceof HttpErrorResponse && err.status === 404
             ? of(null)
             : throwError(() => err)
-        )
+        ),
+        tap({ error: () => this.recaps.delete(year) }),
+        shareReplay({ bufferSize: 1, refCount: false })
       );
+    this.recaps.set(year, request);
+    return request;
   }
 
   /** `printId` null restores the default (the longest successful print with a photo). */
   setFeaturedPrint(year: number, printId: number | null): Observable<void> {
-    return this.http.put<void>(
-      `${this.base}/YearRecaps/${year}/featured-print`,
-      {
-        printId,
-      }
-    );
+    return this.http
+      .put<void>(`${this.base}/YearRecaps/${year}/featured-print`, { printId })
+      .pipe(this.forget(year));
   }
 
   /** Turning it off keeps the slug, so turning it back on restores the same link. */
@@ -56,10 +66,11 @@ export class YearRecapService {
     year: number,
     isPublic: boolean
   ): Observable<{ publicUrl: string | null }> {
-    return this.http.put<{ publicUrl: string | null }>(
-      `${this.base}/YearRecaps/${year}/visibility`,
-      { isPublic }
-    );
+    return this.http
+      .put<{
+        publicUrl: string | null;
+      }>(`${this.base}/YearRecaps/${year}/visibility`, { isPublic })
+      .pipe(this.forget(year));
   }
 
   /** The 1080×1920 story image. Authenticated, so fetch it with {@link storyImage}. */
@@ -100,15 +111,27 @@ export class YearRecapService {
     metric: PrintGoalMetric,
     target: number
   ): Observable<PrintGoal> {
-    return this.http.put<PrintGoal>(`${this.base}/PrintGoals/${year}`, {
-      metric,
-      target,
-    });
+    return this.http
+      .put<PrintGoal>(`${this.base}/PrintGoals/${year}`, { metric, target })
+      .pipe(this.forget());
   }
 
   deleteGoal(year: number, metric: PrintGoalMetric): Observable<void> {
-    return this.http.delete<void>(`${this.base}/PrintGoals/${year}`, {
-      params: new HttpParams().set('metric', metric),
-    });
+    return this.http
+      .delete<void>(`${this.base}/PrintGoals/${year}`, {
+        params: new HttpParams().set('metric', metric),
+      })
+      .pipe(this.forget());
+  }
+
+  /**
+   * Drops the cached recap once a write lands (or fails, when the server state is unknown), before
+   * the caller's next step: the picker re-reads the recap right after saving. With no year, drops
+   * every year: goals are stored for the next year, and the recap's year is the one before it.
+   */
+  private forget<T>(year?: number): MonoTypeOperatorFunction<T> {
+    const drop = () =>
+      year === undefined ? this.recaps.clear() : this.recaps.delete(year);
+    return tap<T>({ next: drop, error: drop });
   }
 }

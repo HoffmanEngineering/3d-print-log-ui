@@ -209,6 +209,12 @@ function stubApi(set: CaptureSet, unhandled: string[]) {
   for (const r of set.fixtures) {
     cy.intercept(r.method, r.url, { fixture: r.fixture });
   }
+  // The year recap banner (/prints, /analytics, Dec 10 to Jan 31). "No recap" keeps it out of
+  // every image, whatever the date of the run.
+  cy.intercept('GET', /\/api\/YearRecaps\/\d{4}$/, {
+    statusCode: 404,
+    body: {},
+  });
   // Print row images -> committed demo photos, mapped by imageId (== defaultPrintImageId).
   cy.intercept('GET', '**/api/Prints/*/image/*', (req) => {
     const id = req.url.match(/\/image\/(\d+)/)?.[1] ?? '';

@@ -7,7 +7,7 @@ nav: false
 group: integrations
 order: 46
 mode: how-to
-updated: 2026-10-30
+updated: 2026-12-01
 aliases: [printlog-bridge/prusalink]
 related: [printlog-bridge, printlog-bridge-docker, printlog-bridge-troubleshooting, printlog-bridge-privacy]
 ---
@@ -31,33 +31,51 @@ A Prusa printer has no computer of its own to run the bridge on, so the bridge r
     <a routerLink="/docs/printlog-bridge-troubleshooting">troubleshooting</a>
     explains.
   </p>
-  <p>
-    It needs a bridge newer than 0.1.1. Until the next release, use the
-    <code>edge</code> image (see <a routerLink="/docs/printlog-bridge-docker" fragment="image">the image</a>).
-  </p>
 </doc-callout>
 
 ### Before you start {#before}
 
 - An MK4 or MK4S, MK3.5 or MK3.9, Core One, MINI or MINI+, or XL, on the same network as the computer the bridge runs on.
 - Current firmware: 6.x is recommended. The bridge needs PrusaLink's v1 API and says so when the firmware is too old.
-- The printer's number in 3D Print Log: the end of its page's address (`45` in `https://www.3dprintlog.com/printers/45`). The printer's Edit Page also shows a ready config section under **Connections**.
+- printlog-bridge 0.2.0 or newer, [in Docker](/docs/printlog-bridge-docker) with host networking (`network_mode: host`) and paired with your account, so it can find the printer.
 
 ### Set it up {#setup}
 
 #### 1. Turn on PrusaLink {#prusalink}
 
-On the printer, open **Settings** > **Network** > **PrusaLink** (the menu can differ a little between models). Turn PrusaLink on if it's off, and note the **user** (`maker`) and the **password** shown there.
+On the printer, open **Settings** > **Network** > **PrusaLink** (the menu can differ a little between models). Turn PrusaLink on if it's off, and note the **password** shown there. Older MINI firmware shows an **API key** instead.
 
-Older MINI firmware shows an **API key** instead of a password. Use `api_key = ...` in place of `password` for it.
+Give the printer a fixed IP address with a DHCP reservation in your router, so the bridge keeps finding it. Its current address is under **Settings** > **Network**.
 
-#### 2. Give the printer a fixed address {#address}
+#### 2. Connect it on the Bridges screen {#connect}
 
-Find the printer's IP address under **Settings** > **Network**, or in your router, and give it a fixed one with a DHCP reservation, so `host` stays right.
+Open [Bridges](/printers/bridges). The bridge looks for PrusaLink printers every few minutes and lists the printer on its card under **Found on your network**.
 
-#### 3. Add the printer to the config {#config}
+1. Choose **Connect** next to the printer.
+2. Pick the 3D Print Log printer to log its prints to, or choose **New printer** to create one.
+3. Enter the **password** from step 1 (or the API key, on an older MINI). The user name is needed only when it isn't `maker`. It's encrypted in your browser to that bridge's key, so only the bridge can read it. The first time, compare the key with the bridge's, as [Access codes and passwords](/docs/printlog-bridge-bridges#credentials) explains.
 
-Add a section to `printlog-bridge.cfg`:
+The bridge starts watching the printer within a minute.
+
+##### Not listed? Add it by address {#address}
+
+A printer can take a few minutes to show up. If it still isn't listed (it's on another network, or the bridge runs in Docker Desktop), choose **Add by address**, pick **Prusa (PrusaLink)** and enter the printer's IP address. Then pick the printer and enter the password as above.
+
+#### 3. Check it {#check}
+
+On the Bridges screen, the printer moves to **Printers it logs**, with a check mark. If the password is missing or the printer refused it, the row says so instead, with a **Credentials** button to enter it again. Once the bridge is connected, the printer's Edit Page lists it under [Connections](/docs/printers#connections) as **PrusaLink**, with the firmware and PrusaLink versions.
+
+For more detail, run `doctor`:
+
+```
+docker exec printlog-bridge printlog-bridge doctor
+```
+
+It lists the printer as `App printer` and a number, and says whether the bridge watches it or what's wrong.
+
+#### Or use the config file {#config}
+
+Instead of the Bridges screen, you can add the printer to the bridge's config file, `printlog-bridge.cfg`:
 
 ```
 [printer mk4s]
@@ -67,19 +85,9 @@ host = 192.168.1.60
 password = the-password-the-printer-shows
 ```
 
-`printer_id` is the printer's number in 3D Print Log, `host` its address, and `password` the one from step 1.
+`printer_id` is the printer's number in 3D Print Log, the end of its page's address (`45` in `https://www.3dprintlog.com/printers/45`), `host` its address, and `password` the one from step 1. For an older MINI, use `api_key = ...` in place of `password`. Save the file, and the bridge picks it up within a few seconds.
 
 **Keep this config where nothing serves it**, never in Klipper's config folder, as for any password. The bridge treats `password` and `api_key` like keys: it never logs, traces or bundles them, and `doctor` warns when they're in a folder Moonraker serves.
-
-#### 4. Check it {#check}
-
-Restart the bridge, then run `doctor`:
-
-```
-docker exec printlog-bridge printlog-bridge doctor
-```
-
-"Printer mk4s" shows the printer's firmware and state, or why it refused, with where to find the password. Once it works, the printer's Edit Page lists the bridge under [Connections](/docs/printers#connections) as **PrusaLink**, with the firmware and PrusaLink versions.
 
 ### What gets logged {#what-it-logs}
 

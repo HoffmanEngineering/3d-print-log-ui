@@ -1,137 +1,141 @@
-@if (throttled()) {
-  <p
-    class="danger throttled-alert"
-    role="alert"
-    data-testid="bridge-key-throttled"
-  >
-    <mat-icon aria-hidden="true">gpp_maybe</mat-icon>
-    <span>
-      <strong>This bridge's key keeps changing.</strong> It reported more new
-      keys today than 3D Print Log accepts, so
-      @if (hasPending()) {
-        the new key below is held
-      } @else {
-        any new key it reports is held
-      }
-      until tomorrow. A bridge doesn't do that by itself: someone else may have
-      its device token. Check the bridge before you confirm anything, and if you
-      don't recognize this, revoke it under
-      <a routerLink="/settings" fragment="paired-devices">Paired devices</a>.
-    </span>
-  </p>
-}
-@if (keyChanged(); as fingerprint) {
-  <app-bridge-key-changed
-    class="key-changed"
-    context="card"
-    [mismatch]="keyMismatch()"
-    [bridgeId]="bridge().id"
-    [fingerprint]="fingerprint"
-  />
-}
-@if (hasPending()) {
-  <section
-    class="pending"
-    [class.throttled]="throttled()"
-    [attr.aria-labelledby]="'bridge-key-' + bridge().id"
-    data-testid="bridge-key-pending"
-  >
-    <h3 [id]="'bridge-key-' + bridge().id">
-      <mat-icon aria-hidden="true">key</mat-icon>
-      @if (current().status === 'none') {
-        Confirm its encryption key
-      } @else {
-        New encryption key
-      }
-    </h3>
-    <p>
-      {{ name() }} reported a new encryption key{{
-        bridge().pendingPublicKeyAt
-          ? ' on ' + (bridge().pendingPublicKeyAt | localeDate: 'datetime')
-          : ''
-      }}. Nothing is encrypted to it until you confirm it.
-      @if (current().status === 'none') {
-        Printer credentials can be entered in the app once you do.
-      }
+@if (part() !== 'summary') {
+  @if (throttled()) {
+    <p
+      class="danger throttled-alert"
+      role="alert"
+      data-testid="bridge-key-throttled"
+    >
+      <mat-icon aria-hidden="true">gpp_maybe</mat-icon>
+      <span>
+        <strong>This bridge's key keeps changing.</strong> It reported more new
+        keys today than 3D Print Log accepts, so
+        @if (hasPending()) {
+          the new key below is held
+        } @else {
+          any new key it reports is held
+        }
+        until tomorrow. A bridge doesn't do that by itself: someone else may
+        have its device token. Check the bridge before you confirm anything, and
+        if you don't recognize this, revoke it under
+        <a routerLink="/settings" fragment="paired-devices">Paired devices</a>.
+      </span>
     </p>
+  }
+  @if (keyChanged(); as fingerprint) {
+    <app-bridge-key-changed
+      class="key-changed"
+      context="card"
+      [mismatch]="keyMismatch()"
+      [bridgeId]="bridge().id"
+      [fingerprint]="fingerprint"
+    />
+  }
+  @if (hasPending()) {
+    <section
+      class="pending"
+      [class.throttled]="throttled()"
+      [attr.aria-labelledby]="'bridge-key-' + bridge().id"
+      data-testid="bridge-key-pending"
+    >
+      <h3 [id]="'bridge-key-' + bridge().id">
+        <mat-icon aria-hidden="true">key</mat-icon>
+        @if (current().status === 'none') {
+          Confirm its encryption key
+        } @else {
+          New encryption key
+        }
+      </h3>
+      <p>
+        {{ name() }} reported a new encryption key{{
+          bridge().pendingPublicKeyAt
+            ? ' on ' + (bridge().pendingPublicKeyAt | localeDate: 'datetime')
+            : ''
+        }}. Nothing is encrypted to it until you confirm it.
+        @if (current().status === 'none') {
+          Printer credentials can be entered in the app once you do.
+        }
+      </p>
 
-    @switch (pending().status) {
-      @case ('ready') {
-        <dl class="prints">
-          @if (current().status === 'ready') {
+      @switch (pending().status) {
+        @case ('ready') {
+          <dl class="prints">
+            @if (current().status === 'ready') {
+              <div>
+                <dt>Current key</dt>
+                <dd class="fingerprint" data-testid="bridge-key-current">
+                  {{ currentPrint()?.short }}
+                </dd>
+              </div>
+            }
             <div>
-              <dt>Current key</dt>
-              <dd class="fingerprint" data-testid="bridge-key-current">
-                {{ currentPrint()?.short }}
+              <dt>New key</dt>
+              <dd class="fingerprint new" data-testid="bridge-key-new">
+                {{ pendingPrint()?.short }}
               </dd>
             </div>
+          </dl>
+          <details class="full">
+            <summary>The whole new fingerprint</summary>
+            <span class="fingerprint" data-testid="bridge-key-new-full">
+              {{ pendingPrint()?.full }}
+            </span>
+          </details>
+          <p>
+            On the bridge, run <code>printlog-bridge status</code> (in Docker,
+            <code>docker exec printlog-bridge printlog-bridge status</code>), or
+            look for its encryption key in the bridge's log. Confirm only if it
+            shows the same new key.
+          </p>
+          @if (current().status !== 'none') {
+            <p class="hint">
+              Confirming makes this the key credentials are encrypted to. The
+              ones you entered for the old key stop working, and the app asks
+              you for them again.
+            </p>
           }
-          <div>
-            <dt>New key</dt>
-            <dd class="fingerprint new" data-testid="bridge-key-new">
-              {{ pendingPrint()?.short }}
-            </dd>
-          </div>
-        </dl>
-        <details class="full">
-          <summary>The whole new fingerprint</summary>
-          <span class="fingerprint" data-testid="bridge-key-new-full">
-            {{ pendingPrint()?.full }}
-          </span>
-        </details>
-        <p>
-          On the bridge, run <code>printlog-bridge status</code> (in Docker,
-          <code>docker exec printlog-bridge printlog-bridge status</code>), or
-          look for its encryption key in the bridge's log. Confirm only if it
-          shows the same new key.
-        </p>
-        @if (current().status !== 'none') {
           <p class="hint">
-            Confirming makes this the key credentials are encrypted to. The ones
-            you entered for the old key stop working, and the app asks you for
-            them again.
+            Don't recognize it? Leave it unconfirmed: nothing is sent to it. If
+            you think someone else has this bridge's token, revoke it under
+            <a routerLink="/settings" fragment="paired-devices"
+              >Paired devices</a
+            >.
+          </p>
+          <div class="actions">
+            <button
+              mat-flat-button
+              color="primary"
+              type="button"
+              data-testid="bridge-key-confirm"
+              [disabled]="busy()"
+              (click)="confirmPending()"
+            >
+              The keys match: confirm
+            </button>
+          </div>
+        }
+        @case ('unavailable') {
+          <p class="danger" data-testid="bridge-key-unavailable">
+            <mat-icon aria-hidden="true">error_outline</mat-icon>
+            <span
+              >This browser can't encrypt here, so the new key can't be checked
+              or confirmed. Use an up-to-date browser over https.</span
+            >
           </p>
         }
-        <p class="hint">
-          Don't recognize it? Leave it unconfirmed: nothing is sent to it. If
-          you think someone else has this bridge's token, revoke it under
-          <a routerLink="/settings" fragment="paired-devices">Paired devices</a
-          >.
-        </p>
-        <div class="actions">
-          <button
-            mat-flat-button
-            color="primary"
-            type="button"
-            data-testid="bridge-key-confirm"
-            [disabled]="busy()"
-            (click)="confirmPending()"
-          >
-            The keys match: confirm
-          </button>
-        </div>
+        @case ('invalid') {
+          <p class="danger" data-testid="bridge-key-invalid">
+            <mat-icon aria-hidden="true">error_outline</mat-icon>
+            <span
+              >The new key isn't valid, so it can't be confirmed. Update
+              printlog-bridge, or pair it again.</span
+            >
+          </p>
+        }
       }
-      @case ('unavailable') {
-        <p class="danger" data-testid="bridge-key-unavailable">
-          <mat-icon aria-hidden="true">error_outline</mat-icon>
-          <span
-            >This browser can't encrypt here, so the new key can't be checked or
-            confirmed. Use an up-to-date browser over https.</span
-          >
-        </p>
-      }
-      @case ('invalid') {
-        <p class="danger" data-testid="bridge-key-invalid">
-          <mat-icon aria-hidden="true">error_outline</mat-icon>
-          <span
-            >The new key isn't valid, so it can't be confirmed. Update
-            printlog-bridge, or pair it again.</span
-          >
-        </p>
-      }
-    }
-  </section>
-} @else {
+    </section>
+  }
+}
+@if (part() !== 'alerts' && !hasPending()) {
   @switch (current().status) {
     @case ('ready') {
       <div class="line" data-testid="bridge-key">
@@ -140,6 +144,10 @@
           Encryption key
           <span class="fingerprint" data-testid="bridge-key-current">
             {{ currentPrint()?.short }}
+          </span>
+          <span class="why">
+            Access codes and passwords you enter in the app are encrypted to
+            this key, so only the bridge can read them.
           </span>
         </span>
         <details class="full">

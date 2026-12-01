@@ -168,6 +168,21 @@ describe('BridgesPageComponent', () => {
     );
   }
 
+  /** Opens the first connected printer's ⋮ menu and returns one of its items. */
+  async function menuItem(id: string): Promise<HTMLElement | null> {
+    one('bridge-row-menu')!.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    return document.querySelector<HTMLElement>(
+      `.cdk-overlay-container [data-testid="${id}"]`
+    );
+  }
+
+  function openFirstRowDetails(): void {
+    one('bridge-row-details-toggle')!.click();
+    fixture.detectChanges();
+  }
+
   it('lists every bridge with what it found', async () => {
     await create();
     expect(all('bridges-card').length).toBe(2);
@@ -277,7 +292,7 @@ describe('BridgesPageComponent', () => {
   it('disconnects after confirming, and reloads', async () => {
     service.disconnect.mockReturnValue(of(undefined));
     await create();
-    one('bridge-disconnect')!.click();
+    (await menuItem('bridge-disconnect'))!.click();
     expect(service.disconnect).toHaveBeenCalledWith(9, 7);
     expect(toastr.success).toHaveBeenCalled();
     expect(service.list).toHaveBeenCalledTimes(2);
@@ -286,7 +301,7 @@ describe('BridgesPageComponent', () => {
   it('does not disconnect when the user cancels', async () => {
     dialogAnswer = undefined;
     await create();
-    one('bridge-disconnect')!.click();
+    (await menuItem('bridge-disconnect'))!.click();
     expect(service.disconnect).not.toHaveBeenCalled();
   });
 
@@ -420,6 +435,7 @@ describe('BridgesPageComponent', () => {
     service.list.mockReturnValue(of([garage]));
     service.printers.mockReturnValue(of([bridgePrinter()]));
     await create();
+    openFirstRowDetails();
     expect(one('bridge-credential-summary')!.textContent).toContain(
       'No access code'
     );
@@ -493,10 +509,11 @@ describe('BridgesPageComponent', () => {
       expect(one('bridge-listed-elsewhere')!.textContent).toContain(
         'printlog-bridge on attic'
       );
+      openFirstRowDetails();
       expect(one('bridge-also-found')!.textContent).toContain('Garage NAS');
 
       dialogAnswer = undefined;
-      one('bridge-move')!.click();
+      (await menuItem('bridge-move'))!.click();
       const opened = lastOpened();
       expect(opened.component).toBe(BridgeMoveDialogComponent);
       expect(opened.data.entry.id).toBe(7);
@@ -509,7 +526,7 @@ describe('BridgesPageComponent', () => {
     it('offers no Move with a single bridge', async () => {
       service.list.mockReturnValue(of([attic]));
       await create();
-      expect(one('bridge-move')).toBeNull();
+      expect(await menuItem('bridge-move')).toBeNull();
     });
 
     it('connects with another bridge that found the printer too', async () => {

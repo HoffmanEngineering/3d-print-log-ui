@@ -2,7 +2,22 @@
 
 :host {
   display: block;
+}
+
+:host(.part-all) {
   margin-top: 16px;
+}
+
+// The card's warnings: nothing to show leaves no gap.
+:host(.part-alerts) > :first-child {
+  margin-top: 12px;
+}
+
+.why {
+  display: block;
+  flex-basis: 100%;
+  font-size: 0.875rem;
+  color: var(--app-text-secondary);
 }
 
 p {

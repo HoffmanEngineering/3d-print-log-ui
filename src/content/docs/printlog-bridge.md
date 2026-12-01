@@ -6,7 +6,7 @@ navLabel: Log prints from Klipper
 group: integrations
 order: 42
 mode: explanation
-updated: 2026-10-30
+updated: 2026-12-01
 related: [printlog-bridge-install, printlog-bridge-bambu, printlog-bridge-prusalink, printlog-bridge-octoprint, printlog-bridge-sdcp, printlog-bridge-duet, printlog-bridge-flashforge, printlog-bridge-anycubic, klipper-spoolman, printlog-bridge-docker, printlog-bridge-spools, snapmaker-u1, printlog-bridge-troubleshooting, printlog-bridge-privacy, switch-from-notifier, switch-from-octoprint-webhook]
 ---
 
@@ -30,7 +30,7 @@ It runs either on the printer's own host or in a Docker container on another com
 
 | Printer | How the bridge reads it | Filament usage | Guide |
 | --- | --- | --- | --- |
-| Klipper with Moonraker (Voron, Snapmaker U1, Creality and others running Klipper) | Moonraker, on the printer or over the network | What Klipper measured, per tool | [Install on the printer](/docs/printlog-bridge-install) or [run it in Docker](/docs/printlog-bridge-docker) |
+| Klipper with Moonraker (Voron, Snapmaker U1, Creality K3 on its stock firmware, and others running Klipper) | Moonraker, on the printer or over the network | What Klipper measured, per tool | [Install on the printer](/docs/printlog-bridge-install) or [run it in Docker](/docs/printlog-bridge-docker) |
 | Bambu Lab X1, P1, A1, H2 | The printer's LAN connection (LAN Only Mode and Developer Mode) | The slicer's estimate per AMS tray | [Bambu Lab printers](/docs/printlog-bridge-bambu) |
 | Prusa MK4/MK4S, MK3.5/3.9, Core One, MINI, XL | PrusaLink, built into the firmware | The slicer's estimate per tool | [Prusa printers (PrusaLink)](/docs/printlog-bridge-prusalink) |
 | Printers run by OctoPrint (an OctoPi, or OctoPrint on any computer) | OctoPrint's API, over the network | The slicer's estimate per tool | [OctoPrint](/docs/printlog-bridge-octoprint) |
@@ -39,9 +39,18 @@ It runs either on the printer's own host or in a Docker container on another com
 | FlashForge Adventurer 5M, 5M Pro, AD5X | The printer's LAN API (LAN-only mode) | The slicer's estimate, per IFS slot on an AD5X | [FlashForge](/docs/printlog-bridge-flashforge) |
 | Anycubic Kobra S1, Kobra 3, Photon P1 Max (resin) | The printer's LAN mode | What the printer reports, marked estimated: filament, or resin in mL | [Anycubic (LAN mode)](/docs/printlog-bridge-anycubic) |
 
-The Bambu, PrusaLink, Elegoo, Duet and FlashForge adapters are new: they're built from the printers' documented protocols and haven't been checked on real printers yet. The Anycubic adapter has been checked on an idle Kobra S1, not yet through a print. A Duet measures the filament each tool feeds, as Klipper does. The other printers don't, and neither does OctoPrint, so their usage is an estimate, marked with a `*` on the print and left out of the accuracy stats. Elegoo's resin printers and other brands are planned.
+The Bambu adapter has been checked on real printers. The PrusaLink, Elegoo, Duet and FlashForge adapters are new: they're built from the printers' documented protocols and haven't been checked on real printers yet. The Anycubic adapter has been checked on an idle Kobra S1, not yet through a print. A Duet measures the filament each tool feeds, as Klipper does. The other printers don't, and neither does OctoPrint, so their usage is an estimate, marked with a `*` on the print and left out of the accuracy stats. Elegoo's resin printers and other brands are planned.
 
-A paired bridge also finds the printers on its network and lists them on the [Bridges](/printers/bridges) screen, where you connect them to 3D Print Log with no config file to edit: see [Bridges and printers found on your network](/docs/printlog-bridge-bridges). It never logs a printer you haven't connected. To set a printer up in the config file instead, the printer's **Edit Page** shows the steps and a config section for its type under **Connections**, with its number filled in.
+### How to set it up {#setup}
+
+1. **Get the printer ready.** Turn on its LAN mode or local API, note its access code or password if it has one, and give it a fixed IP address in your router. Its guide in the table above says where.
+2. **Run the bridge and pair it** with your account: [in Docker](/docs/printlog-bridge-docker) on a computer that is always on, with host networking so it can find printers, or [on a Klipper printer's host](/docs/printlog-bridge-install), where it also logs that printer.
+3. **Open the [Bridges](/printers/bridges) screen.** The bridge looks for printers on its network every few minutes, and **Scan now** checks every address on its networks. Each printer it finds is listed on its card under **Found on your network**.
+4. **Choose Connect**, pick the 3D Print Log printer to log to (or create one), and enter the printer's access code or password if it needs one. What you type is encrypted in your browser to that bridge's key, so only the bridge can read it.
+
+That's it: the bridge starts watching the printer within a minute, and it moves to **Printers it logs**. A printer the bridge doesn't find can be added with **Add by address**. The bridge never logs a printer you haven't connected. [Bridges and printers found on your network](/docs/printlog-bridge-bridges) has the details.
+
+The Bridges screen needs printlog-bridge 0.2.0 or newer, [paired](#account) with your account: a bridge that signs in with a personal API key can't use it. You can also list printers in the bridge's config file, `printlog-bridge.cfg`, instead: each printer's guide has an example, and the printer's **Edit Page** shows one for its type under **Connections**, with its number filled in.
 
 ### In this guide {#pages}
 
@@ -137,7 +146,7 @@ Moonraker accepts one bridge per printer, so pick one mode for each printer. A s
 ### Requirements {#requirements}
 
 - A printer running Klipper and Moonraker, with Moonraker's job history (`[history]` in `moonraker.conf`). Most installs have it already, and the bridge tells you when it's missing.
-- A 3D Print Log account, with the printer added on the [Printers](/printers) page.
+- A 3D Print Log account. Add the printer on the [Printers](/printers) page, or create it when you connect it on the Bridges screen.
 - A way for the bridge to sign in: [pairing it](#account) with your phone, or a [personal API key](/docs/api#api-keys).
 - **Local mode:** Python 3.9 or newer on the printer's host (Raspberry Pi OS Bullseye or later), and a user that can use `sudo` to install the service.
 - **Remote mode:** Docker on a computer that is always on. The image is built for `linux/amd64`, `linux/arm64` and `linux/arm/v7`.
@@ -150,7 +159,7 @@ Each paired bridge is listed under **Paired devices** in the **Connected Agents*
 
 With two or more paired, **Revoke all devices** revokes every one at once, for example after you lose track of where they run. Their bridges and the printers connected to them on the [Bridges](/printers/bridges) screen are removed too, and your past prints are kept. Pair each bridge again to bring it back.
 
-Instead of pairing, the bridge can sign in with a [personal API key](/docs/api#api-keys), which you create on the [Personal API Keys](/api-keys) page and store with `printlog-bridge store-key`. Use one for a scripted install, or when `pair` says pairing isn't available. Each install page's **Connect to your account** section has the steps for both.
+Instead of pairing, the bridge can sign in with a [personal API key](/docs/api#api-keys), which you create on the [Personal API Keys](/api-keys) page and store with `printlog-bridge store-key`. Use one for a scripted install, or when `pair` says pairing isn't available. A bridge signed in with a key logs only the printers in its config file: it isn't listed on the Bridges screen. Each install page's **Connect to your account** section has the steps for both.
 
 #### Already using the Moonraker notifier? {#notifier}
 
@@ -160,13 +169,13 @@ If the printer still sends prints through the [Moonraker notifier](/docs/klipper
 
 ### Once it runs {#running}
 
-Once the bridge runs, the printer's **Edit Page** lists it under [Connections](/docs/printers#connections) as `printlog-bridge (voron)`, with the name you gave the printer in the bridge's config. It checks in every 5 minutes, and the app shows it as **Stale** after 15 minutes without hearing from it.
+Once the bridge runs, each printer it logs lists it on the printer's **Edit Page** under [Connections](/docs/printers#connections), and a paired bridge's card on the [Bridges](/printers/bridges) screen lists the printer under **Printers it logs**. It checks in every 5 minutes, and the app shows it as **Stale** after 15 minutes without hearing from it.
 
 ### Update {#update}
 
 The bridge tells you when a newer version is out. 3D Print Log answers each check-in with the latest version, so the bridge asks nobody else. When yours is older:
 
-- the printer's [Connections](/docs/printers#connections) say **printlog-bridge 0.2.0 is available** (with the new version);
+- the printer's [Connections](/docs/printers#connections) say **printlog-bridge 0.2.0 is available** (with the new version), and so does the bridge's card on the [Bridges](/docs/printlog-bridge-bridges#screen) screen;
 - the bridge writes `printlog-bridge 0.2.0 is available (this is 0.1.0)` in its log, once for each new version;
 - `printlog-bridge status` shows an `Update:` line, and `printlog-bridge doctor` a warning.
 

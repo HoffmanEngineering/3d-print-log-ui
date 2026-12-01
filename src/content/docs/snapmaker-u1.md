@@ -7,7 +7,7 @@ nav: false
 group: integrations
 order: 46
 mode: how-to
-updated: 2026-10-15
+updated: 2026-12-01
 related: [printlog-bridge, printlog-bridge-docker, printlog-bridge-spools, materials]
 ---
 
@@ -25,15 +25,18 @@ The bridge's U1 support follows Snapmaker's published firmware, and has been che
 
 1. Give the U1 a fixed IP address with a DHCP reservation in your router, so the bridge can always find it.
 2. Add the U1 on the [Printers](/printers) page, and set its **Material slots** to 4 (see [Material Slots](/docs/printers#slots)).
-3. Set up the bridge in [Docker](/docs/printlog-bridge-docker), with a section for the U1 in `printlog-bridge.cfg`:
+3. Set up the bridge in [Docker](/docs/printlog-bridge-docker) and pair it with your account.
+4. Open [Bridges](/printers/bridges). If the U1 isn't listed under **Found on your network**, choose **Scan now**: it checks every address on the bridge's networks for a Klipper printer. Choose **Connect** next to the U1 and pick the printer from step 2. The bridge starts watching it within a minute.
 
-  ```
-  [printer u1]
-  printer_id = 42
-  url = http://192.168.1.51:7125
-  ```
+Or add a section for the U1 to the bridge's config file, `printlog-bridge.cfg`, instead:
 
-  `printer_id` is the U1's number in 3D Print Log, the end of its page's address, and `url` is its IP address on port 7125.
+```
+[printer u1]
+printer_id = 42
+url = http://192.168.1.51:7125
+```
+
+`printer_id` is the U1's number in 3D Print Log, the end of its page's address, and `url` is its IP address on port 7125.
 
 On the U1 we tested, Moonraker already trusts the usual home network address ranges, so the bridge doesn't need a `moonraker_api_key`. If yours turns the bridge away, see [Printers with Moonraker authorization](/docs/printlog-bridge-docker#moonraker-auth).
 

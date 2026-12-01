@@ -7,7 +7,7 @@ nav: false
 group: integrations
 order: 46
 mode: how-to
-updated: 2026-10-29
+updated: 2026-12-01
 aliases: [printlog-bridge/octoprint]
 related: [printlog-bridge, switch-from-octoprint-webhook, octoprint-webhook, printlog-bridge-docker, printlog-bridge-bridges, printlog-bridge-troubleshooting, printlog-bridge-privacy]
 ---
@@ -41,16 +41,12 @@ The bridge runs [in Docker](/docs/printlog-bridge-docker) on a computer on the s
     <a routerLink="/docs/printlog-bridge-troubleshooting">troubleshooting</a>
     explains.
   </p>
-  <p>
-    It needs a bridge newer than 0.1.1. Until the next release, use the
-    <code>edge</code> image (see <a routerLink="/docs/printlog-bridge-docker" fragment="image">the image</a>).
-  </p>
 </doc-callout>
 
 ### Before you start {#before}
 
 - OctoPrint on the same network as the computer the bridge runs on, connected to the printer.
-- The printer's number in 3D Print Log: the end of its page's address (`46` in `https://www.3dprintlog.com/printers/46`). The printer's Edit Page also shows a ready config section under **Connections**.
+- printlog-bridge 0.2.0 or newer, [in Docker](/docs/printlog-bridge-docker) with host networking (`network_mode: host`) and paired with your account, so it can find OctoPrint.
 
 ### Set it up {#setup}
 
@@ -60,15 +56,37 @@ In OctoPrint, open **Settings** > **Application Keys** and make a key for the br
 
 This is OctoPrint's key, not a 3D Print Log key.
 
-#### 2. Give OctoPrint a fixed address {#address}
-
 Give the OctoPrint host a fixed IP address with a DHCP reservation in your router, so the bridge keeps finding it.
 
-#### 3. Connect it {#connect}
+#### 2. Connect it on the Bridges screen {#connect}
 
-A paired bridge lists OctoPrint on the [Bridges](/printers/bridges) screen when it finds it on the network (OctoPrint's discovery plugin announces it). Select **Connect**, pick the 3D Print Log printer to log to, then paste the API key from step 1. It's encrypted in your browser to that bridge's key, so only the bridge can read it. See [Bridges and printers found on your network](/docs/printlog-bridge-bridges). **Add by address**, with **OctoPrint** as the type, works the same way for one it doesn't find.
+Open [Bridges](/printers/bridges). OctoPrint announces itself on your network, and the bridge lists it on its card under **Found on your network**.
 
-Or add a section to `printlog-bridge.cfg` instead:
+1. Choose **Connect** next to it.
+2. Pick the 3D Print Log printer to log its prints to, or choose **New printer** to create one. If you used the webhook, pick the printer it logged to.
+3. Paste the **API key** from step 1. It's encrypted in your browser to that bridge's key, so only the bridge can read it. The first time, compare the key with the bridge's, as [Access codes and passwords](/docs/printlog-bridge-bridges#credentials) explains.
+
+The bridge starts watching the printer within a minute.
+
+##### Not listed? Add it by address {#address}
+
+A server can take a few minutes to show up. If it still isn't listed (it's on another network, or the bridge runs in Docker Desktop), choose **Add by address**, pick **OctoPrint**, and enter its IP address, with its port when it isn't 80. Then pick the printer and paste the API key as above. An OctoPrint behind a path prefix (`http://pi.local/octoprint`) needs [the config file](#config): the Bridges screen only takes an address and a port.
+
+#### 3. Check it {#check}
+
+On the Bridges screen, the printer moves to **Printers it logs**, with a check mark. If the API key is missing or OctoPrint refused it, the row says so instead, with an **API key** button to enter it again. Once the bridge is connected, the printer's Edit Page lists it under [Connections](/docs/printers#connections) as **OctoPrint**, with OctoPrint's version.
+
+For more detail, run `doctor`:
+
+```
+docker exec printlog-bridge printlog-bridge doctor
+```
+
+It lists the printer as `App printer` and a number, and says whether the bridge watches it or what's wrong.
+
+#### Or use the config file {#config}
+
+Instead of the Bridges screen, you can add the printer to the bridge's config file, `printlog-bridge.cfg`:
 
 ```
 [printer ender]
@@ -78,21 +96,13 @@ url = http://octopi.local
 api_key = a-key-from-octoprint
 ```
 
-- `printer_id` is the printer's number in 3D Print Log. If you used the webhook, it's the same number you entered as its **DEVICE IDENTIFIER**.
-- `url` is the address you open OctoPrint at, with its port when it isn't 80 (`http://192.168.1.70:5000`) and its path when it's behind a prefix (`http://pi.local/octoprint`). An OctoPrint behind a path prefix needs the config file: the Bridges screen only takes an address and a port.
+- `printer_id` is the printer's number in 3D Print Log, the end of its page's address (`46` in `https://www.3dprintlog.com/printers/46`). If you used the webhook, it's the same number you entered as its **DEVICE IDENTIFIER**.
+- `url` is the address you open OctoPrint at, with its port when it isn't 80 (`http://192.168.1.70:5000`) and its path when it's behind a prefix (`http://pi.local/octoprint`).
 - `api_key` is the key from step 1.
 
+Save the file, and the bridge picks it up within a few seconds. Run `doctor` to check it: it says whether OctoPrint answered, its version, whether it's connected to the printer, and whether its Webhooks plugin still posts to 3D Print Log. A refused key says which permissions the key's user needs.
+
 **Keep this config where nothing serves it**, never in OctoPrint's `uploads` folder. The bridge treats `api_key` like any key: it never logs, traces or bundles it, and `doctor` warns when the config is in a folder OctoPrint serves.
-
-#### 4. Check it {#check}
-
-Restart the bridge, then run `doctor`:
-
-```
-docker exec printlog-bridge printlog-bridge doctor
-```
-
-It says whether OctoPrint answered, its version, whether it's connected to the printer, and whether its Webhooks plugin still posts to 3D Print Log. A refused key says which permissions the key's user needs. Once it works, the printer's Edit Page lists the bridge under [Connections](/docs/printers#connections) as **OctoPrint**, with OctoPrint's version.
 
 ### What gets logged {#what-it-logs}
 

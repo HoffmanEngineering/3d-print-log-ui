@@ -6,7 +6,7 @@ navLabel: Printers
 group: features
 order: 40
 mode: how-to
-updated: 2026-11-12
+updated: 2026-12-01
 related: [prints]
 ---
 
@@ -154,22 +154,29 @@ that logs your prints automatically. A printer's **Edit Page** lists its
 connections, with:
 
 - **Name and type**, such as "Klipper (Moonraker)", "Bambu Lab (LAN)" or
-  "PrusaLink", and the version it runs.
-- **The printer's software**, as the connection last reported it: the firmware
+  "PrusaLink". A printer a paired bridge watches also says **via** that
+  bridge, linked to the [Bridges](/docs/printlog-bridge-bridges) screen.
+- **Status** — **Online** while the connection checks in, or **Stale** after
+  15 minutes without hearing from it, and when it was last seen ("seen 2
+  minutes ago"; hover for the exact time). If it stays stale, check that the
+  printer and the program are running and online.
+- **Details**, folded away until you open them: the printlog-bridge version,
+  and the printer's software as the connection last reported it: the firmware
   (such as Klipper or Prusa-Firmware-Buddy) and the software on the printer's
   host (such as Moonraker or PrusaLink), with their versions.
-- **Status** — **Online** while the connection checks in, or **Stale** after
-  15 minutes without hearing from it. If it stays stale, check that the
-  printer and the program are running and online.
-- **Last seen** — when it last checked in.
 - **A newer version**, when one is out: "printlog-bridge 0.2.0 is available",
   linking to [how to update it](/docs/printlog-bridge#update).
+- **Move to another bridge**, when you have more than one bridge. It opens the
+  [move](/docs/printlog-bridge-bridges#move) on the Bridges screen.
 
-A filament printer with no connections shows **Connect this printer**
-instead. Pick the kind of printer (Klipper / Moonraker, Bambu Lab, Prusa
-with PrusaLink, OctoPrint, Elegoo Centauri Carbon, Duet, FlashForge, or Anycubic) to see the steps and a config section for
-[printlog-bridge](/docs/printlog-bridge) with the printer's number filled in,
-ready to copy.
+A filament printer with no connections (or an Anycubic resin printer, such as
+the Photon P1 Max) shows **Connect this printer** instead. If a bridge already
+runs, connect the printer from [Bridges](/docs/printlog-bridge-bridges), where
+the bridge lists the printers it found. Otherwise pick the kind of printer
+(Klipper / Moonraker, Bambu Lab, Prusa (PrusaLink), OctoPrint, Elegoo Centauri
+Carbon, Duet (RepRapFirmware), FlashForge or Anycubic (LAN mode)) to see the
+steps and a config section for [printlog-bridge](/docs/printlog-bridge) with
+the printer's number filled in, ready to copy.
 
 To remove a connection, click its <mat-icon inline="true">delete</mat-icon>
 button and confirm. The prints it already logged are kept. Only the link to the

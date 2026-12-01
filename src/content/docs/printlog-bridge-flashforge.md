@@ -7,7 +7,7 @@ nav: false
 group: integrations
 order: 46
 mode: how-to
-updated: 2026-10-30
+updated: 2026-12-01
 aliases: [printlog-bridge/flashforge]
 related: [printlog-bridge, printlog-bridge-docker, printlog-bridge-bridges, printlog-bridge-troubleshooting, printlog-bridge-privacy]
 ---
@@ -42,10 +42,6 @@ The printer can't run the bridge itself, so the bridge runs [in Docker](/docs/pr
     as <a routerLink="/docs/printlog-bridge-troubleshooting">troubleshooting</a>
     explains.
   </p>
-  <p>
-    It needs a bridge newer than 0.1.1. Until the next release, use the
-    <code>edge</code> image (see <a routerLink="/docs/printlog-bridge-docker" fragment="image">the image</a>).
-  </p>
 </doc-callout>
 
 ### Which printers {#printers}
@@ -61,35 +57,46 @@ The printer can't run the bridge itself, so the bridge runs [in Docker](/docs/pr
 
 - The printer on the same network as the computer the bridge runs on.
 - **LAN-only mode on, and the check code.** On the printer's screen, open **Settings > Network** and turn on **LAN-only mode**. The screen then shows the **check code**: the bridge needs it to talk to the printer. In LAN-only mode FlashForge's phone app and cloud can't reach the printer; FlashPrint and Orca-FlashForge on your network still can.
-- In Docker, the container uses **host networking** (`network_mode: host`), so it can find the printer.
-- The printer's number in 3D Print Log: the end of its page's address (`50` in `https://www.3dprintlog.com/printers/50`). The printer's Edit Page also shows a ready config section under **Connections**.
+- printlog-bridge 0.2.0 or newer, paired with your account. In Docker, the container uses **host networking** (`network_mode: host`), so it can find the printer.
 
 ### Set it up {#setup}
 
 #### 1. Find the printer {#find}
 
-Open [Bridges](/printers/bridges) and select **Scan now** on your bridge, or run `discover`:
+Give the printer a fixed IP address with a DHCP reservation in your router, so the bridge keeps finding it at the same address. Its current address is in the printer's network settings.
 
-```
-docker exec printlog-bridge printlog-bridge discover
-```
-
-Both find FlashForge printers by asking the network, and show each printer's serial number. A FlashForge printer doesn't announce itself unasked, so it shows up only after a scan. You can also read its IP address from the printer's network settings.
-
-Give the printer a fixed IP address with a DHCP reservation in your router, so the bridge keeps finding it at the same address.
+Open [Bridges](/printers/bridges) and choose **Scan now** on your bridge's card. A FlashForge printer doesn't announce itself unasked, so it shows up under **Found on your network** only after a scan. The screen shows **Scanning…** until the bridge reports back.
 
 #### 2. Connect it {#connect}
 
-On the [Bridges](/printers/bridges) screen, select **Connect** next to the printer the scan found (or **Add by address**, with **FlashForge** as the type), and pick the 3D Print Log printer to log to. Then enter the **check code** from the printer's screen. See [Bridges and printers found on your network](/docs/printlog-bridge-bridges).
+1. Choose **Connect** next to the printer.
+2. Pick the 3D Print Log printer to log its prints to, or choose **New printer** to create one.
+3. Enter the **check code** from the printer's screen. It's encrypted in your browser to that bridge's key, so only the bridge can read it. The first time, compare the key with the bridge's, as [Access codes and passwords](/docs/printlog-bridge-bridges#credentials) explains.
 
-You don't enter the serial number. The bridge learns it: a printer found by a scan reports it, and for one added by address the bridge asks that printer for it and remembers it. If the printer doesn't answer, `status` and `doctor` say so: then add the serial (it starts with `SN`, and `discover` prints it) to the bridge's config, under the number the bridge gives that printer:
+The bridge starts watching the printer within a minute.
+
+If the scan doesn't find it (it's on another network, or the bridge runs in Docker Desktop), choose **Add by address**, pick **FlashForge**, and enter the printer's IP address. You don't enter the serial number: the bridge asks the printer for it and remembers it. If the printer doesn't answer, `status` and `doctor` say so: then add the serial (it starts with `SN`, and `discover` prints it) to the bridge's config, under the number the bridge gives that printer:
 
 ```
 [app_printer 7]
 serial = SNMOMC9900728
 ```
 
-Or add a section to `printlog-bridge.cfg` instead of connecting it in the app:
+#### 3. Check it {#check}
+
+On the Bridges screen, the printer moves to **Printers it logs**, with a check mark. If the check code is missing or the printer refused it, the row says so instead, with a **Check code** button to enter it again. Once the bridge is connected, the printer's Edit Page lists it under [Connections](/docs/printers#connections) as **FlashForge**.
+
+For more detail, run `doctor`:
+
+```
+docker exec printlog-bridge printlog-bridge doctor
+```
+
+It lists the printer as `App printer` and a number, and says whether the bridge watches it or what's wrong.
+
+#### Or use the config file {#config}
+
+Instead of the Bridges screen, you can add the printer to the bridge's config file, `printlog-bridge.cfg`:
 
 ```
 [printer ad5x]
@@ -100,23 +107,13 @@ check_code = 8f3a2c71
 # serial = SN...   only when doctor asks for it
 ```
 
-`printer_id` is the printer's number in 3D Print Log, `host` its address and `check_code` the code from its screen. Keep the config where nothing serves it: it holds the check code.
+`printer_id` is the printer's number in 3D Print Log, the end of its page's address (`50` in `https://www.3dprintlog.com/printers/50`), `host` its address and `check_code` the code from its screen. Save the file, and the bridge picks it up within a few seconds. Keep the config where nothing serves it: it holds the check code.
 
-#### 3. Check it {#check}
-
-Run `doctor`:
-
-```
-docker exec printlog-bridge printlog-bridge doctor
-```
-
-It says whether the printer answered, with its model, firmware, state and, on an AD5X, its IFS slots. It also tells you when:
+Run `doctor` to check it. It says whether the printer answered, with its model, firmware, state and, on an AD5X, its IFS slots. It also tells you when:
 
 - **The printer refused the check code**, and where to find it.
 - **The firmware is too old**: the printer only answers on FlashForge's old port. Update it to 2.x or newer.
 - **It runs Moonraker** (Klipper Mod, Forge-X or ZMOD): use the [Klipper setup](/docs/printlog-bridge-docker) instead.
-
-Once it works, the printer's Edit Page lists the bridge under [Connections](/docs/printers#connections) as **FlashForge**.
 
 ### What gets logged {#what-it-logs}
 

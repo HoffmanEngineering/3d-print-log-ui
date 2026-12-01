@@ -23,6 +23,7 @@ import {
 import { Bridge, BridgesService } from 'src/app/core/services/bridges.service';
 import { LoggingService } from 'src/app/core/services/logging.service';
 import { PrinterCategory } from 'src/app/core/services/printer-categories.service';
+import { HumanizePipe } from 'src/app/shared/pipes/humanize.pipe';
 import { LocaleDatePipe } from 'src/app/shared/pipes/locale-date.pipe';
 import { openSimpleDialog } from 'src/app/shared/simple-dialog/simple-dialog.component';
 import { externalSourceLabel } from 'src/app/shared/utils/external-source.utils';
@@ -52,7 +53,13 @@ import { connectionSoftware } from './connection-software';
   templateUrl: './printer-connections.component.html',
   styleUrls: ['./printer-connections.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatButtonModule, MatIconModule, RouterLink, LocaleDatePipe],
+  imports: [
+    MatButtonModule,
+    MatIconModule,
+    RouterLink,
+    HumanizePipe,
+    LocaleDatePipe,
+  ],
 })
 export class PrinterConnectionsComponent {
   private readonly connectionService = inject(ConnectionService);

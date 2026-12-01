@@ -12,7 +12,9 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
+import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { RouterLink } from '@angular/router';
 import {
   Bridge,
@@ -71,6 +73,14 @@ interface FoundRow {
   alternatives: Sighting[];
 }
 
+/**
+ * One printer the bridge logs, however it learned about it: connected in the app, or in its config
+ * file. The card lists both in one list; the source only shows as a chip and in the row's details.
+ */
+type LoggedRow =
+  | { source: 'app'; key: string; title: string; row: ConnectedRow }
+  | { source: 'config'; key: string; title: string; row: FoundRow };
+
 export interface BridgeRename {
   name: string;
   location: string;
@@ -92,7 +102,9 @@ export interface BridgeRename {
     MatFormFieldModule,
     MatIconModule,
     MatInputModule,
+    MatMenuModule,
     MatProgressSpinnerModule,
+    MatTooltipModule,
     RouterLink,
     BridgeCredentialsComponent,
     BridgeKeyComponent,
@@ -202,6 +214,29 @@ export class BridgeCardComponent {
   protected readonly configured = computed(() =>
     this.rows(DiscoveredPrinterState.Configured)
   );
+  /**
+   * Every printer the bridge logs, by name. An app entry its config file overrides is listed once,
+   * as the config-file printer, with a warning and a way to remove the entry.
+   */
+  protected readonly logged = computed<LoggedRow[]>(() => {
+    const app: LoggedRow[] = this.connected()
+      .filter((row) => !row.inConfigToo)
+      .map((row) => ({
+        source: 'app',
+        key: `app-${row.entry.id}`,
+        title: row.entry.printerName || `Printer ${row.entry.printerId}`,
+        row,
+      }));
+    const config: LoggedRow[] = this.configured().map((row) => ({
+      source: 'config',
+      key: `config-${row.printer.id}`,
+      title: row.printer.printerName || row.title,
+      row,
+    }));
+    return [...app, ...config].sort((a, b) =>
+      a.title.localeCompare(b.title, undefined, { sensitivity: 'base' })
+    );
+  });
   protected readonly ignored = computed(() =>
     this.rows(DiscoveredPrinterState.Ignored)
   );
@@ -209,6 +244,8 @@ export class BridgeCardComponent {
   protected readonly editing = signal(false);
   /** The connected entry whose credentials are showing. */
   protected readonly openCredentials = signal<number | null>(null);
+  /** The rows whose details are showing, by `LoggedRow.key`. */
+  protected readonly openDetails = signal<ReadonlySet<string>>(new Set());
 
   readonly form = inject(FormBuilder).nonNullable.group({
     name: ['', Validators.maxLength(100)],
@@ -253,6 +290,16 @@ export class BridgeCardComponent {
 
   protected toggleCredentials(entryId: number): void {
     this.openCredentials.update((open) => (open === entryId ? null : entryId));
+  }
+
+  protected toggleDetails(key: string): void {
+    this.openDetails.update((open) => {
+      const next = new Set(open);
+      if (!next.delete(key)) {
+        next.add(key);
+      }
+      return next;
+    });
   }
 }
 

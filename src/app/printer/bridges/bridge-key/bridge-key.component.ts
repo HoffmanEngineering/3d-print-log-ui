@@ -84,6 +84,10 @@ function ready(info: KeyInfo) {
   templateUrl: './bridge-key.component.html',
   styleUrl: './bridge-key.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '[class.part-all]': "part() === 'all'",
+    '[class.part-alerts]': "part() === 'alerts'",
+  },
   imports: [
     MatButtonModule,
     MatIconModule,
@@ -104,6 +108,11 @@ export class BridgeKeyComponent {
    * warning then says so.
    */
   readonly keyMismatch = input(false);
+  /**
+   * Which part to render: `alerts` is what needs the owner (a held key, a changed key, a new key to
+   * confirm), `summary` the key in use when nothing does, `all` both.
+   */
+  readonly part = input<'all' | 'alerts' | 'summary'>('all');
   /** Confirm the pending key: the fingerprint this page computed from `pendingPublicKey`. */
   readonly confirm = output<string>();
 

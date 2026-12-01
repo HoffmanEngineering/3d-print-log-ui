@@ -131,6 +131,23 @@ describe('BridgeCardComponent', () => {
     return all(id)[0] ?? null;
   }
 
+  /** Opens the ⋮ menu of an app-connected row and returns one of its items. */
+  async function menuItem(id: string, index = 0): Promise<HTMLElement | null> {
+    all('bridge-row-menu')[index].click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    return document.querySelector<HTMLElement>(
+      `.cdk-overlay-container [data-testid="${id}"]`
+    );
+  }
+
+  function openDetails(row: HTMLElement): void {
+    row
+      .querySelector<HTMLElement>('[data-testid="bridge-row-details-toggle"]')!
+      .click();
+    fixture.detectChanges();
+  }
+
   it('shows the bridge, its status, version and networks', async () => {
     await create(
       bridge({ updateAvailable: true, latestAgentVersion: '0.3.1' })
@@ -160,6 +177,43 @@ describe('BridgeCardComponent', () => {
     expect(all('bridge-ignored-row').length).toBe(1);
   });
 
+  it('lists app and config-file printers in one list, by name', async () => {
+    await create();
+    const list = fixture.nativeElement.querySelector(
+      'section[aria-label="Printers it logs"]'
+    ) as HTMLElement;
+    const names = Array.from(list.querySelectorAll('.name')).map((n) =>
+      n.textContent!.trim()
+    );
+    expect(names).toEqual(['MK4', 'voron']);
+    expect(one('bridge-logged-count')!.textContent).toContain('2');
+    expect(list.textContent).not.toContain('app printer');
+    expect(list.textContent).not.toContain('192.168.1.61');
+  });
+
+  it('keeps the bridge details collapsed, with the key, networks and revoke link inside', async () => {
+    await create();
+    const details = one('bridge-details') as HTMLDetailsElement;
+    expect(details.open).toBe(false);
+    expect(details.querySelector('[data-testid="bridge-networks"]')).not.toBe(
+      null
+    );
+    expect(
+      details.querySelector('[data-testid="bridge-revoke-link"]')
+    ).not.toBeNull();
+    expect(details.querySelector('app-bridge-key')).not.toBeNull();
+  });
+
+  it('shows the address and the found name only in a row’s details', async () => {
+    await create(bridge(), found, entries);
+    const row = one('bridge-connected-row')!;
+    expect(row.querySelector('[data-testid="bridge-row-details"]')).toBeNull();
+    openDetails(row);
+    const details = row.querySelector('[data-testid="bridge-row-details"]')!;
+    expect(details.textContent).toContain('192.168.1.61:80');
+    expect(details.textContent).toContain('MK4');
+  });
+
   it('offers Connect only for kinds the bridge can watch', async () => {
     await create();
     const rows = all('bridge-new-row');
@@ -170,11 +224,14 @@ describe('BridgeCardComponent', () => {
     expect(rows[1].textContent).toContain("can't log this kind");
   });
 
-  it('keeps config-file printers read-only', async () => {
+  it('keeps config-file printers read-only, marked with a chip', async () => {
     await create();
     const row = one('bridge-configured-row')!;
-    expect(row.textContent).toContain('Managed by the config file');
-    expect(row.querySelector('button')).toBeNull();
+    expect(
+      row.querySelector('[data-testid="bridge-config-chip"]')!.textContent
+    ).toContain('config file');
+    expect(row.querySelector('[data-testid="bridge-row-menu"]')).toBeNull();
+    expect(row.querySelector('[data-testid="bridge-disconnect"]')).toBeNull();
   });
 
   it('links a config-file printer to the 3D Print Log printer it logs to', async () => {
@@ -198,10 +255,12 @@ describe('BridgeCardComponent', () => {
     expect(link).not.toBeNull();
     expect(link.textContent!.trim()).toBe('Snapmaker U1');
     expect(link.getAttribute('href')).toBe('/printers/42');
-    const meta = row.querySelector('.meta')!.textContent!.replace(/\s+/g, ' ');
-    expect(meta).toContain('192.168.4.207:7125');
-    expect(meta).toContain('u1 in the config file');
-    expect(row.querySelector('button')).toBeNull();
+    openDetails(row);
+    const details = row
+      .querySelector('[data-testid="bridge-row-details"]')!
+      .textContent!.replace(/\s+/g, ' ');
+    expect(details).toContain('192.168.4.207:7125');
+    expect(details).toContain('Section u1 of printlog-bridge.cfg');
   });
 
   it('titles a config-file printer by its name, then its address, without a linked printer', async () => {
@@ -230,12 +289,14 @@ describe('BridgeCardComponent', () => {
     const rows = all('bridge-configured-row');
     expect(
       rows.map((r) => r.querySelector('.name')!.textContent!.trim())
-    ).toEqual(['lava', '192.168.4.42']);
+    ).toEqual(['192.168.4.42', 'lava']);
     for (const r of rows) {
       expect(
         r.querySelector('[data-testid="bridge-configured-printer-link"]')
       ).toBeNull();
-      expect(r.textContent).toContain('Managed by the config file');
+      expect(
+        r.querySelector('[data-testid="bridge-config-chip"]')
+      ).not.toBeNull();
     }
   });
 
@@ -247,6 +308,9 @@ describe('BridgeCardComponent', () => {
     let removed: BridgePrinter | undefined;
     fixture.componentInstance.disconnect.subscribe((e) => (removed = e));
     expect(one('bridge-config-wins')).not.toBeNull();
+    // Listed once, as the config-file printer.
+    expect(all('bridge-connected-row').length).toBe(0);
+    expect(all('bridge-configured-row').length).toBe(2);
     one('bridge-remove-app-entry')!.click();
     expect(removed?.id).toBe(7);
   });
@@ -263,7 +327,7 @@ describe('BridgeCardComponent', () => {
     one('bridge-connect')!.click();
     one('bridge-ignore')!.click();
     one('bridge-unignore')!.click();
-    one('bridge-disconnect')!.click();
+    (await menuItem('bridge-disconnect'))!.click();
     one('bridge-add-by-address')!.click();
 
     expect(events).toEqual([
@@ -280,7 +344,7 @@ describe('BridgeCardComponent', () => {
       { ...entries[0], secretFields: undefined, secrets: undefined },
     ]);
     expect(one('bridge-snippet')).toBeNull();
-    one('bridge-credentials-toggle')!.click();
+    (await menuItem('bridge-credentials-toggle'))!.click();
     fixture.detectChanges();
     expect(one('bridge-snippet')!.textContent).toContain('[app_printer 7]');
     expect(one('bridge-credentials')).toBeNull();
@@ -298,12 +362,36 @@ describe('BridgeCardComponent', () => {
     const summary = one('bridge-credential-summary')!;
     expect(summary.textContent).toContain('needs the password');
     expect(summary.classList).toContain('warn');
-    const toggle = one('bridge-credentials-toggle')!;
-    expect(toggle.textContent).toContain('Credentials');
-    toggle.click();
+    // Needing attention, the row keeps its credentials button out of the menu.
+    const fix = one('bridge-credentials-fix')!;
+    expect(fix.textContent).toContain('Credentials');
+    fix.click();
     fixture.detectChanges();
     expect(one('bridge-credentials')).not.toBeNull();
-    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(fix.getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('keeps a set credential out of the row, in its details', async () => {
+    await create(bridge(), found, [
+      {
+        ...entries[0],
+        secretFields: ['api_key'],
+        secrets: [
+          {
+            field: 'api_key',
+            keyFingerprint: 'a'.repeat(64),
+            updatedAt: '2026-10-27T18:05:00Z',
+            stale: false,
+          },
+        ],
+        credentialIssues: [],
+      },
+    ]);
+    const row = one('bridge-connected-row')!;
+    expect(one('bridge-credentials-fix')).toBeNull();
+    expect(one('bridge-credential-summary')).toBeNull();
+    openDetails(row);
+    expect(one('bridge-credential-summary')).not.toBeNull();
   });
 
   it('passes a key confirmation, entry changes and reloads up', async () => {
@@ -355,7 +443,7 @@ describe('BridgeCardComponent', () => {
 
   it('tells its inline editor the full key warning is shown above', async () => {
     await create();
-    one('bridge-credentials-toggle')!.click();
+    (await menuItem('bridge-credentials-toggle'))!.click();
     fixture.detectChanges();
     const editor = fixture.debugElement.query(
       By.directive(BridgeCredentialsComponent)
@@ -395,14 +483,20 @@ describe('BridgeCardComponent', () => {
       await createWith(cross({ entrySightings: new Map([[7, [attic]]]) }));
       let moved: BridgePrinter | undefined;
       fixture.componentInstance.move.subscribe((e) => (moved = e));
+      openDetails(one('bridge-connected-row')!);
       expect(one('bridge-also-found')!.textContent).toContain('Attic Pi');
-      one('bridge-move')!.click();
+      (await menuItem('bridge-move'))!.click();
       expect(moved?.id).toBe(7);
     });
 
     it('offers no Move with a single bridge, or when the config file has the printer', async () => {
       await createWith(cross(), false);
-      expect(one('bridge-move')).toBeNull();
+      expect(await menuItem('bridge-move')).toBeNull();
+      expect(
+        document.querySelector(
+          '.cdk-overlay-container [data-testid="bridge-disconnect"]'
+        )
+      ).not.toBeNull();
 
       TestBed.resetTestingModule();
       await createWith(cross(), true, [

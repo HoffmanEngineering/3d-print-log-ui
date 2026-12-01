@@ -42,7 +42,9 @@ $dark-stale-fg: #ffcdd2;
   h2 {
     margin: 0;
     font-size: 1.25rem;
-    overflow-wrap: anywhere;
+    // break-word, not anywhere: anywhere lets the title shrink to one letter a line beside the
+    // status on a phone.
+    overflow-wrap: break-word;
   }
 }
 
@@ -119,11 +121,42 @@ $dark-stale-fg: #ffcdd2;
   }
 }
 
-.facts {
+.seen {
+  display: inline-flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px 8px;
+}
+
+.seen-at {
+  font-size: 0.875rem;
+  color: var(--app-text-secondary);
+}
+
+.update-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 0;
+  font-size: 0.875rem;
+
+  mat-icon {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+    color: var(--app-primary);
+  }
+}
+
+.facts,
+.row-details {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
   gap: 8px 24px;
-  margin: 16px 0 0;
+  margin: 12px 0 0;
 
   dt {
     font-size: 0.75rem;
@@ -138,10 +171,48 @@ $dark-stale-fg: #ffcdd2;
   }
 }
 
-[data-testid='bridge-counts'] span,
-.update {
-  display: block;
+.row-details {
+  margin: 0;
+  padding: 0 0 12px 36px;
   font-size: 0.875rem;
+}
+
+.count {
+  font-weight: 400;
+  color: var(--app-text-secondary);
+}
+
+.chip {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+  background: var(--app-surface-container);
+  color: var(--app-text-secondary);
+  cursor: help;
+}
+
+.find-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+
+  .empty {
+    margin: 0;
+  }
+}
+
+.bridge-details {
+  > summary {
+    cursor: pointer;
+    font-weight: 500;
+    color: var(--app-text-secondary);
+  }
 }
 
 .mono {
@@ -217,6 +288,10 @@ $dark-stale-fg: #ffcdd2;
   &.new {
     color: var(--app-primary);
   }
+
+  &.attention {
+    color: var(--app-error-text);
+  }
 }
 
 .identity {
@@ -277,7 +352,7 @@ $dark-stale-fg: #ffcdd2;
 }
 
 .foot {
-  margin: 20px 0 0;
+  margin: 12px 0 0;
   font-size: 0.875rem;
   color: var(--app-text-secondary);
 }
@@ -294,12 +369,25 @@ time[title] {
   }
 
   .snippet,
-  .credentials {
+  .credentials,
+  .row-details {
     padding-left: 0;
   }
 
-  .actions {
-    // Shrink to the row and wrap: a connected printer can have three buttons.
+  // The pill above "seen …", so the name keeps its width.
+  .seen {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+  }
+
+  // Keep a printer's ⋮ and chevron on its name's line.
+  .rows .identity {
+    flex-basis: 8rem;
+  }
+
+  // New printers have up to three buttons: wrap them under the name.
+  [data-testid='bridge-new-row'] .actions {
     flex: 1 1 auto;
     min-width: 0;
     margin-left: 36px;

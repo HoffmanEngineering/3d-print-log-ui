@@ -7,7 +7,7 @@ nav: false
 group: integrations
 order: 46
 mode: how-to
-updated: 2026-10-30
+updated: 2026-12-01
 aliases: [printlog-bridge/anycubic]
 related: [printlog-bridge, printlog-bridge-docker, printlog-bridge-bridges, printlog-bridge-troubleshooting, printlog-bridge-privacy]
 ---
@@ -41,10 +41,6 @@ The printer can't run the bridge itself, so the bridge runs [in Docker](/docs/pr
     (Photon), as <a routerLink="/docs/printlog-bridge-troubleshooting">troubleshooting</a>
     explains.
   </p>
-  <p>
-    It needs a bridge newer than 0.1.1. Until the next release, use the
-    <code>edge</code> image (see <a routerLink="/docs/printlog-bridge-docker" fragment="image">the image</a>).
-  </p>
 </doc-callout>
 
 ### Which printers {#printers}
@@ -60,8 +56,7 @@ The printer can't run the bridge itself, so the bridge runs [in Docker](/docs/pr
 
 - **LAN mode on.** On the printer's screen, turn on **LAN mode** (on the Kobra S1: **Settings > Network**). LAN mode and Anycubic's cloud don't run together, so the Anycubic app won't reach the printer from outside your network while it's on.
 - The printer on the same network as the computer the bridge runs on.
-- In Docker, the container uses **host networking** (`network_mode: host`), so it can find the printer.
-- The printer's number in 3D Print Log: the end of its page's address (`49` in `https://www.3dprintlog.com/printers/49`). The printer's Edit Page also shows a ready config section under **Connections**.
+- printlog-bridge 0.2.0 or newer, paired with your account. In Docker, the container uses **host networking** (`network_mode: host`), so it can find the printer.
 
 There is no password or access code to find: in LAN mode the printer hands the bridge a login for its broker itself, a new one each time it connects.
 
@@ -69,21 +64,34 @@ There is no password or access code to find: in LAN mode the printer hands the b
 
 #### 1. Find the printer {#find}
 
-Open [Bridges](/printers/bridges) and select **Scan now** on your bridge, or run `discover`:
+Give the printer a fixed IP address with a DHCP reservation in your router, so the bridge keeps finding it at the same address. Its current address is in the printer's network settings.
 
-```
-docker exec printlog-bridge printlog-bridge discover
-```
-
-Both find Anycubic printers with an SSDP search. You can also read the printer's IP address from its network settings.
-
-Give the printer a fixed IP address with a DHCP reservation in your router, so the bridge keeps finding it at the same address.
+Open [Bridges](/printers/bridges) and choose **Scan now** on your bridge's card. An Anycubic printer answers the scan's search, and shows up under **Found on your network** after it. The screen shows **Scanning…** until the bridge reports back.
 
 #### 2. Connect it {#connect}
 
-On the [Bridges](/printers/bridges) screen, select **Connect** next to the printer the scan found (or **Add by address**, with **Anycubic (LAN mode)** as the type), and pick the 3D Print Log printer to log to. There is nothing to enter. See [Bridges and printers found on your network](/docs/printlog-bridge-bridges).
+1. Choose **Connect** next to the printer.
+2. Pick the 3D Print Log printer to log its prints to, or choose **New printer** to create one.
 
-Or add a section to `printlog-bridge.cfg` instead:
+There is nothing to enter. The bridge starts watching the printer within a minute.
+
+If the scan doesn't find it (it's on another network, or the bridge runs in Docker Desktop), choose **Add by address**, pick **Anycubic (LAN mode)**, and enter the printer's IP address.
+
+#### 3. Check it {#check}
+
+On the Bridges screen, the printer moves to **Printers it logs**, with a check mark. Once the bridge is connected, the printer's Edit Page lists it under [Connections](/docs/printers#connections) as **Anycubic (LAN)**.
+
+For more detail, run `doctor`:
+
+```
+docker exec printlog-bridge printlog-bridge doctor
+```
+
+It lists the printer as `App printer` and a number, and says whether the bridge watches it or what's wrong. If the printer refused the connection, check that LAN mode is on: a resin printer opens its broker only in LAN mode.
+
+#### Or use the config file {#config}
+
+Instead of the Bridges screen, you can add the printer to the bridge's config file, `printlog-bridge.cfg`:
 
 ```
 [printer kobra]
@@ -92,17 +100,7 @@ printer_id = 49
 host = 192.168.1.89
 ```
 
-`printer_id` is the printer's number in 3D Print Log and `host` its address.
-
-#### 3. Check it {#check}
-
-Run `doctor`:
-
-```
-docker exec printlog-bridge printlog-bridge doctor
-```
-
-It says whether the printer answered, with its model, firmware and state. If the printer refused the connection, check that LAN mode is on: a resin printer opens its broker only in LAN mode. Once it works, the printer's Edit Page lists the bridge under [Connections](/docs/printers#connections) as **Anycubic (LAN)**.
+`printer_id` is the printer's number in 3D Print Log, the end of its page's address (`49` in `https://www.3dprintlog.com/printers/49`), and `host` its address. Save the file, and the bridge picks it up within a few seconds. Run `doctor` to check it: it says whether the printer answered, with its model, firmware and state.
 
 ### A Photon takes one client at a time {#photon}
 

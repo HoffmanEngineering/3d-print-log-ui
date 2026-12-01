@@ -18,6 +18,8 @@ Part of the [Log prints from Klipper](/docs/printlog-bridge) guide.
 
 A paired printlog-bridge looks for printers on its network and tells 3D Print Log what it found. On the [Bridges](/printers/bridges) screen (**Printers**, then **Bridges**) you pick which ones it logs. You don't edit a config file or restart anything: the bridge starts watching a printer within a minute of you connecting it.
 
+This is the easiest way to add a printer. It needs printlog-bridge 0.2.0 or newer, [paired](/docs/printlog-bridge#account) with your account: a bridge that signs in with a personal API key isn't listed here, and logs only the printers in its [config file](#config-file).
+
 **It never logs a printer you haven't connected.** On a shared network (a dorm, a makerspace, an office) it may find other people's printers too; they stay suggestions until you connect them, and you can ignore them.
 
 ### The Bridges screen {#screen}
@@ -37,9 +39,9 @@ To unpair a bridge, revoke it under **Paired devices** in [Settings](/settings) 
 
 ### How it finds printers {#discovery}
 
-All the time, and cheaply, the bridge asks the network every few minutes for Klipper printers that announce themselves (Moonraker's `[zeroconf]`) and for PrusaLink printers, and it listens for Bambu Lab printers' announcements. It reports only printers it recognizes, never any other device on your network.
+All the time, and cheaply, the bridge asks the network every few minutes for Klipper printers that announce themselves (Moonraker's `[zeroconf]`), PrusaLink printers, OctoPrint servers and Duet boards, and it listens for Bambu Lab printers' announcements. It reports only printers it recognizes, never any other device on your network.
 
-**Scan now** goes further: the bridge checks every address on its networks for a Klipper printer, the way `printlog-bridge discover` does. A scan looks like a port scan to network security tools, so it only runs when you ask. The bridge picks the request up within a minute; the screen shows **Scanning…** until it reports back.
+**Scan now** goes further: the bridge checks every address on its networks for a Klipper printer, the way `printlog-bridge discover` does, and asks the network for Elegoo, FlashForge and Anycubic printers, which only answer a scan. A scan looks like a port scan to network security tools, so it only runs when you ask. The bridge picks the request up within a minute; the screen shows **Scanning…** until it reports back.
 
 #### Docker and host networking {#host-network}
 
@@ -88,7 +90,7 @@ The bridge picks a new value up within a minute.
 
 ##### The config file instead {#credentials-config}
 
-A bridge without an encryption key (a release from before this, or one without its `cryptography` package) can't take credentials from the app. The app then shows a section to add to the bridge's config file, `printlog-bridge.cfg` (in Docker, in the bridge's data folder), with the printer's number:
+A bridge without an encryption key (one installed without its `cryptography` package, as on some 32-bit Raspberry Pis; `doctor` says so) can't take credentials from the app. The app then shows a section to add to the bridge's config file, `printlog-bridge.cfg` (in Docker, in the bridge's data folder), with the printer's number:
 
 ```
 [app_printer 7]

@@ -7,7 +7,7 @@ nav: false
 group: integrations
 order: 43
 mode: how-to
-updated: 2026-10-30
+updated: 2026-12-01
 related: [printlog-bridge, printlog-bridge-docker, printlog-bridge-spools, printlog-bridge-troubleshooting]
 ---
 
@@ -23,7 +23,6 @@ In local mode, [printlog-bridge](/docs/printlog-bridge) runs on the printer's ow
 
 - **Python 3.9 or newer** on the printer's host. Raspberry Pi OS Bullseye and later have it.
 - **SSH access as the user Klipper runs as**, such as `pi`. The installer refuses to run as root, and uses `sudo` to install the service.
-- **The printer's number in 3D Print Log.** Open the printer from the [Printers](/printers) page. Its number is the end of the address: `42` in `https://www.3dprintlog.com/printers/42`.
 - **Your phone, or a browser signed in to 3D Print Log**, to approve the bridge when you pair it. Or a personal API key from the [Personal API Keys](/api-keys) page. See [Connect to your account](#connect).
 
 ### Install {#install}
@@ -75,11 +74,13 @@ The bridge needs to sign in to your account and to know which printer in 3D Prin
 2. For a printer without a `printer_id` in `printlog-bridge.cfg`, `pair` then lists your printers. Pick one, or create a new one filled in from the printer (its host name, kinematics and extruder count), and `pair` writes its number into the config. `--name` sets the name 3D Print Log shows for the bridge (`printlog-bridge on <host name>` by default).
 3. Restart printlog-bridge from the services menu in Mainsail or Fluidd, or run `sudo systemctl restart printlog-bridge`.
 
-The bridge then shows up under **Paired devices** in [Settings](/settings), where you can revoke it. [Signing in](/docs/printlog-bridge#account) says what its token can do and what revoking does. To pair it again, run `pair` again.
+The bridge then shows up under **Paired devices** in [Settings](/settings), where you can revoke it, and on the [Bridges](/printers/bridges) screen. [Signing in](/docs/printlog-bridge#account) says what its token can do and what revoking does. To pair it again, run `pair` again.
+
+**Other printers on your network.** The bridge also looks for printers on the printer's network, and lists them on its card on the Bridges screen under **Found on your network**. Choose **Connect** to log one of them too: see [Bridges and printers found on your network](/docs/printlog-bridge-bridges).
 
 #### With an API key instead {#api-key}
 
-For a scripted install, or when `pair` says pairing isn't available, the bridge signs in with a [personal API key](/docs/api#api-keys):
+For a scripted install, or when `pair` says pairing isn't available, the bridge signs in with a [personal API key](/docs/api#api-keys). A bridge signed in with a key isn't listed on the Bridges screen, and logs only the printers in its config file.
 
 1. Create a key on the [Personal API Keys](/api-keys) page and copy it. Give each bridge its own key, so you can revoke one without stopping the others.
 2. If you skipped the key during the install, store it now, and paste it when asked:
@@ -90,7 +91,7 @@ For a scripted install, or when `pair` says pairing isn't available, the bridge 
 
   `store-key` keeps the key in `~/.local/share/printlog-bridge/api_key`, readable only by you, and replaces any key already there.
 
-3. If you skipped the printer's number, set `printer_id` in `printlog-bridge.cfg`. Mainsail and Fluidd can edit the file (under **Machine**), or edit it over SSH:
+3. If you skipped the printer's number, set `printer_id` in `printlog-bridge.cfg`. It's the end of the printer's page's address: `42` in `https://www.3dprintlog.com/printers/42`. Mainsail and Fluidd can edit the file (under **Machine**), or edit it over SSH:
 
   ```
   [printer voron]
@@ -125,11 +126,11 @@ When both a key and the printer's number were given, the installer checks the se
 
 `doctor` checks the config, the device token or API key, the computer's clock and the printer, and says what to fix. `status` shows what the running bridge is doing. [Troubleshooting](/docs/printlog-bridge-troubleshooting#doctor) explains both.
 
-In 3D Print Log, the printer's **Edit Page** now lists the bridge under [Connections](/docs/printers#connections). Start a print and it shows up on your [Print List](/prints) as **Printing**.
+In 3D Print Log, the printer's **Edit Page** now lists the bridge under [Connections](/docs/printers#connections), and a paired bridge's card on the [Bridges](/printers/bridges) screen lists the printer under **Printers it logs**, with a **config file** chip. Start a print and it shows up on your [Print List](/prints) as **Printing**.
 
 ### Config file {#config}
 
-The installer writes `~/printer_data/config/printlog-bridge.cfg`, with one `[printer <name>]` section named after the host. Each printer is a section, so one bridge can watch several. After a change, restart printlog-bridge.
+The installer writes `~/printer_data/config/printlog-bridge.cfg`, with one `[printer <name>]` section named after the host. Each printer is a section, so one bridge can watch several, though printers connected on the [Bridges](/printers/bridges) screen need no section. Save a change, and the bridge picks it up within a few seconds.
 
 | Section | Option | Default | What it is |
 | --- | --- | --- | --- |

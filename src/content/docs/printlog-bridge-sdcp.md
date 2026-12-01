@@ -7,7 +7,7 @@ nav: false
 group: integrations
 order: 46
 mode: how-to
-updated: 2026-10-29
+updated: 2026-12-01
 aliases: [printlog-bridge/sdcp]
 related: [printlog-bridge, printlog-bridge-docker, printlog-bridge-bridges, printlog-bridge-troubleshooting, printlog-bridge-privacy]
 ---
@@ -33,10 +33,6 @@ The printer can't run the bridge itself, so the bridge runs [in Docker](/docs/pr
     as <a routerLink="/docs/printlog-bridge-troubleshooting">troubleshooting</a>
     explains.
   </p>
-  <p>
-    It needs a bridge newer than 0.1.1. Until the next release, use the
-    <code>edge</code> image (see <a routerLink="/docs/printlog-bridge-docker" fragment="image">the image</a>).
-  </p>
 </doc-callout>
 
 ### Which printers {#printers}
@@ -51,28 +47,40 @@ The printer can't run the bridge itself, so the bridge runs [in Docker](/docs/pr
 ### Before you start {#before}
 
 - A Centauri Carbon on the same network as the computer the bridge runs on.
-- In Docker, the container uses **host networking** (`network_mode: host`), so it can find the printer.
-- The printer's number in 3D Print Log: the end of its page's address (`47` in `https://www.3dprintlog.com/printers/47`). The printer's Edit Page also shows a ready config section under **Connections**.
+- printlog-bridge 0.2.0 or newer, paired with your account. In Docker, the container uses **host networking** (`network_mode: host`), so it can find the printer.
 
 ### Set it up {#setup}
 
 #### 1. Find the printer {#find}
 
-Open [Bridges](/printers/bridges) and select **Scan now** on your bridge, or run `discover`:
+Give the printer a fixed IP address with a DHCP reservation in your router, so the bridge keeps finding it at the same address. Its current address is in the printer's network settings.
 
-```
-docker exec printlog-bridge printlog-bridge discover
-```
-
-Both find Elegoo printers by asking the network on UDP port 3000. A Centauri Carbon never announces itself unasked, so it shows up only after a scan. You can also read its IP address from the printer's screen, in the network settings.
-
-Give the printer a fixed IP address with a DHCP reservation in your router, so the bridge keeps finding it at the same address.
+Open [Bridges](/printers/bridges) and choose **Scan now** on your bridge's card. A Centauri Carbon never announces itself unasked, so it shows up under **Found on your network** only after a scan. The screen shows **Scanning…** until the bridge reports back.
 
 #### 2. Connect it {#connect}
 
-On the [Bridges](/printers/bridges) screen, select **Connect** next to the printer the scan found (or **Add by address**, with **Elegoo Centauri Carbon** as the type), and pick the 3D Print Log printer to log to. There is no password to enter. See [Bridges and printers found on your network](/docs/printlog-bridge-bridges).
+1. Choose **Connect** next to the printer.
+2. Pick the 3D Print Log printer to log its prints to, or choose **New printer** to create one.
 
-Or add a section to `printlog-bridge.cfg` instead:
+There is no password to enter. The bridge starts watching the printer within a minute.
+
+If the scan doesn't find it (it's on another network, or the bridge runs in Docker Desktop), choose **Add by address**, pick **Elegoo Centauri Carbon**, and enter the printer's IP address.
+
+#### 3. Check it {#check}
+
+On the Bridges screen, the printer moves to **Printers it logs**, with a check mark. Once the bridge is connected, the printer's Edit Page lists it under [Connections](/docs/printers#connections) as **Elegoo (SDCP)**.
+
+For more detail, run `doctor`:
+
+```
+docker exec printlog-bridge printlog-bridge doctor
+```
+
+It lists the printer as `App printer` and a number, and says whether the bridge watches it or what's wrong.
+
+#### Or use the config file {#config}
+
+Instead of the Bridges screen, you can add the printer to the bridge's config file, `printlog-bridge.cfg`:
 
 ```
 [printer centauri]
@@ -81,17 +89,7 @@ printer_id = 47
 host = 192.168.1.77
 ```
 
-`printer_id` is the printer's number in 3D Print Log and `host` its address.
-
-#### 3. Check it {#check}
-
-Run `doctor`:
-
-```
-docker exec printlog-bridge printlog-bridge doctor
-```
-
-It says whether the printer answered, with its model and firmware version. Once it works, the printer's Edit Page lists the bridge under [Connections](/docs/printers#connections) as **Elegoo (SDCP)**.
+`printer_id` is the printer's number in 3D Print Log, the end of its page's address (`47` in `https://www.3dprintlog.com/printers/47`), and `host` its address. `docker exec printlog-bridge printlog-bridge discover` finds the printer and prints a section to start from. Save the file, and the bridge picks it up within a few seconds.
 
 ### What gets logged {#what-it-logs}
 

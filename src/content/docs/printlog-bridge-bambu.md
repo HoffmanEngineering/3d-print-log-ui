@@ -22,26 +22,11 @@ Part of the [printlog-bridge](/docs/printlog-bridge) guide.
 
 A Bambu printer can't run the bridge itself, so the bridge runs [in Docker](/docs/printlog-bridge-docker) on another computer on the same network: a NAS, a home server or a Raspberry Pi.
 
-<doc-callout kind="warning" heading="New, and not yet checked on a real printer">
-  <p>
-    The Bambu adapter is built from Bambu's and the community's documentation of
-    the printer's LAN protocol. It hasn't been checked against a real printer
-    yet, and details have changed between models and firmware versions. If
-    something looks wrong, set <code>trace = true</code> and send a report, as
-    <a routerLink="/docs/printlog-bridge-troubleshooting">troubleshooting</a>
-    explains.
-  </p>
-  <p>
-    It needs a bridge newer than 0.1.1. Until the next release, use the
-    <code>edge</code> image (see <a routerLink="/docs/printlog-bridge-docker" fragment="image">the image</a>).
-  </p>
-</doc-callout>
-
 ### Before you start {#before}
 
 - An X1, P1, A1 or H2 on the same network as the computer the bridge runs on.
+- printlog-bridge 0.2.0 or newer, [in Docker](/docs/printlog-bridge-docker) with host networking (`network_mode: host`) and paired with your account. The bridge finds a Bambu printer by hearing it announce itself, which needs the host's network.
 - **LAN Only Mode turns off Bambu Handy and cloud printing.** Bambu Studio keeps working in LAN mode, and so does printing from the printer's screen or SD card.
-- The printer's number in 3D Print Log: the end of its page's address (`42` in `https://www.3dprintlog.com/printers/42`). The printer's Edit Page also shows a ready config section under **Connections**.
 
 ### Set it up {#setup}
 
@@ -57,23 +42,37 @@ Since Bambu's "Authorization Control" firmware, other software needs both to rea
 
 Note the **access code** shown on that page.
 
-#### 2. Find the serial and give the printer a fixed address {#serial}
+Give the printer a fixed IP address with a DHCP reservation in your router, so the bridge keeps finding it.
 
-The bridge needs the printer's **serial**. To find it, run `printlog-bridge discover`: it lists each Bambu printer that announces itself on your network, with its address and serial, and prints a `[printer]` section to start from. In Docker:
+#### 2. Connect it on the Bridges screen {#connect}
+
+Open [Bridges](/printers/bridges). The bridge hears the printer announce itself and lists it on its card under **Found on your network**, with its serial.
+
+1. Choose **Connect** next to the printer.
+2. Pick the 3D Print Log printer to log its prints to, or choose **New printer** to create one.
+3. Enter the **access code** from step 1. It's encrypted in your browser to that bridge's key, so only the bridge can read it. The first time, compare the key with the bridge's, as [Access codes and passwords](/docs/printlog-bridge-bridges#credentials) explains.
+
+The bridge starts watching the printer within a minute.
+
+##### Not listed? Add it by address {#serial}
+
+A Bambu printer is found only when it announces itself, so a bridge in Docker Desktop, without host networking or on another network won't list it. Choose **Add by address** on the bridge's card, pick **Bambu Lab**, and enter the printer's IP address and its **serial number**, which is on the printer's sticker and in Bambu Studio's device list. Then pick the printer and enter the access code as above.
+
+#### 3. Check it {#check}
+
+On the Bridges screen, the printer moves to **Printers it logs**, with a check mark. If the access code is missing or the printer refused it, the row says so instead, with an **Access code** button to enter it again. Once the bridge is connected, the printer's Edit Page lists it under [Connections](/docs/printers#connections) as **Bambu Lab (LAN)**, with the printer's firmware version.
+
+For more detail, run `doctor`:
 
 ```
-docker exec printlog-bridge printlog-bridge discover
+docker exec printlog-bridge printlog-bridge doctor
 ```
 
-The container only hears the announcements with host networking (`network_mode: host` in `docker-compose.yml`). Without it, the serial is also in Bambu Studio's device list and on the printer's sticker.
+It lists the printer as `App printer` and a number, and says whether the bridge watches it or what's wrong, such as a refused access code.
 
-Give the printer a fixed IP address with a DHCP reservation in your router, so `host` stays right.
+#### Or use the config file {#config}
 
-#### 3. Add the printer to the config {#config}
-
-With a paired bridge, you can connect the printer in the app instead. A bridge with host networking hears the printer's announcements and lists it, with its serial, on the [Bridges](/printers/bridges) screen under **Found on your network**. Select **Connect** (or **Add by address**, with **Bambu Lab** as the type and the serial from step 2), pick the 3D Print Log printer to log to, then enter the access code. It's encrypted in your browser to that bridge's key, so only the bridge can read it. See [Bridges and printers found on your network](/docs/printlog-bridge-bridges), then skip to [Check it](#check).
-
-Or add a section to `printlog-bridge.cfg`:
+Instead of the Bridges screen, you can add the printer to the bridge's config file, `printlog-bridge.cfg`:
 
 ```
 [printer x1c]
@@ -84,19 +83,9 @@ serial = 01S00C123456789
 access_code = 12345678
 ```
 
-`printer_id` is the printer's number in 3D Print Log, `host` its address, and `serial` and `access_code` the values from the steps above.
+`printer_id` is the printer's number in 3D Print Log, the end of its page's address (`44` in `https://www.3dprintlog.com/printers/44`), `host` its address, and `access_code` the code from step 1. For the `serial`, run `docker exec printlog-bridge printlog-bridge discover`: it lists the Bambu printers that announce themselves on your network, with a section for each to start from. Save the file, and the bridge picks it up within a few seconds.
 
 **Keep this config where nothing serves it**, never in Klipper's config folder: the access code lets anyone on your network control the printer. The bridge treats it like a key. It never logs, traces or bundles it, and `doctor` warns when it's in a folder Moonraker serves.
-
-#### 4. Check it {#check}
-
-Restart the bridge, then run `doctor`:
-
-```
-docker exec printlog-bridge printlog-bridge doctor
-```
-
-It checks the printer's status connection ("Printer x1c") and its files ("Printer x1c files"), and says what to fix: a refused access code, LAN Only Mode or Developer Mode off, or a closed port. Once it works, the printer's Edit Page lists the bridge under [Connections](/docs/printers#connections) as **Bambu Lab (LAN)**, with the printer's firmware version.
 
 ### What gets logged {#what-it-logs}
 

@@ -109,7 +109,7 @@ const FIELDS =
   host: {
     role: 'dialog',
     'aria-modal': 'true',
-    'aria-label': 'Your year in prints',
+    'aria-label': 'Your year, sliced',
     '(document:keydown)': 'onKey($event)',
   },
 })

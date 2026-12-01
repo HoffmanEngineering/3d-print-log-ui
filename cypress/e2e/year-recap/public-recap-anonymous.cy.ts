@@ -23,7 +23,7 @@ describe('Anonymous public year recap', () => {
       .should('have.property', 'allow-anonymous-request', 'true');
 
     cy.location('pathname').should('eq', `/recap/2026/${SLUG}`);
-    cy.contains('h1', "Ada Maker's 2026 in prints").should('be.visible');
+    cy.contains('h1', "Ada Maker's 2026, sliced").should('be.visible');
     cy.contains('Print Farm Operator').should('be.visible');
     cy.get('app-recap-palette-slide').should('contain', 'Galaxy Blue');
     cy.get('[data-cy="recap-public-featured"]').should('not.exist');

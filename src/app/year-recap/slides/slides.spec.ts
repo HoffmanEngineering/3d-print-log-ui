@@ -56,7 +56,7 @@ function render<T>(type: Type<T>, value: YearRecap, layout?: 'page') {
 describe('recap slides', () => {
   it('intro names the year', () => {
     expect(render(IntroSlideComponent, recap()).text).toContain(
-      'Your year in prints'
+      'Your year, sliced'
     );
   });
 

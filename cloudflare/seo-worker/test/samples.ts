@@ -63,7 +63,7 @@ export const PROFILE_SEO = {
 
 export const RECAP_SEO = {
   type: 'recap',
-  title: "Ada Maker's 2026 in prints | 3D Print Log",
+  title: "Ada Maker's 2026, sliced | 3D Print Log",
   description:
     '142 prints, 610 hours and 18.3 kg of filament in 2026. Print Farm Operator.',
   canonicalUrl: 'https://www.3dprintlog.com/recap/2026/abc123def4',
@@ -71,7 +71,7 @@ export const RECAP_SEO = {
     url: 'https://api.3dprintlog.com/api/YearRecaps/public/abc123def4/social-image?v=3',
     width: 1200,
     height: 630,
-    alt: "Ada Maker's 2026 in prints",
+    alt: "Ada Maker's 2026, sliced",
   },
   author: { name: 'Ada Maker', url: null },
   publishedAt: null,

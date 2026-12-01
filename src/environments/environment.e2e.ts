@@ -36,6 +36,6 @@ export const environment = {
     proMonthlyPriceId: 'price_1T5XDzFYDvupkrWux9g8k5Hy',
     proAnnualPriceId: 'price_1T5XDzFYDvupkrWuS7tZCMtW',
   },
-  /** Year in Prints: the recap's year and when its banners show (inclusive, local dates). */
+  /** The year recap ("Sliced"): the recap's year and when its banners show (inclusive, local dates). */
   yearRecap: { year: 2026, bannerFrom: '2026-12-10', bannerTo: '2027-01-31' },
 };

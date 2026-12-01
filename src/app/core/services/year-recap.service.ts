@@ -16,7 +16,7 @@ import {
   YearRecap,
 } from '../types/year-recap';
 
-/** The year recap ("Year in Prints") endpoints and the yearly print goals. */
+/** The year recap ("Sliced") endpoints and the yearly print goals. */
 @Injectable({ providedIn: 'root' })
 export class YearRecapService {
   private readonly http = inject(HttpClient);

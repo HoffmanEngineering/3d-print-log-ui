@@ -7,7 +7,7 @@ nav: false
 group: integrations
 order: 46
 mode: how-to
-updated: 2026-10-30
+updated: 2026-12-01
 aliases: [printlog-bridge/bambu]
 related: [printlog-bridge, printlog-bridge-docker, printlog-bridge-troubleshooting, printlog-bridge-privacy]
 ---
@@ -71,7 +71,9 @@ Give the printer a fixed IP address with a DHCP reservation in your router, so `
 
 #### 3. Add the printer to the config {#config}
 
-Add a section to `printlog-bridge.cfg`:
+With a paired bridge, you can connect the printer in the app instead. A bridge with host networking hears the printer's announcements and lists it, with its serial, on the [Bridges](/printers/bridges) screen under **Found on your network**. Select **Connect** (or **Add by address**, with **Bambu Lab** as the type and the serial from step 2), pick the 3D Print Log printer to log to, then enter the access code. It's encrypted in your browser to that bridge's key, so only the bridge can read it. See [Bridges and printers found on your network](/docs/printlog-bridge-bridges), then skip to [Check it](#check).
+
+Or add a section to `printlog-bridge.cfg`:
 
 ```
 [printer x1c]

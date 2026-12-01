@@ -6,7 +6,7 @@ navLabel: Log prints from Klipper
 group: integrations
 order: 42
 mode: explanation
-updated: 2026-10-30
+updated: 2026-12-01
 related: [printlog-bridge-install, printlog-bridge-bambu, printlog-bridge-prusalink, printlog-bridge-octoprint, printlog-bridge-sdcp, printlog-bridge-duet, printlog-bridge-flashforge, printlog-bridge-anycubic, klipper-spoolman, printlog-bridge-docker, printlog-bridge-spools, snapmaker-u1, printlog-bridge-troubleshooting, printlog-bridge-privacy, switch-from-notifier, switch-from-octoprint-webhook]
 ---
 
@@ -30,7 +30,7 @@ It runs either on the printer's own host or in a Docker container on another com
 
 | Printer | How the bridge reads it | Filament usage | Guide |
 | --- | --- | --- | --- |
-| Klipper with Moonraker (Voron, Snapmaker U1, Creality and others running Klipper) | Moonraker, on the printer or over the network | What Klipper measured, per tool | [Install on the printer](/docs/printlog-bridge-install) or [run it in Docker](/docs/printlog-bridge-docker) |
+| Klipper with Moonraker (Voron, Snapmaker U1, Creality K3 on its stock firmware, and others running Klipper) | Moonraker, on the printer or over the network | What Klipper measured, per tool | [Install on the printer](/docs/printlog-bridge-install) or [run it in Docker](/docs/printlog-bridge-docker) |
 | Bambu Lab X1, P1, A1, H2 | The printer's LAN connection (LAN Only Mode and Developer Mode) | The slicer's estimate per AMS tray | [Bambu Lab printers](/docs/printlog-bridge-bambu) |
 | Prusa MK4/MK4S, MK3.5/3.9, Core One, MINI, XL | PrusaLink, built into the firmware | The slicer's estimate per tool | [Prusa printers (PrusaLink)](/docs/printlog-bridge-prusalink) |
 | Printers run by OctoPrint (an OctoPi, or OctoPrint on any computer) | OctoPrint's API, over the network | The slicer's estimate per tool | [OctoPrint](/docs/printlog-bridge-octoprint) |
@@ -166,7 +166,7 @@ Once the bridge runs, the printer's **Edit Page** lists it under [Connections](/
 
 The bridge tells you when a newer version is out. 3D Print Log answers each check-in with the latest version, so the bridge asks nobody else. When yours is older:
 
-- the printer's [Connections](/docs/printers#connections) say **printlog-bridge 0.2.0 is available** (with the new version);
+- the printer's [Connections](/docs/printers#connections) say **printlog-bridge 0.2.0 is available** (with the new version), and so does the bridge's card on the [Bridges](/docs/printlog-bridge-bridges#screen) screen;
 - the bridge writes `printlog-bridge 0.2.0 is available (this is 0.1.0)` in its log, once for each new version;
 - `printlog-bridge status` shows an `Update:` line, and `printlog-bridge doctor` a warning.
 

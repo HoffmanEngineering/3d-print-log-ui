@@ -7,7 +7,7 @@ nav: false
 group: integrations
 order: 46
 mode: how-to
-updated: 2026-10-30
+updated: 2026-12-01
 aliases: [printlog-bridge/duet]
 related: [printlog-bridge, printlog-bridge-docker, printlog-bridge-bridges, printlog-bridge-troubleshooting, printlog-bridge-privacy]
 ---
@@ -70,7 +70,7 @@ A board on Ethernet announces itself; one on Wi-Fi or behind a Raspberry Pi may 
 
 #### 2. Connect it {#connect}
 
-On the [Bridges](/printers/bridges) screen, select **Connect** next to the board (or **Add by address**, with **Duet (RepRapFirmware)** as the type), and pick the 3D Print Log printer to log to. If the board has a password, choose **Password** next to the connected printer and enter it; otherwise leave it empty. See [Bridges and printers found on your network](/docs/printlog-bridge-bridges).
+On the [Bridges](/printers/bridges) screen, select **Connect** next to the board (or **Add by address**, with **Duet (RepRapFirmware)** as the type), and pick the 3D Print Log printer to log to. If the board has a password, open the printer's <mat-icon inline="true">more_vert</mat-icon> menu under **Printers it logs**, choose **Password** and enter it; otherwise leave it empty. See [Bridges and printers found on your network](/docs/printlog-bridge-bridges).
 
 Or add a section to `printlog-bridge.cfg` instead:
 

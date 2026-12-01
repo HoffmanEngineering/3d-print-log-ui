@@ -122,13 +122,17 @@ describe('PrinterConnectionsComponent', () => {
     const row = rows()[0];
     expect(squash(row)).toContain('Voron in the garage');
     expect(squash(row)).toContain('Klipper (Moonraker)');
-    expect(squash(row)).toContain('0.1.0');
-    expect(
-      row.querySelector('[data-testid="connection-last-seen"]')?.textContent
-    ).toContain('2026');
-    expect(row.querySelector('time')?.getAttribute('datetime')).toBe(
-      '2026-10-10T08:30:00.000Z'
-    );
+    // The bridge's version is a detail, folded away until asked for.
+    const details = row.querySelector<HTMLDetailsElement>(
+      '[data-testid="connection-details"]'
+    )!;
+    expect(details.open).toBe(false);
+    expect(squash(details)).toContain('0.1.0');
+    const time = row.querySelector(
+      '[data-testid="connection-last-seen"] time'
+    )!;
+    expect(time.getAttribute('datetime')).toBe('2026-10-10T08:30:00.000Z');
+    expect(time.getAttribute('title')).toContain('2026');
   });
 
   // printlog-bridge#39: the API compares the agent's version with its latest release.

@@ -89,6 +89,26 @@ ul {
   white-space: nowrap;
 }
 
+.more {
+  font-size: 0.875rem;
+
+  summary {
+    cursor: pointer;
+    color: var(--app-text-secondary);
+  }
+
+  .meta {
+    display: block;
+    margin-top: 2px;
+  }
+}
+
+time[title] {
+  text-decoration: underline dotted;
+  text-underline-offset: 2px;
+  cursor: help;
+}
+
 .update {
   font-size: 0.875rem;
   color: var(--app-primary);

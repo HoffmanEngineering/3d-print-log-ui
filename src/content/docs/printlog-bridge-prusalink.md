@@ -7,7 +7,7 @@ nav: false
 group: integrations
 order: 46
 mode: how-to
-updated: 2026-10-30
+updated: 2026-12-01
 aliases: [printlog-bridge/prusalink]
 related: [printlog-bridge, printlog-bridge-docker, printlog-bridge-troubleshooting, printlog-bridge-privacy]
 ---
@@ -57,7 +57,9 @@ Find the printer's IP address under **Settings** > **Network**, or in your route
 
 #### 3. Add the printer to the config {#config}
 
-Add a section to `printlog-bridge.cfg`:
+With a paired bridge, you can connect the printer in the app instead. The bridge looks for PrusaLink printers on its network and lists them on the [Bridges](/printers/bridges) screen under **Found on your network**. Select **Connect** (or **Add by address**, with **Prusa (PrusaLink)** as the type), pick the 3D Print Log printer to log to, then enter the password from step 1 (the user only when it isn't `maker`). It's encrypted in your browser to that bridge's key, so only the bridge can read it. See [Bridges and printers found on your network](/docs/printlog-bridge-bridges), then skip to [Check it](#check).
+
+Or add a section to `printlog-bridge.cfg`:
 
 ```
 [printer mk4s]

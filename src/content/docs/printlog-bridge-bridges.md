@@ -7,7 +7,7 @@ nav: false
 group: integrations
 order: 49
 mode: how-to
-updated: 2026-11-04
+updated: 2026-12-01
 related: [printlog-bridge, printlog-bridge-docker, printlog-bridge-bambu, printlog-bridge-prusalink, printlog-bridge-octoprint, printlog-bridge-sdcp, printlog-bridge-duet, printlog-bridge-flashforge, printlog-bridge-anycubic]
 ---
 ## Bridges and printers found on your network
@@ -22,18 +22,18 @@ A paired printlog-bridge looks for printers on its network and tells 3D Print Lo
 
 ### The Bridges screen {#screen}
 
-Each bridge you paired shows up after it first checks in, which it does every few minutes. For each one you see:
+Each bridge you paired gets a card once it first checks in, which it does every few minutes. From top to bottom, a card shows:
 
-- **Its name and location.** The pencil renames it ("Garage NAS") and sets a location ("Workshop"), which helps once you run more than one. Clear the name to go back to the name the bridge gave itself.
-- **Online or Stale.** A bridge is stale after 15 minutes without checking in. [Troubleshooting](/docs/printlog-bridge-troubleshooting) helps when it doesn't come back.
-- **Its version**, with a link when a newer one is out ([how to update](/docs/printlog-bridge#update)), whether it runs in local mode (on a Klipper printer) or remote mode (in Docker), the computer it runs on, and the networks it can see.
-- **Its encryption key**, which [credentials you enter](#credentials) are encrypted to, or a **New encryption key** to [confirm](#new-key).
-- **Connected in the app**: the printers you connected to it, each with the 3D Print Log printer its prints go to and whether its credentials are set. With more than one bridge, **Move** hands a printer to [another bridge](#move).
-- **Found on your network**: printers it found that you haven't connected or ignored.
-- **In its config file**: printers it watches from `printlog-bridge.cfg`.
-- **Ignored**: printers you asked not to see again.
+- **Its name, Online or Stale, and when it was last seen** ("seen 2 minutes ago"). A bridge is stale after 15 minutes without checking in; [Troubleshooting](/docs/printlog-bridge-troubleshooting) helps when it doesn't come back. The pencil renames it ("Garage NAS") and sets a location ("Workshop"), which helps once you run more than one. Clear the name to go back to the name the bridge gave itself.
+- **A newer version**, when one is out: "printlog-bridge 0.4.0 is available", linking to [how to update](/docs/printlog-bridge#update).
+- **Warnings**, when there's something to do: the bridge is stale, its [encryption key changed](#encryption-key) or a [new key](#new-key) is waiting for you to confirm, or [some prints may be logged twice](#logged-twice). They stay at the top of the card until they're resolved.
+- **Printers it logs**: every printer the bridge watches, in one list, whether you connected it in the app or it's in the bridge's config file. Each row shows the printer's name (linked to its page) and its type. <mat-icon inline="true">expand_more</mat-icon> opens the row's details: its address, the name the printer gave itself, whether its credentials are set, and which other bridge also found it. The <mat-icon inline="true">more_vert</mat-icon> menu has **Access code** (or **Password**, **API key**, **Check code** or **Credentials**, see [credentials](#credentials)), **Move to another bridge** (when you have more than one, see [Move a printer](#move)) and **Disconnect**.
+  - A row with a credential problem, such as a missing or refused access code, shows a warning icon and says what's wrong, with its **Access code** (or **Password**) button on the row, so you can fix it straight away.
+  - A printer from the bridge's `printlog-bridge.cfg` carries a **config file** chip. Change or remove it in the file: the app can't move or disconnect it (see [Printers in the config file](#config-file)).
+- **Found on your network**: new printers the bridge found that you haven't connected or ignored, each with **Connect** and **Ignore**. This heading shows only when there's something new; otherwise the card says **No new printers found**. **Scan now** and **Add by address** are always below. Printers you ignored are under **Ignored**, closed until you open it.
+- **Bridge details**, closed until you open it: its version, whether it runs in local mode (on a Klipper printer) or remote mode (in Docker) and the computer it runs on, the networks it can see, when you paired it, and its [encryption key](#encryption-key) fingerprint, with the link to **Paired devices**.
 
-To unpair a bridge, revoke it under **Paired devices** in [Settings](/settings). That deletes its list of connected printers too; the prints it logged are kept.
+To unpair a bridge, revoke it under **Paired devices** in [Settings](/settings) (the link is under **Bridge details**). That deletes its list of connected printers too; the prints it logged are kept.
 
 ### How it finds printers {#discovery}
 
@@ -66,11 +66,11 @@ Then choose **Connect**. A printer can be watched by one bridge at a time; if an
 
 #### A printer it can't find: add it by address {#by-address}
 
-**Add by address** connects a printer the bridge can't find by itself. Enter its type (Klipper, Bambu Lab, PrusaLink, OctoPrint, Elegoo Centauri Carbon, Duet, FlashForge or Anycubic), its IP address or local name (`192.168.1.60`, `mk4.local`), and, for a Bambu Lab printer, its serial number (on its sticker, or in Bambu Studio's device list). A FlashForge printer's serial isn't needed: the bridge asks the printer for it. Leave the port empty for the usual one. The address must be on your local network. Give the printer a fixed address in your router so it stays right.
+**Add by address** connects a printer the bridge can't find by itself. Enter its type (Klipper / Moonraker, Bambu Lab, Prusa (PrusaLink), OctoPrint, Elegoo Centauri Carbon, Duet (RepRapFirmware), FlashForge or Anycubic (LAN mode)), its IP address or local name (`192.168.1.60`, `mk4.local`), and, for a Bambu Lab printer, its serial number (on its sticker, or in Bambu Studio's device list). A FlashForge printer's serial isn't needed: the bridge asks the printer for it. Leave the port empty for the usual one. The address must be on your local network. Give the printer a fixed address in your router so it stays right.
 
 #### Access codes and passwords {#credentials}
 
-A Bambu Lab printer needs its access code and a PrusaLink printer its password (or an API key), an OctoPrint server its API key, and a Klipper printer whose Moonraker uses `[authorization]` an API key. A FlashForge printer needs the check code its screen shows in LAN-only mode, and a Duet its password only when `config.g` sets one with `M551`. An Elegoo Centauri Carbon needs nothing (SDCP has no authentication), and neither does an Anycubic printer (in LAN mode it hands the bridge its own login). After you connect one that needs a credential, the app asks for it. Later, choose **Access code** (or **Password**, **Check code** or **Credentials**) next to the connected printer to set, replace or clear it. A Duet's password, like a Moonraker API key, is set that way, since the app doesn't ask for it.
+A Bambu Lab printer needs its access code and a PrusaLink printer its password (or an API key), an OctoPrint server its API key, and a Klipper printer whose Moonraker uses `[authorization]` an API key. A FlashForge printer needs the check code its screen shows in LAN-only mode, and a Duet its password only when `config.g` sets one with `M551`. An Elegoo Centauri Carbon needs nothing (SDCP has no authentication), and neither does an Anycubic printer (in LAN mode it hands the bridge its own login). After you connect one that needs a credential, the app asks for it. Later, open the printer's <mat-icon inline="true">more_vert</mat-icon> menu under **Printers it logs** and choose **Access code** (or **Password**, **API key**, **Check code** or **Credentials**) to set, replace or clear it. When one is missing, that button is on the row itself. A Duet's password, like a Moonraker API key, is set that way, since the app doesn't ask for it.
 
 **Before you enter the first one, compare the key.** Above the fields, the app shows the [fingerprint](#encryption-key) of the key it encrypts to. Run `printlog-bridge status` on the bridge and check it shows the same fingerprint. If it doesn't, don't enter anything.
 
@@ -101,7 +101,7 @@ Put the printer's real access code in place of the example. A PrusaLink printer 
 
 ### The bridge's encryption key {#encryption-key}
 
-Each bridge makes its own encryption key and keeps it on the device. Its card on the Bridges screen shows the key's **fingerprint**, the first 16 characters in groups of four, such as `aed0 3e9a 8282 33b2`. The app computes it in your browser from the key it actually encrypts to.
+Each bridge makes its own encryption key and keeps it on the device. Its card on the Bridges screen shows the key's **fingerprint** under **Bridge details**, the first 16 characters in groups of four, such as `aed0 3e9a 8282 33b2`. The app computes it in your browser from the key it actually encrypts to.
 
 On the bridge, `printlog-bridge status` (in Docker, `docker exec printlog-bridge printlog-bridge status`) shows the same fingerprint, and so does its log. **If they match, what you enter goes to your bridge and nobody else.** If they don't, don't enter anything, and [contact us](/docs/contact).
 
@@ -109,7 +109,7 @@ This browser remembers the last key you confirmed, accepted with **It matches**,
 
 #### A new key {#new-key}
 
-A bridge you paired before this release reports its key after you update it, and a bridge that lost its data folder, or ran `printlog-bridge rotate-key`, reports a new one. 3D Print Log doesn't use a new key until you confirm it: its card says **New encryption key** with the current and new fingerprints.
+A bridge you paired before this release reports its key after you update it, and a bridge that lost its data folder, or ran `printlog-bridge rotate-key`, reports a new one. 3D Print Log doesn't use a new key until you confirm it: a warning at the top of its card says **New encryption key**, with the current and new fingerprints.
 
 1. On the bridge, run `printlog-bridge status`, or look for its encryption key in its log.
 2. If it shows the same new fingerprint, choose **The keys match: confirm**.
@@ -119,13 +119,13 @@ If you don't recognize the new key, leave it unconfirmed: nothing is sent to it.
 
 ### Printers in the config file {#config-file}
 
-Printers you set up in `printlog-bridge.cfg` keep working, and show as **managed by the config file**. Each one names the 3D Print Log printer it logs to, linked to that printer's page, with its section name from the file. The app can't change them: edit the file. If you also connected the same printer in the app, the config file wins, and the screen offers to remove the app's entry. The same goes for an `[app_printer]` section's [credentials](#credentials-config).
+Printers you set up in `printlog-bridge.cfg` keep working. They're listed under **Printers it logs** with the others, with a **config file** chip, and each names the 3D Print Log printer it logs to, linked to that printer's page. Open the row's details for its address and its section name in the file. The app can't change, move or disconnect them: edit the file. If you also connected the same printer in the app, the config file wins: its row says so, with a warning icon, and **Remove the app's entry** removes the app's connection. The same goes for an `[app_printer]` section's [credentials](#credentials-config).
 
 ### Disconnect or ignore {#disconnect}
 
-**Disconnect** stops the bridge watching a printer within a minute. Its prints, and its connection on the printer's page, are kept, and you can connect it again at any time.
+**Disconnect**, in a printer's <mat-icon inline="true">more_vert</mat-icon> menu under **Printers it logs**, stops the bridge watching it within a minute. Its prints, and its connection on the printer's page, are kept, and you can connect it again at any time.
 
-**Ignore** hides a printer you'll never log, such as a neighbor's. **Unignore** brings it back under **Found on your network**.
+**Ignore** hides a printer you'll never log, such as a neighbor's, under **Ignored**. Open **Ignored** and choose **Unignore** to bring it back under **Found on your network**.
 
 ### Running more than one bridge {#several}
 
@@ -137,14 +137,14 @@ A printer is watched by **one bridge at a time**, so two bridges don't log the s
 
 When two bridges find the same printer (the same serial number, mainboard or network card), it's listed once:
 
-- **If one of your bridges already watches it**, it stays under that bridge, which says **Also found by** the other one. The other bridge's card says the printer is listed elsewhere.
+- **If one of your bridges already watches it**, it stays under that bridge, and the printer's row details name the other one under **Also found by**. The other bridge's card says the printer is listed elsewhere.
 - **Otherwise** it's listed under the bridge best placed to watch it: one that is online, then one with the printer's address on its own network, then the one that saw it last. **Connect** uses that bridge, and **With** another bridge's name connects it through that one instead.
 
 A printer the bridges know only by its address (some Klipper printers) isn't grouped: the same address in two houses is two printers, so each bridge lists what it found.
 
 #### Move a printer to another bridge {#move}
 
-Choose **Move** next to a connected printer, or **Move to another bridge** under **Connections** on the printer's page. Pick the bridge to move it to:
+Choose **Move to another bridge** in a printer's <mat-icon inline="true">more_vert</mat-icon> menu under **Printers it logs**, or under **Connections** on the printer's page. Pick the bridge to move it to:
 
 - **If that bridge found the printer**, it watches it at the address it found.
 - **If not**, keep the address when both bridges are on the same network, or enter the address the new bridge reaches it at.

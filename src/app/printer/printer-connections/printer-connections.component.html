@@ -9,9 +9,6 @@
               <span class="name">{{ c.displayName }}</span>
               <span class="meta">
                 {{ kindLabel(c.kind) }}
-                @if (c.agentVersion) {
-                  · <span class="version">version {{ c.agentVersion }}</span>
-                }
                 @if (c.bridgeId) {
                   · via
                   <a
@@ -21,17 +18,28 @@
                   >
                 }
               </span>
-              @if (software(c); as parts) {
-                @if (parts.length) {
-                  <span class="meta" data-testid="connection-software">
-                    @for (part of parts; track $index) {
-                      @if (!$first) {
-                        ·
-                      }
-                      <span class="version">{{ part }}</span>
+              @if (c.agentVersion || software(c).length) {
+                <details class="more" data-testid="connection-details">
+                  <summary>Details</summary>
+                  @if (c.agentVersion) {
+                    <span class="meta"
+                      >printlog-bridge
+                      <span class="version">{{ c.agentVersion }}</span></span
+                    >
+                  }
+                  @if (software(c); as parts) {
+                    @if (parts.length) {
+                      <span class="meta" data-testid="connection-software">
+                        @for (part of parts; track $index) {
+                          @if (!$first) {
+                            ·
+                          }
+                          <span class="version">{{ part }}</span>
+                        }
+                      </span>
                     }
-                  </span>
-                }
+                  }
+                </details>
               }
               @if (c.updateAvailable && c.latestAgentVersion) {
                 <a
@@ -62,10 +70,12 @@
                 }}</span
               >
               <span class="meta" data-testid="connection-last-seen">
-                Last seen
-                <time [attr.datetime]="c.lastSeenAt.toISOString()">{{
-                  c.lastSeenAt | localeDate: 'datetime'
-                }}</time>
+                seen
+                <time
+                  [attr.datetime]="c.lastSeenAt.toISOString()"
+                  [attr.title]="c.lastSeenAt | localeDate: 'datetime'"
+                  >{{ c.lastSeenAt | humanize }}</time
+                >
               </span>
             </div>
             <button
@@ -360,8 +370,8 @@
             </p>
           }
           <p class="hint">
-            Once the bridge runs, it shows up here. It also needs a
-            <a routerLink="/api-keys">personal API key</a> to sign in.
+            Pair the bridge once with <code>printlog-bridge pair</code>. Once it
+            logs this printer, it shows up here.
           </p>
         </div>
       }

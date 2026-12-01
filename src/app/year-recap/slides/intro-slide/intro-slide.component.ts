@@ -9,7 +9,7 @@ import { RecapSlideBase } from '../recap-slide-base';
   template: `
     <p class="context">3D Print Log</p>
     <p class="hero">{{ recap().year }}</p>
-    <h2 class="lead">Your year in prints</h2>
+    <h2 class="lead">Your year, sliced</h2>
     <p class="body">
       {{ whole(stats().printCount) }}
       {{ stats().printCount === 1 ? 'print' : 'prints' }},

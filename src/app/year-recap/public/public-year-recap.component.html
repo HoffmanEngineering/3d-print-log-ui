@@ -1,7 +1,7 @@
 @switch (state().phase) {
   @case ('loading') {
     <div class="page app-skeleton-immediate" aria-busy="true">
-      <p class="visually-hidden" role="status">Loading this year in prints</p>
+      <p class="visually-hidden" role="status">Loading this recap</p>
       <div class="column loading">
         <app-skeleton width="50%" height="1rem" />
         <app-skeleton width="90%" height="3rem" radius="8px" />
@@ -16,7 +16,7 @@
     <div class="page page--message" data-cy="recap-public-error">
       <app-empty-state
         icon="cloud_off"
-        heading="This year in prints didn't load"
+        heading="This recap didn't load"
         message="Check your connection, then try again."
       >
         <button mat-flat-button color="primary" type="button" (click)="retry()">
@@ -33,7 +33,7 @@
             <div class="masthead__text">
               <p class="masthead__context">3D Print Log</p>
               <h1 class="masthead__title">
-                {{ r.displayName }}'s {{ r.year }} in prints
+                {{ r.displayName }}'s {{ r.year }}, sliced
               </h1>
               <p class="masthead__summary">
                 {{ compact(r.printHours) }} hours of printing and

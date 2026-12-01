@@ -25,7 +25,7 @@ Cypress.on('uncaught:exception', () => false);
 // Alternatively you can use CommonJS syntax:
 // require('./commands')
 
-// The "Your year in prints" banner on /prints and /analytics asks for the recap from Dec 10 to
+// The "Your 2026 is sliced and ready" banner on /prints and /analytics asks for the recap from Dec 10 to
 // Jan 31. Answer "no recap" so it stays hidden and can't shift or cover what a spec clicks. A
 // spec's own intercept, registered later, wins: the year-recap specs stub their recap.
 beforeEach(() => {

@@ -2,7 +2,7 @@
   <aside
     class="banner"
     data-cy="year-recap-banner"
-    [attr.aria-label]="'Your ' + year + ' in prints'"
+    [attr.aria-label]="'Your ' + year + ', sliced'"
   >
     <img
       class="banner__art"
@@ -12,7 +12,7 @@
       alt=""
     />
     <div class="banner__text">
-      <p class="banner__title">Your {{ year }} in prints is ready</p>
+      <p class="banner__title">Your {{ year }} is sliced and ready</p>
       <p class="banner__summary">
         {{ summary() }} See which maker you were this year.
       </p>
@@ -30,7 +30,7 @@
       type="button"
       class="banner__dismiss"
       data-cy="year-recap-banner-dismiss"
-      [attr.aria-label]="'Hide your ' + year + ' in prints banner'"
+      [attr.aria-label]="'Hide the ' + year + ' recap banner'"
       (click)="dismiss()"
     >
       <mat-icon>close</mat-icon>

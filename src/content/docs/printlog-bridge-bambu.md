@@ -46,7 +46,7 @@ Give the printer a fixed IP address with a DHCP reservation in your router, so t
 
 #### 2. Connect it on the Bridges screen {#connect}
 
-Open [Bridges](/printers/bridges). The bridge hears the printer announce itself and lists it on its card under **Found on your network**, with its serial.
+Open [Bridges](/printers/bridges). The bridge hears the printer announce itself and lists it on its card under **Found on your network**, with its serial, usually within moments.
 
 1. Choose **Connect** next to the printer.
 2. Pick the 3D Print Log printer to log its prints to, or choose **New printer** to create one.

@@ -1,5 +1,5 @@
 /**
- * The year recap ("Year in Prints") as the API serializes it: `YearRecapDto`, `PublicYearRecapDto`
+ * The year recap ("Sliced") as the API serializes it: `YearRecapDto`, `PublicYearRecapDto`
  * and `PrintGoalDto` from 3d-print-log-api, camelCased. Every field the snapshot can lack is
  * nullable, and the UI skips a slide whose data is absent.
  */

@@ -77,7 +77,7 @@ describe('PublicYearRecapComponent', () => {
     await create();
     expect(service.getPublic).toHaveBeenCalledWith(2026, 'abc123def4');
     expect(el().querySelector('h1')?.textContent).toContain(
-      "Chris H.'s 2026 in prints"
+      "Chris H.'s 2026, sliced"
     );
     for (const selector of [
       'app-recap-totals-slide',
@@ -134,7 +134,7 @@ describe('PublicYearRecapComponent', () => {
     await create(null);
     expect(el().querySelector('app-not-found')).not.toBeNull();
     expect(el().textContent).toContain('Page not found');
-    expect(el().textContent).not.toContain('in prints');
+    expect(el().textContent).not.toContain(', sliced');
   });
 
   it('a malformed slug is not found without asking the API', async () => {
@@ -148,7 +148,7 @@ describe('PublicYearRecapComponent', () => {
       kind: 'ok',
       seo: {
         type: 'recap',
-        title: "Chris H.'s 2026 in prints | 3D Print Log",
+        title: "Chris H.'s 2026, sliced | 3D Print Log",
         description: '',
         canonicalUrl: 'https://www.3dprintlog.com/recap/2026/abc123def4',
         image: null,
@@ -212,6 +212,6 @@ describe('PublicYearRecapComponent', () => {
     await fixture.whenStable();
     fixture.detectChanges();
     expect(service.getPublic).toHaveBeenCalledTimes(2);
-    expect(el().querySelector('h1')?.textContent).toContain('in prints');
+    expect(el().querySelector('h1')?.textContent).toContain(', sliced');
   });
 });

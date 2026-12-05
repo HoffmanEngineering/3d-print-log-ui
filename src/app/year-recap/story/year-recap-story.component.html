@@ -6,7 +6,7 @@
   @switch (state().phase) {
     @case ('loading') {
       <div class="frame app-skeleton-immediate" aria-busy="true">
-        <p class="visually-hidden" role="status">Loading your year in prints</p>
+        <p class="visually-hidden" role="status">Loading your recap</p>
         <div class="loading">
           <app-skeleton width="40%" height="1rem" />
           <app-skeleton width="70%" height="5rem" radius="8px" />
@@ -20,7 +20,7 @@
         <app-empty-state
           icon="history_edu"
           heading="No prints logged this year yet"
-          message="Your year in prints fills in as you log prints. Log one and it shows up here after the nightly update."
+          message="Your recap fills in as you log prints. Log one and it shows up here after the nightly update."
         >
           <a mat-flat-button color="primary" routerLink="/prints/new/edit"
             >Log a print</a
@@ -33,7 +33,7 @@
       <div class="frame frame--message" tabindex="-1" data-cy="recap-error">
         <app-empty-state
           icon="cloud_off"
-          heading="Your year in prints didn't load"
+          heading="Your recap didn't load"
           message="Check your connection, then try again."
         >
           <button
@@ -51,7 +51,7 @@
     @case ('ready') {
       @if (recap(); as r) {
         <div class="frame" tabindex="-1">
-          <h1 class="visually-hidden">Your {{ r.year }} in prints</h1>
+          <h1 class="visually-hidden">Your {{ r.year }}, sliced</h1>
           <header class="top">
             <div class="progress" aria-hidden="true">
               @for (kind of slides(); track $index) {
@@ -73,7 +73,7 @@
                 mat-icon-button
                 type="button"
                 class="close"
-                aria-label="Close your year in prints"
+                aria-label="Close your recap"
                 (click)="exit()"
               >
                 <mat-icon>close</mat-icon>
@@ -84,7 +84,7 @@
           <section
             class="stage"
             aria-roledescription="slide show"
-            [attr.aria-label]="'Your ' + r.year + ' in prints'"
+            [attr.aria-label]="'Your ' + r.year + ', sliced'"
             (click)="onTap($event)"
             (pointerdown)="onPointerDown($event)"
             (pointerup)="onPointerUp($event)"

@@ -139,7 +139,7 @@ export const appRoutes: Routes = [
       ),
   },
   {
-    // Year in Prints: the yearly recap story. Not preloaded; it is reached from a banner or email.
+    // Sliced: the yearly recap story. Not preloaded; it is reached from a banner or email.
     path: 'year',
     loadChildren: () =>
       import('./year-recap/year-recap.routes').then((m) => m.YEAR_RECAP_ROUTES),

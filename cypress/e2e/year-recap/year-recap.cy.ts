@@ -4,7 +4,7 @@
 
 const PUBLIC_URL = 'https://www.3dprintlog.com/recap/2026/abc123def4';
 
-describe('Year in Prints story', () => {
+describe('Sliced: the year recap story', () => {
   beforeEach(() => {
     cy.login();
     cy.intercept('GET', '**/api/YearRecaps/2026', {

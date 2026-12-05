@@ -27,7 +27,7 @@ import { compact, whole } from '../slides/recap-format';
 import { inBannerWindow, YEAR_RECAP_CONFIG } from '../year-recap.config';
 
 /**
- * "Your 2026 in prints is ready", on the prints list and analytics from Dec 10 to Jan 31.
+ * "Your 2026 is sliced and ready", on the prints list and analytics from Dec 10 to Jan 31.
  * Renders nothing outside those dates, once dismissed for the year, and for a user with no prints
  * that year. Only asks the API inside the window.
  */

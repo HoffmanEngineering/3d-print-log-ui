@@ -51,7 +51,7 @@ const MISSING: PageState = { phase: 'missing' };
 const ERROR: PageState = { phase: 'error' };
 
 /**
- * `/recap/:year/:slug`: someone's public year in prints, as one scrolling page built from the
+ * `/recap/:year/:slug`: someone's public year recap, as one scrolling page built from the
  * story's slides. No guard and no resolver: it must render for logged-out visitors, and a missing
  * or private recap (the API answers both with the same 404) shows the app's not-found page.
  */
@@ -157,7 +157,7 @@ export class PublicYearRecapComponent {
         this.metaTags.preventIndexing();
       }
       this.metaTags.setTitle(
-        `${recap.displayName}'s ${recap.year} in prints | 3D Print Log`
+        `${recap.displayName}'s ${recap.year}, sliced | 3D Print Log`
       );
     });
 

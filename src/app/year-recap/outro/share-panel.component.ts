@@ -169,8 +169,8 @@ export class SharePanelComponent {
       const year = this.recap().year;
       await nav.share({
         files: [new File([blob], this.fileName(), { type: 'image/png' })],
-        title: `My ${year} in prints`,
-        text: `My ${year} in prints, from 3D Print Log`,
+        title: `My ${year}, sliced`,
+        text: `My ${year}, sliced, by 3D Print Log`,
       });
       this.logging.logEvent('YearRecapShare_Shared', { year });
     } catch (e) {

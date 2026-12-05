@@ -850,7 +850,7 @@ describe('a public year recap', () => {
     ]);
     expect(res.status).toBe(200);
     expect(html).toContain(
-      '<title>Ada Maker&#39;s 2026 in prints | 3D Print Log</title>'
+      '<title>Ada Maker&#39;s 2026, sliced | 3D Print Log</title>'
     );
     expect(metaContent(html, 'property', 'og:image')).toBe(
       'https://api.3dprintlog.com/api/YearRecaps/public/abc123def4/social-image?v=3'

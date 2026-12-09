@@ -18,9 +18,13 @@ describe('Anonymous public year recap', () => {
     }).as('recap');
 
     cy.visit(`/recap/2026/${SLUG}?devUserId=anonymous`);
+    // The request leaves without credentials. The allow-anonymous-request sentinel is internal:
+    // AuthInterceptorService strips it before dispatch, so it never reaches the wire.
     cy.wait('@recap')
       .its('request.headers')
-      .should('have.property', 'allow-anonymous-request', 'true');
+      .should('not.have.property', 'authorization')
+      .and('not.have.property', 'x-dev-user-id')
+      .and('not.have.property', 'allow-anonymous-request');
 
     cy.location('pathname').should('eq', `/recap/2026/${SLUG}`);
     cy.contains('h1', "Ada Maker's 2026, sliced").should('be.visible');

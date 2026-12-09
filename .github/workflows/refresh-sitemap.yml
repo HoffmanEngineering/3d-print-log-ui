@@ -13,7 +13,13 @@ permissions:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    environment: production
+    timeout-minutes: 30
+    # Its own environment, not `production`: production requires a reviewer, and
+    # nobody approves a daily scheduled run, so every run waited 30 days and then
+    # failed and the sitemap never refreshed. This job only redeploys the latest
+    # release tag, which already went through the reviewed deploy. The `sitemap`
+    # environment is limited to `main` and holds only the Static Web Apps token.
+    environment: sitemap
 
     steps:
       - uses: actions/checkout@v7

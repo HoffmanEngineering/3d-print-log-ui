@@ -64,6 +64,8 @@ const WRITE_ERRORS: Record<TagWriteError, string> = {
   busy: 'Still writing the last tag. Hold on a moment.',
   'unsupported-chip':
     "This kind of tag can't be written here. Use an NTAG213, NTAG215 or NTAG216 sticker or card.",
+  'manufacturer-tag':
+    "This is a filament maker's own tag. It stays as it is; write to a blank tag instead.",
   'invalid-plan': 'The tag could not be written. Try again.',
   'write-failed':
     "Writing stopped partway. The tag may be locked; if it isn't, hold it still and try again.",
@@ -237,6 +239,15 @@ export class WriteTagSheetComponent {
     if (this.phase() !== 'ready' || !this.writable()) {
       // Not now: a later tap of this tag must not be swallowed as a repeat.
       this.tagReader.forget(read.uid);
+      return;
+    }
+    if (!read.memory) {
+      // Native read the UID only (no reader config): the API can't check what's on the tag.
+      this.logging.logEvent('TagWrite_NoMemory');
+      this.fail(
+        read,
+        "Couldn't read what's on that tag. Check your connection, then close this and try again."
+      );
       return;
     }
     await this.write(read, false);

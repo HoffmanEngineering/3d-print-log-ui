@@ -37,6 +37,7 @@ export type TagWriteError =
   | 'tag-gone'
   | 'busy'
   | 'unsupported-chip'
+  | 'manufacturer-tag'
   | 'invalid-plan'
   | 'write-failed'
   | 'verify-failed';

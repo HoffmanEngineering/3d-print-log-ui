@@ -347,6 +347,15 @@ describe('FilamentTagUidsComponent scanning', () => {
     expect(writeButton()).toBeNull();
   });
 
+  it('disables "Write a tag" while a scan is listening, so one tap does not do both', () => {
+    reader.canWrite.set(true);
+    fixture.detectChanges();
+
+    scanButton()!.click();
+    fixture.detectChanges();
+    expect(writeButton()!.disabled).toBe(true);
+  });
+
   it('asks for unsaved changes to be saved before writing a tag', () => {
     reader.canWrite.set(true);
     host.formDirty.set(true);

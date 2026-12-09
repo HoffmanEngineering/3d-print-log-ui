@@ -1354,7 +1354,12 @@ export class FilamentDetailComponent
       WriteTagSheetComponent,
       WriteTagSheetData,
       WriteTagResult
-    >(WriteTagSheetComponent, { data: { filamentId, afterCreate } });
+    >(WriteTagSheetComponent, {
+      data: { filamentId, afterCreate },
+      // Only the sheet's own buttons close it: they hand back a tag already written, which a
+      // backdrop tap or Escape would drop, and the next save would then unlink it.
+      disableClose: true,
+    });
     return new Observable<WriteTagResult | undefined>((subscriber) =>
       ref.afterDismissed().subscribe((result) => {
         if (result) {

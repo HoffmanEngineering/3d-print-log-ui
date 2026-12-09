@@ -281,6 +281,8 @@ describe('FilamentDetailComponent', () => {
         WriteTagSheetComponent,
         expect.objectContaining({
           data: { filamentId: 'new-1', afterCreate: true },
+          // A backdrop tap would drop a tag already written.
+          disableClose: true,
         })
       );
       expect(router.navigateByUrl).not.toHaveBeenCalled();

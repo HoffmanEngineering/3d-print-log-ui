@@ -115,7 +115,7 @@
         mat-stroked-button
         type="button"
         data-testid="tag-write"
-        [disabled]="formDirty() || atCap()"
+        [disabled]="formDirty() || atCap() || scanning()"
         (click)="writeTag.emit()"
       >
         <mat-icon>edit</mat-icon>

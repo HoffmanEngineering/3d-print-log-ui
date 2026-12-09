@@ -291,6 +291,32 @@ describe('WriteTagSheetComponent', () => {
     expect(one('write-waiting')).not.toBeNull();
   });
 
+  it('does not write a tag read without its memory, and says why', async () => {
+    await setUp();
+
+    tags.next({ uid: READ.uid, tech: 'nfca' });
+    await settle();
+
+    expect(filaments.prepareTagWrite).not.toHaveBeenCalled();
+    expect(one('write-error')!.textContent).toContain(
+      "Couldn't read what's on that tag"
+    );
+    expect(reader.forget).toHaveBeenCalledWith(READ.uid);
+  });
+
+  it("explains native's own refusal of a maker's tag", async () => {
+    await setUp();
+    reader.write.mockResolvedValue({ ok: false, error: 'manufacturer-tag' });
+
+    tags.next(READ);
+    await settle();
+
+    expect(one('write-error')!.textContent).toContain(
+      "filament maker's own tag"
+    );
+    expect(filaments.confirmTagWrite).not.toHaveBeenCalled();
+  });
+
   it('explains a native write failure and lets the same tag be tapped again', async () => {
     await setUp();
     reader.write.mockResolvedValue({ ok: false, error: 'tag-gone' });

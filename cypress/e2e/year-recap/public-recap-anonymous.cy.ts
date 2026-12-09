@@ -18,9 +18,17 @@ describe('Anonymous public year recap', () => {
     }).as('recap');
 
     cy.visit(`/recap/2026/${SLUG}?devUserId=anonymous`);
+    // The request leaves without credentials. The allow-anonymous-request sentinel is internal:
+    // AuthInterceptorService strips it before dispatch, so it never reaches the wire.
+    // One callback, not chained not.have.property: Chai moves the subject to the (missing)
+    // property's value, so a second link would assert on undefined.
     cy.wait('@recap')
       .its('request.headers')
-      .should('have.property', 'allow-anonymous-request', 'true');
+      .should((headers) => {
+        expect(headers).not.to.have.property('authorization');
+        expect(headers).not.to.have.property('x-dev-user-id');
+        expect(headers).not.to.have.property('allow-anonymous-request');
+      });
 
     cy.location('pathname').should('eq', `/recap/2026/${SLUG}`);
     cy.contains('h1', "Ada Maker's 2026, sliced").should('be.visible');

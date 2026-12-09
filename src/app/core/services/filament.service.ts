@@ -14,6 +14,8 @@ import {
   ReaderConfig,
   TagReadResponse,
   TagReading,
+  TagWriteOptions,
+  TagWritePlan,
 } from '../types/tag-reading';
 import { SortDirection } from '../types/sort-request';
 import { EMPTY_GUID } from './print.service';
@@ -563,6 +565,55 @@ export class FilamentService {
       body.memory = read.memory;
     }
     return this.http.post<TagReadResponse>(url, body);
+  }
+
+  /** The formats this spool can be written in, with the one to preselect. */
+  getTagWriteOptions(filamentId: string): Observable<TagWriteOptions> {
+    return this.http.get<TagWriteOptions>(
+      `${this.baseApi}/api/Filaments/${filamentId}/tag-write-options`
+    );
+  }
+
+  /**
+   * The pages to write onto the tag under the phone. A 422 carries a refusal `code` (a maker's
+   * tag, unknown data, too small...); `overwriteUnknown` is the user's go-ahead for unknown data.
+   */
+  prepareTagWrite(
+    filamentId: string,
+    format: string,
+    read: TagRead,
+    overwriteUnknown = false
+  ): Observable<TagWritePlan> {
+    const body: {
+      format: string;
+      uid: string;
+      techs?: string[];
+      memory?: TagRead['memory'];
+      overwriteUnknown: boolean;
+    } = { format, uid: read.uid, overwriteUnknown };
+    if (read.techs !== undefined) {
+      body.techs = read.techs;
+    }
+    if (read.memory !== undefined) {
+      body.memory = read.memory;
+    }
+    return this.http.post<TagWritePlan>(
+      `${this.baseApi}/api/Filaments/${filamentId}/tag-writes`,
+      body
+    );
+  }
+
+  /** Links the written tag to the spool once its read-back decodes as the written format. */
+  confirmTagWrite(
+    filamentId: string,
+    format: string,
+    uid: string,
+    memory: NonNullable<TagRead['memory']>
+  ): Observable<FilamentTagDetail> {
+    return this.http.post<FilamentTagDetail>(
+      `${this.baseApi}/api/Filaments/${filamentId}/tag-writes/confirm`,
+      { format, uid, memory }
+    );
   }
 
   /** How the phone should read each tag format (key schemes and parameters). */

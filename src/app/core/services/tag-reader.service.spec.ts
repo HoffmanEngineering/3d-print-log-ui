@@ -167,6 +167,49 @@ describe('TagReaderService', () => {
     expect(service.available()).toBe(true);
   });
 
+  it('cannot write on an app shell that reads but has no writeTag', async () => {
+    pretendCordova();
+    installBridge(new FakeNfcBridge());
+    const service = create();
+    await flush();
+    expect(service.available()).toBe(true);
+    expect(service.canWrite()).toBe(false);
+  });
+
+  it('writes through the bridge on an app shell that has writeTag', async () => {
+    pretendCordova();
+    installBridge(new FakeNfcBridge());
+    const writeTag = vi.fn().mockResolvedValue({ ok: true });
+    (window.PrintLogNative as PrintLogNativeBridge).writeTag = writeTag;
+    const service = create();
+    await flush();
+    expect(service.canWrite()).toBe(true);
+
+    const pages = [{ page: 4, data: '7B006500' }];
+    await expect(service.write('04A23F11', pages)).resolves.toEqual({
+      ok: true,
+    });
+    expect(writeTag).toHaveBeenCalledWith('04A23F11', pages);
+  });
+
+  it('logs a failed write by its code, never the UID', async () => {
+    pretendCordova();
+    installBridge(new FakeNfcBridge());
+    (window.PrintLogNative as PrintLogNativeBridge).writeTag = vi
+      .fn()
+      .mockResolvedValue({ ok: false, error: 'verify-failed' });
+    const service = create();
+    await flush();
+
+    await service.write('04A23F11', [{ page: 4, data: '00000000' }]);
+    expect(logging.logEvent).toHaveBeenCalledWith('TagReader_WriteFailed', {
+      error: 'verify-failed',
+    });
+    expect(JSON.stringify(logging.logEvent.mock.calls)).not.toContain(
+      '04A23F11'
+    );
+  });
+
   it('is unavailable on a phone without NFC, so no control shows that can never work', async () => {
     pretendCordova();
     const nfc = new FakeNfcBridge();

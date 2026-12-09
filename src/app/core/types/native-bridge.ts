@@ -1,4 +1,4 @@
-import type { ReaderConfig } from './tag-reading';
+import type { ReaderConfig, TagPage } from './tag-reading';
 
 export type PushPermissionState = 'granted' | 'denied' | 'default';
 
@@ -29,6 +29,23 @@ export interface TagRead {
     keyFormat?: string;
     unreadable?: number[];
   };
+}
+
+/** Why native could not write a tag. */
+export type TagWriteError =
+  | 'no-session'
+  | 'tag-gone'
+  | 'busy'
+  | 'unsupported-chip'
+  | 'invalid-plan'
+  | 'write-failed'
+  | 'verify-failed';
+
+/** `memory` (the read-back) when ok; `error` when not. */
+export interface TagWriteResult {
+  ok: boolean;
+  memory?: TagRead['memory'];
+  error?: TagWriteError;
 }
 
 export interface PendingTap {
@@ -86,6 +103,12 @@ export interface PrintLogNativeBridge {
   /** Fires when a tag is detected, before its read finishes. */
   onTagReading?(listener: () => void): void;
   onNfcStatus?(listener: () => void): void;
+
+  /**
+   * Android app 1.5+: writes pages onto the tag the open session read last (its UID must
+   * match), then reads it back. Resolves, never rejects.
+   */
+  writeTag?(uid: string, pages: TagPage[]): Promise<TagWriteResult>;
 }
 
 declare global {

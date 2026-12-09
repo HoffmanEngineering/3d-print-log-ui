@@ -23,8 +23,9 @@ import {
   TagRead,
   TagReadingMode,
   TagTech,
+  TagWriteResult,
 } from '../types/native-bridge';
-import { ReaderConfig } from '../types/tag-reading';
+import { ReaderConfig, TagPage } from '../types/tag-reading';
 import { FilamentService } from './filament.service';
 import { LoggingService } from './logging.service';
 import { NativeBridgeService } from './native-bridge.service';
@@ -77,6 +78,12 @@ export class TagReaderService {
 
   readonly status = this._status.asReadonly();
 
+  /** The app shell can also write tags (Android 1.5+). */
+  private readonly writeReady = signal(false);
+
+  /** True where "Write a tag" can be offered: an app shell that writes, on a phone with NFC. */
+  readonly canWrite = computed(() => this.available() && this.writeReady());
+
   private readonly mode = signal<TagReadingMode>('passive');
 
   /**
@@ -127,6 +134,7 @@ export class TagReaderService {
         if (!this.fake) {
           this.fake = true;
           this.bridgeReady.set(true);
+          this.writeReady.set(true);
           this._status.set('ready');
         }
       };
@@ -198,6 +206,24 @@ export class TagReaderService {
     this._status.set(await this.bridge.scanTag());
   }
 
+  /**
+   * Writes pages onto the tag the phone read last (it must still be under the phone), then
+   * reads it back. Call it while listening. Never rejects.
+   */
+  async write(uid: string, pages: TagPage[]): Promise<TagWriteResult> {
+    if (this.fake) {
+      return { ok: true, memory: fakeWrittenMemory(pages) };
+    }
+    this.logging.logEvent('TagReader_Write', { pages: pages.length });
+    const result = await this.bridge.writeTag(uid, pages);
+    if (!result.ok) {
+      this.logging.logEvent('TagReader_WriteFailed', {
+        error: result.error ?? 'write-failed',
+      });
+    }
+    return result;
+  }
+
   openSettings(): Promise<void> {
     return this.fake ? Promise.resolve() : this.bridge.openNfcSettings();
   }
@@ -208,6 +234,7 @@ export class TagReaderService {
     }
 
     this.bridgeReady.set(true);
+    this.writeReady.set(this.bridge.canWriteTags());
     this.mode.set(this.bridge.tagReadingMode());
     // Fetched now, so the first scan usually finds it already here.
     this.prefetchConfig();
@@ -306,4 +333,23 @@ export class TagReaderService {
     this.logging.logEvent('TagReader_Read', { tech: tag.tech });
     this.reads.next(tag);
   }
+}
+
+/**
+ * Development builds only (the fake bridge): the Type 2 memory a blank NTAG215 would read back
+ * as after these pages were written, so the confirm call sees what a real phone would send.
+ */
+function fakeWrittenMemory(pages: TagPage[]): NonNullable<TagRead['memory']> {
+  // UID pages, lock bytes and an NTAG215 capability container, then 504 bytes of user memory.
+  const bytes = new Uint8Array(540);
+  bytes.set([0x04, 0xa2, 0x3f, 0x11, 0x22, 0x33, 0x80, 0x00], 0);
+  bytes.set([0xe1, 0x10, 0x3e, 0x00], 12);
+  for (const { page, data } of pages) {
+    for (let i = 0; i < 4; i++) {
+      bytes[page * 4 + i] = parseInt(data.slice(i * 2, i * 2 + 2), 16);
+    }
+  }
+  let binary = '';
+  bytes.forEach((b) => (binary += String.fromCharCode(b)));
+  return { kind: 'type2', data: btoa(binary) };
 }

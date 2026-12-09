@@ -7,8 +7,9 @@ import {
   PushPermissionState,
   TagRead,
   TagReadingMode,
+  TagWriteResult,
 } from '../types/native-bridge';
-import { ReaderConfig } from '../types/tag-reading';
+import { ReaderConfig, TagPage } from '../types/tag-reading';
 
 /**
  * Thin wrapper over the Cordova app's injected bridge. Every method degrades to a safe
@@ -128,6 +129,25 @@ export class NativeBridgeService {
       return (await this.bridge?.consumeTag?.()) ?? null;
     } catch {
       return null;
+    }
+  }
+
+  /** True in an app shell that can write tags (Android 1.5+). */
+  canWriteTags(): boolean {
+    return typeof this.bridge?.writeTag === 'function';
+  }
+
+  /** Writes pages onto the tag the phone just read, and reads it back. Never throws. */
+  async writeTag(uid: string, pages: TagPage[]): Promise<TagWriteResult> {
+    try {
+      return (
+        (await this.bridge?.writeTag?.(uid, pages)) ?? {
+          ok: false,
+          error: 'unsupported-chip',
+        }
+      );
+    } catch {
+      return { ok: false, error: 'write-failed' };
     }
   }
 

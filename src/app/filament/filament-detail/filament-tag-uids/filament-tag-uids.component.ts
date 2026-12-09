@@ -86,6 +86,12 @@ export class FilamentTagUidsComponent
   /** What each tag says, from the API. Matched to the rows by normalized UID. */
   readonly tagDetails = input<FilamentTagDetail[]>([]);
 
+  /** The material form has unsaved changes: a tag is written from what is saved. */
+  readonly formDirty = input(false);
+
+  /** "Write a tag" was tapped; the page opens the write sheet. */
+  readonly writeTag = output<void>();
+
   /** Set when the material came from the SpoolmanDB catalog. */
   readonly catalogEntryId = input<string | null>(null);
 
@@ -105,6 +111,10 @@ export class FilamentTagUidsComponent
 
   /** Shown only in an app shell that can read tags. */
   protected readonly canScan = this.tagReader.available;
+  /** Only in an app shell that writes tags, and only for a spool that is saved. */
+  protected readonly canWrite = computed(
+    () => this.tagReader.canWrite() && this.filamentId() !== null
+  );
   protected readonly scanning = signal(false);
   protected readonly hint = signal<string | null>(null);
 

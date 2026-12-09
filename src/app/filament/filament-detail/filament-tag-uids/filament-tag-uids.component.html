@@ -109,6 +109,26 @@
     }
   </mat-form-field>
 
+  @if (canWrite() && !disabled()) {
+    <div class="tag-uids__write">
+      <button
+        mat-stroked-button
+        type="button"
+        data-testid="tag-write"
+        [disabled]="formDirty() || atCap()"
+        (click)="writeTag.emit()"
+      >
+        <mat-icon>edit</mat-icon>
+        Write a tag
+      </button>
+      @if (formDirty()) {
+        <span class="tag-uids__write-hint" data-testid="tag-write-dirty"
+          >Save your changes first</span
+        >
+      }
+    </div>
+  }
+
   @if (error(); as message) {
     <p class="tag-uids__error" data-testid="tag-uid-error" role="alert">
       {{ message }}

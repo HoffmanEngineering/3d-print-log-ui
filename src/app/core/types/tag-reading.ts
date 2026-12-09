@@ -74,3 +74,47 @@ export interface FilamentTagDetail {
   reading: TagReading | null;
   lastReadAt: string | null;
 }
+
+// ---- Writing tags ----
+
+/** A refusal code from the API's tag-write endpoints (422 `code`, or a format's `refusal`). */
+export type TagWriteRefusal =
+  | 'unsupported-chip'
+  | 'hold-still'
+  | 'locked'
+  | 'manufacturer-tag'
+  | 'unknown-data'
+  | 'too-small'
+  | 'unformatted'
+  | 'missing-color'
+  | 'unknown-format'
+  | 'verify-failed';
+
+/** One format a spool can be written in: what the tag would read as, or why it can't be. */
+export interface TagWriteFormat {
+  format: string;
+  label: string;
+  reading: TagReading | null;
+  /** Reading fields filled from a fallback (camelCase), shown as "default". */
+  defaulted: string[] | null;
+  notes: string[] | null;
+  refusal: TagWriteRefusal | null;
+  refusalMessage: string | null;
+}
+
+export interface TagWriteOptions {
+  recommendedFormat: string | null;
+  formats: TagWriteFormat[];
+}
+
+export interface TagPage {
+  page: number;
+  /** 4 bytes as 8 uppercase hex digits. */
+  data: string;
+}
+
+export interface TagWritePlan {
+  format: string;
+  uid: string;
+  pages: TagPage[];
+}

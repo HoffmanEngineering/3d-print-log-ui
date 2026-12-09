@@ -54,6 +54,7 @@ describe('FilamentTagUidsComponent', () => {
           provide: TagReaderService,
           useValue: {
             available: signal(false),
+            canWrite: signal(false),
             status: signal('unsupported'),
             listen: () => new Subject<TagRead>(),
             forget: () => {},
@@ -218,13 +219,17 @@ describe('FilamentTagUidsComponent', () => {
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `<app-filament-tag-uids
     [formControl]="control"
-    [filamentId]="filamentId"
+    [filamentId]="filamentId()"
+    [formDirty]="formDirty()"
     (readingsChange)="readings = $event"
+    (writeTag)="writeRequests = writeRequests + 1"
   />`,
 })
 class ScanHostComponent {
   readonly control = new FormControl<string[]>([], { nonNullable: true });
-  filamentId: string | null = 'this-spool';
+  readonly filamentId = signal<string | null>('this-spool');
+  readonly formDirty = signal(false);
+  writeRequests = 0;
   readings: {
     uid: string;
     reading: TagReading;
@@ -263,6 +268,7 @@ describe('FilamentTagUidsComponent scanning', () => {
   let tags: Subject<TagRead>;
   let reader: {
     available: WritableSignal<boolean>;
+    canWrite: WritableSignal<boolean>;
     status: WritableSignal<NfcStatus>;
     listen: () => Subject<TagRead>;
     forget: Mock;
@@ -277,6 +283,7 @@ describe('FilamentTagUidsComponent scanning', () => {
     tags = new Subject<TagRead>();
     reader = {
       available: signal(true),
+      canWrite: signal(false),
       status: signal<NfcStatus>('ready'),
       listen: () => tags,
       forget: vi.fn(),
@@ -317,6 +324,39 @@ describe('FilamentTagUidsComponent scanning', () => {
     Array.from(el.querySelectorAll('[data-testid="tag-uid-chip"]')).map((c) =>
       c.textContent!.replace('cancel', '').trim()
     );
+
+  const writeButton = () =>
+    el.querySelector<HTMLButtonElement>('[data-testid="tag-write"]');
+
+  it('hides "Write a tag" where the app cannot write tags', () => {
+    expect(writeButton()).toBeNull();
+  });
+
+  it('offers "Write a tag" for a saved spool where the app can write', () => {
+    reader.canWrite.set(true);
+    fixture.detectChanges();
+
+    writeButton()!.click();
+    expect(host.writeRequests).toBe(1);
+  });
+
+  it('hides "Write a tag" for a spool that is not saved yet', () => {
+    reader.canWrite.set(true);
+    host.filamentId.set(null);
+    fixture.detectChanges();
+    expect(writeButton()).toBeNull();
+  });
+
+  it('asks for unsaved changes to be saved before writing a tag', () => {
+    reader.canWrite.set(true);
+    host.formDirty.set(true);
+    fixture.detectChanges();
+
+    expect(writeButton()!.disabled).toBe(true);
+    expect(
+      el.querySelector('[data-testid="tag-write-dirty"]')!.textContent
+    ).toContain('Save your changes first');
+  });
 
   it('asks for a scan when the Scan button starts listening, which opens the sheet on iOS', () => {
     scanButton()!.click();
@@ -591,7 +631,11 @@ describe('FilamentTagUidsComponent tag details', () => {
         provideRouter([]),
         {
           provide: TagReaderService,
-          useValue: { available: signal(false), status: signal('unsupported') },
+          useValue: {
+            available: signal(false),
+            canWrite: signal(false),
+            status: signal('unsupported'),
+          },
         },
         {
           provide: FilamentService,

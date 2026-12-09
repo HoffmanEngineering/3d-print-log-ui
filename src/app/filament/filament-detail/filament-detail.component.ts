@@ -47,6 +47,14 @@ import {
 import { MaterialCategory } from 'src/app/core/services/material-categories.service';
 import { EntityImagesPanelComponent } from 'src/app/shared/entity-images-panel/entity-images-panel.component';
 import { MatDialog } from '@angular/material/dialog';
+import { MatBottomSheet } from '@angular/material/bottom-sheet';
+import { TagReaderService } from 'src/app/core/services/tag-reader.service';
+import type { FilamentTagDetail } from 'src/app/core/types/tag-reading';
+import {
+  WriteTagResult,
+  WriteTagSheetComponent,
+  WriteTagSheetData,
+} from './write-tag-sheet/write-tag-sheet.component';
 import {
   MatChipListboxChange,
   MatChipListbox,
@@ -243,6 +251,8 @@ export class FilamentDetailComponent
   private readonly loggingService = inject(LoggingService);
   private readonly userSettingService = inject(UserSettingService);
   private readonly dialog = inject(MatDialog);
+  private readonly bottomSheet = inject(MatBottomSheet);
+  private readonly tagReader = inject(TagReaderService);
 
   public filamentForm: UntypedFormGroup;
   public loadedFilament: FilamentDetail | null = null;
@@ -1255,7 +1265,7 @@ export class FilamentDetailComponent
 
         const panel = this.imagesPanel();
         if (!panel?.hasStagedImages() || !filament.id) {
-          this.finishSave();
+          this.finishSave(wasNew);
           return;
         }
 
@@ -1267,7 +1277,7 @@ export class FilamentDetailComponent
           this.saving.set(false);
 
           if (result.allSucceeded) {
-            this.finishSave();
+            this.finishSave(wasNew);
             return;
           }
 
@@ -1302,11 +1312,89 @@ export class FilamentDetailComponent
     );
   }
 
-  private finishSave(): void {
+  private finishSave(wasNew: boolean): void {
     this.saving.set(false);
+    const id = this.filamentForm.get('id')?.value as string | null;
+    const tagUids = (this.filamentForm.get('tagUids')?.value ?? []) as string[];
+    // A new spool with no tag: offer to write one now, while the spool is in hand. The list
+    // opens once the sheet closes, either way.
+    if (wasNew && id && tagUids.length === 0 && this.tagReader.canWrite()) {
+      this.loggingService.logEvent('TagWrite_OfferedAfterCreate');
+      this.openWriteTag(id, true).subscribe(() => this.goToList());
+      return;
+    }
+    this.goToList();
+  }
+
+  private goToList(): void {
     this.router.navigateByUrl('/filament').then(() => {
       this.toastr.success('Save successful!');
     });
+  }
+
+  /** The spool page's "Write a tag". */
+  protected onWriteTag(): void {
+    const id = this.loadedFilament?.id;
+    if (!id) {
+      return;
+    }
+    this.loggingService.logEvent('TagWrite_Opened');
+    this.openWriteTag(id, false).subscribe();
+  }
+
+  /**
+   * Opens the write sheet. A written tag is already on the spool in the API, so it joins the
+   * form without dirtying it: leaving the page must not ask to save what is saved.
+   */
+  private openWriteTag(
+    filamentId: string,
+    afterCreate: boolean
+  ): Observable<WriteTagResult | undefined> {
+    const ref = this.bottomSheet.open<
+      WriteTagSheetComponent,
+      WriteTagSheetData,
+      WriteTagResult
+    >(WriteTagSheetComponent, { data: { filamentId, afterCreate } });
+    return new Observable<WriteTagResult | undefined>((subscriber) =>
+      ref.afterDismissed().subscribe((result) => {
+        if (result) {
+          this.addWrittenTag(result.tag);
+        }
+        subscriber.next(result);
+        subscriber.complete();
+      })
+    );
+  }
+
+  private addWrittenTag(tag: FilamentTagDetail): void {
+    const control = this.filamentForm.get('tagUids');
+    const uids = (control?.value ?? []) as string[];
+    const key = tagUidKey(tag.uid);
+    const wasPristine = this.filamentForm.pristine;
+    if (control && !uids.some((u) => tagUidKey(u) === key)) {
+      control.setValue([...uids, tag.uid]);
+      if (wasPristine) {
+        this.filamentForm.markAsPristine();
+      }
+    }
+    if (this.loadedFilament) {
+      this.loadedFilament = {
+        ...this.loadedFilament,
+        tagUids: [
+          ...(this.loadedFilament.tagUids ?? []).filter(
+            (u) => tagUidKey(u) !== key
+          ),
+          tag.uid,
+        ],
+        tagDetails: [
+          ...(this.loadedFilament.tagDetails ?? []).filter(
+            (d) => tagUidKey(d.uid) !== key
+          ),
+          tag,
+        ],
+      };
+    }
+    this.tagUidsKnown = true;
   }
 
   handleClose() {

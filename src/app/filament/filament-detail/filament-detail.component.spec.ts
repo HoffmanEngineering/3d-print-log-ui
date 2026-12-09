@@ -46,6 +46,13 @@ import { EntityImagesPanelComponent } from 'src/app/shared/entity-images-panel/e
 import { FilamentPrintsPanelComponent } from './filament-prints-panel/filament-prints-panel.component';
 import { FilamentRemainingCardComponent } from './filament-remaining-card/filament-remaining-card.component';
 import { FilamentTagUidsComponent } from './filament-tag-uids/filament-tag-uids.component';
+import { signal } from '@angular/core';
+import { MatBottomSheet } from '@angular/material/bottom-sheet';
+import { TagReaderService } from 'src/app/core/services/tag-reader.service';
+import {
+  WriteTagResult,
+  WriteTagSheetComponent,
+} from './write-tag-sheet/write-tag-sheet.component';
 
 // These specs navigate (a link click, a save), and a route the TestBed doesn't know
 // fails with an unhandled 'Cannot match any routes', which fails the run.
@@ -217,6 +224,117 @@ describe('FilamentDetailComponent', () => {
       fixture.detectChanges();
 
       expect(button('Save as Default Filament Price')).toBeUndefined();
+    });
+  });
+
+  describe('writing a tag', () => {
+    let sheet: MatBottomSheet;
+    let router: Router;
+    let dismissed: Subject<WriteTagResult | undefined>;
+
+    const WRITTEN = {
+      uid: '04A23F11223380',
+      format: 'anycubic-ace',
+      reading: null,
+      lastReadAt: null,
+    };
+
+    function canWrite(value: boolean): void {
+      (
+        TestBed.inject(TagReaderService) as unknown as {
+          canWrite: unknown;
+        }
+      ).canWrite = signal(value);
+    }
+
+    function fillNewSpool(): void {
+      component.filamentForm.get('id')!.setValue(null);
+      component.filamentForm.get('displayName')!.setValue('Blue PLA');
+      component.filamentForm.get('materialType')!.setValue('PLA');
+      component.filamentForm
+        .get('materialDensityGramPerCubicCm')!
+        .setValue(1.24);
+    }
+
+    beforeEach(() => {
+      dismissed = new Subject<WriteTagResult | undefined>();
+      sheet = TestBed.inject(MatBottomSheet);
+      vi.spyOn(sheet, 'open').mockReturnValue({
+        afterDismissed: () => dismissed,
+      } as unknown as ReturnType<MatBottomSheet['open']>);
+      router = TestBed.inject(Router);
+      vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
+      (
+        TestBed.inject(FilamentService) as MockedObject<FilamentService>
+      ).addFilament.mockReturnValue(
+        of({ id: 'new-1', tagUids: [] } as unknown as FilamentDetail)
+      );
+    });
+
+    it('offers to write a tag after creating a spool, and opens the list once it closes', () => {
+      canWrite(true);
+      fillNewSpool();
+
+      component.onSubmit();
+
+      expect(sheet.open).toHaveBeenCalledWith(
+        WriteTagSheetComponent,
+        expect.objectContaining({
+          data: { filamentId: 'new-1', afterCreate: true },
+        })
+      );
+      expect(router.navigateByUrl).not.toHaveBeenCalled();
+
+      dismissed.next(undefined);
+      dismissed.complete();
+      expect(router.navigateByUrl).toHaveBeenCalledWith('/filament');
+    });
+
+    it('goes straight to the list where tags cannot be written', () => {
+      canWrite(false);
+      fillNewSpool();
+
+      component.onSubmit();
+
+      expect(sheet.open).not.toHaveBeenCalled();
+      expect(router.navigateByUrl).toHaveBeenCalledWith('/filament');
+    });
+
+    it('does not offer a tag for a new spool that already has one', () => {
+      canWrite(true);
+      fillNewSpool();
+      component.filamentForm.get('tagUids')!.setValue(['04A23F11']);
+
+      component.onSubmit();
+
+      expect(sheet.open).not.toHaveBeenCalled();
+    });
+
+    it('adds a written tag to the form without making it dirty', () => {
+      canWrite(true);
+      component.loadedFilament = {
+        id: 'spool-1',
+        tagUids: [],
+        tagDetails: [],
+      } as unknown as FilamentDetail;
+      component.filamentForm.markAsPristine();
+
+      (component as unknown as { onWriteTag(): void }).onWriteTag();
+      expect(sheet.open).toHaveBeenCalledWith(
+        WriteTagSheetComponent,
+        expect.objectContaining({
+          data: { filamentId: 'spool-1', afterCreate: false },
+        })
+      );
+
+      dismissed.next({ tag: WRITTEN });
+      dismissed.complete();
+
+      expect(component.filamentForm.get('tagUids')!.value).toEqual([
+        WRITTEN.uid,
+      ]);
+      expect(component.filamentForm.pristine).toBe(true);
+      expect(component.loadedFilament!.tagDetails).toEqual([WRITTEN]);
     });
   });
 

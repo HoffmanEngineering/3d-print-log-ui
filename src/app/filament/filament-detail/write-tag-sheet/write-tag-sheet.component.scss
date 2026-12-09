@@ -1,0 +1,133 @@
+.write-sheet {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 8px 8px;
+  text-align: center;
+}
+
+.write-sheet__icon {
+  font-size: 40px;
+  width: 40px;
+  height: 40px;
+  color: var(--app-primary);
+}
+
+.write-sheet__icon--done {
+  color: var(--app-success, var(--app-primary));
+}
+
+.write-sheet__title {
+  margin: 0;
+  font-size: 16px;
+  color: var(--app-text-primary);
+}
+
+.write-sheet__hint,
+.write-sheet__note {
+  margin: 0;
+  max-width: 480px;
+  color: var(--app-text-secondary);
+}
+
+.write-sheet__note {
+  font-size: 13px;
+}
+
+.write-sheet__error {
+  margin: 0;
+  max-width: 480px;
+  color: var(--app-error-text);
+}
+
+.write-sheet__inline {
+  min-width: 0;
+  padding: 0 6px;
+}
+
+.write-sheet__formats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.write-sheet__format {
+  padding: 6px 14px;
+  border: 1px solid var(--mat-divider-color);
+  border-radius: 16px;
+  background: transparent;
+  color: var(--app-text-primary);
+  font: inherit;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.6;
+  }
+}
+
+.write-sheet__format--selected {
+  border-color: var(--app-primary);
+  background: var(--app-surface-container);
+  font-weight: 500;
+}
+
+.write-sheet__preview {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 16px;
+  width: 100%;
+  max-width: 360px;
+  margin: 0;
+  text-align: left;
+}
+
+.write-sheet__row {
+  display: contents;
+
+  dt {
+    color: var(--app-text-secondary);
+  }
+
+  dd {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    color: var(--app-text-primary);
+  }
+}
+
+.write-sheet__swatch {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  border-radius: 4px;
+  border: 1px solid var(--mat-divider-color);
+}
+
+.write-sheet__default {
+  padding: 0 6px;
+  border-radius: 8px;
+  border: 1px solid var(--mat-divider-color);
+  font-size: 11px;
+  color: var(--app-text-secondary);
+}
+
+.write-sheet__status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 0;
+  color: var(--app-text-primary);
+}
+
+.write-sheet__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 4px;
+}

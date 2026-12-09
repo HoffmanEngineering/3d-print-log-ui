@@ -36,12 +36,50 @@ permissions:
   contents: read
 
 jobs:
+  # Decides whether a PR runs the suite: it does when the PR carries `run-e2e`
+  # or touches a spec or a route file. The path rule exists because #457 added a
+  # spec that never ran before merging (the PR had no label), then failed every
+  # night and blocked every Dependabot PR. A label added by a workflow cannot do
+  # this job: events from GITHUB_TOKEN never trigger another workflow run.
+  decide:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      run: ${{ steps.decide.outputs.run }}
+    steps:
+      - id: decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          LABELED: ${{ contains(github.event.pull_request.labels.*.name, 'run-e2e') }}
+        run: |
+          if [ "$LABELED" = "true" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          files=$(gh pr diff "$PR" --repo "$GITHUB_REPOSITORY" --name-only)
+          if printf '%s\n' "$files" | grep -qE '^cypress/|\.routes\.ts$'; then
+            echo "Touches cypress/ or a route file; running the suite."
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+
   e2e:
+    needs: decide
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    # Runs whenever the PR carries `run-e2e`, on any of the events above, and
-    # skips otherwise. A skipped job still reports a passing `e2e` check, which is
-    # what makes it safe for the ruleset to require.
+    # Runs on every non-PR event, and on a PR when `decide` says so (the
+    # `run-e2e` label, or a change to cypress/ or a route file), on any of the
+    # events above. It skips otherwise. A skipped job still reports a passing
+    # `e2e` check, which is what makes it safe for the ruleset to require.
+    # `always()` lets it run when `decide` is skipped (non-PR events), and a
+    # failed `decide` runs the suite rather than skipping it, so an error can
+    # never turn into a passing check.
     #
     # There is deliberately no "only for the run-e2e label itself" clause. With
     # one, adding an unrelated label to a PR whose suite failed would produce a
@@ -50,8 +88,11 @@ jobs:
     # Renaming the skipped check instead does not work: a skipped job's `name:`
     # expression is never evaluated, so the check is named after its source text.
     if: >
-      github.event_name != 'pull_request' ||
-      contains(github.event.pull_request.labels.*.name, 'run-e2e')
+      always() && !cancelled() && (
+        github.event_name != 'pull_request' ||
+        needs.decide.outputs.run == 'true' ||
+        needs.decide.result == 'failure'
+      )
 
     services:
       mssql:
@@ -227,3 +268,35 @@ jobs:
           path: |
             api.log
             azurite.log
+
+  # A red nightly used to go unnoticed until something else hit it (#457's spec
+  # failed for ten nights). Keep one open `e2e-nightly` issue while main is red:
+  # open it on the first failure, comment on later ones, close it on a pass.
+  # Its own job, so the suite itself keeps read-only permissions.
+  report-nightly:
+    needs: e2e
+    if: >
+      always() && github.event_name == 'schedule' &&
+      (needs.e2e.result == 'failure' || needs.e2e.result == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RESULT: ${{ needs.e2e.result }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          open=$(gh issue list --label e2e-nightly --state open --json number --jq '.[0].number // empty')
+          if [ "$RESULT" = "failure" ]; then
+            if [ -n "$open" ]; then
+              gh issue comment "$open" --body "Still failing: $RUN_URL"
+            else
+              gh issue create --label e2e-nightly --title "Nightly E2E is failing on main" \
+                --body "The nightly E2E run failed: $RUN_URL. Every PR that runs the suite will fail the required e2e check until main is green."
+            fi
+          elif [ -n "$open" ]; then
+            gh issue close "$open" --comment "Nightly E2E passed again: $RUN_URL"
+          fi

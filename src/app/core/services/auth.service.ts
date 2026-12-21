@@ -45,6 +45,7 @@ import { SubscriptionService } from './subscription.service';
 import { ProfileViewStatus, UserDetailDto, UserService } from './user.service';
 import { UserSettingService } from './user-setting.service';
 import { isDevAnonymous } from '../utils/dev-user';
+import { isSlicerHandoff } from '../utils/slicer-handoff';
 const cordovaCallbackUri =
   'com.hoffmanengineering.printlog://cordova/com.hoffmanengineering.printlog/callback';
 
@@ -52,6 +53,8 @@ const cordovaCallbackUri =
 const SIGNUP_WINDOW_MS = 10 * 60 * 1000;
 /** Per-account flag that this browser already logged the sign-up. */
 const SIGNUP_LOGGED_KEY_PREFIX = 'pl_signup_logged_';
+/** Set once anyone signs in on this browser, and kept on logout. */
+const SIGNED_IN_BEFORE_KEY = 'pl_signed_in_before';
 /** How long background sign-up logging waits on the profile, then on the status lookup. */
 const SIGNUP_LOG_TIMEOUT_MS = 10000;
 
@@ -198,6 +201,7 @@ export class AuthService {
     return this.auth0Client$.pipe(
       concatMap((client: Auth0Client) => from(client.getUser())),
       tap((user) => {
+        this.rememberSignedIn();
         this.subscriptionService.loadSubscription();
         this.userService.getCurrentUserDetail().subscribe((currentUser) => {
           if (currentUser.displayName === null) {
@@ -335,6 +339,23 @@ export class AuthService {
       // If not authenticated, response will be 'false'
       this.loggedIn = !!response;
     });
+  }
+
+  /** Whether anyone has signed in on this browser, so a sign-up screen would be the wrong one. */
+  hasSignedInBefore(): boolean {
+    try {
+      return localStorage.getItem(SIGNED_IN_BEFORE_KEY) !== null;
+    } catch {
+      return false;
+    }
+  }
+
+  private rememberSignedIn(): void {
+    try {
+      localStorage.setItem(SIGNED_IN_BEFORE_KEY, '1');
+    } catch {
+      // Storage unavailable: the next slicer hand-off opens sign-up, which links to log in.
+    }
   }
 
   login(
@@ -511,7 +532,7 @@ export class AuthService {
     }
 
     const signupSource =
-      source ?? (target.startsWith('/prints/new/cura') ? 'slicer' : 'direct');
+      source ?? (isSlicerHandoff(target) ? 'slicer' : 'direct');
     this.injector
       .get(LoggingService)
       .logEvent('Auth_SignedUp', { source: signupSource });

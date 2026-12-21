@@ -11,6 +11,7 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { AuthService } from 'src/app/core/services/auth.service';
+import { LoggingService } from 'src/app/core/services/logging.service';
 import { SubscriptionService } from 'src/app/core/services/subscription.service';
 import { VersionReleaseNoteDialogService } from 'src/app/core/services/version-release-note-dialog.service';
 import { environment } from 'src/environments/environment';
@@ -51,6 +52,7 @@ export class NavbarComponent {
   private readonly subscriptionService = inject(SubscriptionService);
   readonly isPro = this.subscriptionService.isPro;
 
+  private readonly logging = inject(LoggingService);
   private readonly releaseNotes = inject(VersionReleaseNoteDialogService);
 
   /**
@@ -67,4 +69,9 @@ export class NavbarComponent {
       ? (this.releaseNotes.firstUnreadAnchor() ?? undefined)
       : undefined
   );
+
+  signUp(): void {
+    this.logging.logEvent('Navbar_SignupClicked');
+    this.auth.login('/prints', { signup: true, source: 'navbar' });
+  }
 }

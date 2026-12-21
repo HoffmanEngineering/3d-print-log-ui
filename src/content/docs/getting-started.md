@@ -33,7 +33,7 @@ component:
         mat-raised-button
         color="accent"
         class="primary-cta"
-        (click)="authService.login(this.router.url)"
+        (click)="signUp()"
         aria-label="Create Free Account"
       >
         Start Tracking Your Prints - Free Forever
@@ -217,7 +217,7 @@ component:
       mat-raised-button
       color="accent"
       class="primary-cta"
-      (click)="authService.login(this.router.url)"
+      (click)="signUp()"
       aria-label="Create Free Account"
     >
       Create Your Free Account Now

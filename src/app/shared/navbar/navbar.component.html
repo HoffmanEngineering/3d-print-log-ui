@@ -122,11 +122,21 @@
       @if (!auth.isLoggedIn()) {
         <button
           id="loginButton"
+          mat-button
+          class="nav-login"
+          type="button"
+          (click)="auth.login('/prints', { source: 'navbar' })"
+        >
+          Log in
+        </button>
+        <button
+          id="signupButton"
           mat-raised-button
           color="accent"
-          (click)="auth.login('/prints')"
+          type="button"
+          (click)="signUp()"
         >
-          Log In/Create Account
+          Sign up
         </button>
       }
     </div>

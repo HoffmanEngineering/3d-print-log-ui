@@ -481,6 +481,16 @@ export class EditPrintDetailComponent
   readonly onboardingMode = signal(false);
 
   /**
+   * A first print opens on the short form: only what that print needs, with the rest behind
+   * "Show all fields". Every hidden control stays in `printForm`, so what a slicer or a default
+   * put in it is still saved.
+   */
+  readonly shortForm = signal(false);
+
+  /** The short form keeps the estimates when a slicer sent them: they are what the user checks. */
+  readonly showEstimates = signal(true);
+
+  /**
    * The catalog model a slicer file named, when the user owns no printer of it. The printer field
    * then offers to add one.
    */
@@ -635,6 +645,7 @@ export class EditPrintDetailComponent
       const printIsNew = this.printForm.get('id').value === null;
       if (printIsNew) {
         this.applyOnboardingDefaults(data.print.print);
+        this.applyShortForm(data.print.print);
         this.loadHadFirstPrint();
         // Warms the cache, so "+ Add a printer" opens its dialog without waiting on it.
         void this.onboardingService.status();
@@ -2063,6 +2074,14 @@ export class EditPrintDetailComponent
       return;
     }
 
+    // The short form may be what hides it: show every field and look again.
+    if (this.shortForm()) {
+      this.expandShortForm();
+      this.changeDetector.detectChanges();
+      this.focusFirstInvalidControl();
+      return;
+    }
+
     const fields = invalidControlPaths(this.printForm);
     this.loggingService.logEvent('EditPrintDetail_HiddenFieldInvalid', {
       fields: fields.join(', '),
@@ -2346,6 +2365,41 @@ export class EditPrintDetailComponent
     }
   }
 
+  /**
+   * Whether this new print is likely the user's first: a "log your first print" link brought them
+   * here (`onboarding=1` or `first=1`), or they own no printer, which every print needs. Both are
+   * known before the form is drawn; the achievements lookup is not, and waiting on it would make
+   * the form change shape under the user.
+   */
+  private applyShortForm(print: PrintDetail | null): void {
+    const short =
+      this.onboardingMode() ||
+      this.activatedRoute.snapshot.queryParamMap.get('first') === '1' ||
+      this.printers.length === 0;
+    this.shortForm.set(short);
+    this.showEstimates.set(!short || print !== null);
+    if (short) {
+      this.loggingService.logEvent('EditPrintDetail_ShortFormShown', {
+        prefilled: print !== null,
+      });
+    }
+  }
+
+  /** Bound to "Show all fields". The button leaves the page, so focus moves to the form's heading. */
+  showAllFields(): void {
+    this.loggingService.logEvent('EditPrintDetail_AllFieldsShown');
+    this.expandShortForm();
+    this.changeDetector.detectChanges();
+    (this.el.nativeElement as HTMLElement)
+      .querySelector<HTMLElement>('.print-form mat-card-title')
+      ?.focus();
+  }
+
+  private expandShortForm(): void {
+    this.shortForm.set(false);
+    this.showEstimates.set(true);
+  }
+
   /** Reads once whether this user already had a first print, for the conversion on save. */
   private loadHadFirstPrint(): void {
     if (this.firstPrintLookupStarted) {
@@ -2410,6 +2464,8 @@ export class EditPrintDetailComponent
         'Photos not saved'
       );
     } else {
+      // The API may have refused a field the short form does not show.
+      this.expandShortForm();
       this.toastr.error(
         "Your print wasn't saved. Check the form and try again.",
         'Save failed'

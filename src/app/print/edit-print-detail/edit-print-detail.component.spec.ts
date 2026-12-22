@@ -10,6 +10,7 @@ import { ImageCarouselComponent } from '../../shared/image-carousel/image-carous
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import {
+  ChangeDetectorRef,
   NO_ERRORS_SCHEMA,
   Signal,
   WritableSignal,
@@ -846,6 +847,8 @@ describe('EditPrintDetailComponent', () => {
         )!;
 
       beforeEach(() => {
+        // No printers here, so it opened as a first print, without the completion fields.
+        component.showAllFields();
         component.printForm.controls.printTimeInSeconds.setValue('1h');
       });
 
@@ -2844,6 +2847,144 @@ describe('EditPrintDetailComponent', () => {
       });
     });
 
+    describe('the short first-print form', () => {
+      const mini = [{ ...printer(7, 'Mini') }];
+      const query = (selector: string) =>
+        (editor!.nativeElement as HTMLElement).querySelector<HTMLElement>(
+          selector
+        );
+      const toggle = () => query('[data-testid="show-all-fields"]');
+
+      it.each([
+        ['the welcome flow', { printers: mini, query: { onboarding: '1' } }],
+        ['the empty print list', { printers: mini, query: { first: '1' } }],
+        ['a user with no printers', { printers: [] }],
+      ])('opens for %s', (_, options) => {
+        const form = openEditor(options);
+
+        expect(form.shortForm()).toBe(true);
+        for (const shown of [
+          '#edit-print-title',
+          '#edit-print-actual-print-time',
+          '#add-new-filament-usage-btn',
+          '#edit-print-status',
+          '#edit-print-submit-btn',
+        ]) {
+          expect(query(shown), shown).not.toBeNull();
+        }
+        for (const hidden of [
+          'app-project-selector',
+          '#edit-print-url',
+          '#edit-print-estimated-print-time',
+          '.completion',
+          '#edit-print-notes',
+          '#edit-print-file-name',
+          '#edit-print-view-status',
+          '#edit-allow-comments',
+        ]) {
+          expect(query(hidden), hidden).toBeNull();
+        }
+      });
+
+      it('stays full for someone with printers, and for a saved print', () => {
+        expect(openEditor({ printers: mini }).shortForm()).toBe(false);
+        expect(toggle()).toBeNull();
+        editor!.destroy();
+
+        const saved = { ...curaPrint, id: 5 } as PrintDetail;
+        expect(openEditor({ print: saved, printers: [] }).shortForm()).toBe(
+          false
+        );
+        expect(query('#edit-print-notes')).not.toBeNull();
+      });
+
+      it('shows every field on request and moves focus to the heading', () => {
+        openEditor({ printers: mini, query: { first: '1' } });
+
+        toggle()!.click();
+        editor!.detectChanges();
+
+        expect(toggle()).toBeNull();
+        expect(query('#edit-print-notes')).not.toBeNull();
+        expect(query('#edit-print-estimated-print-time')).not.toBeNull();
+        expect(document.activeElement).toBe(
+          query('.print-form mat-card-title')
+        );
+      });
+
+      it('keeps the estimates a slicer sent, and saves the fields it hides', () => {
+        const printService = TestBed.inject(
+          PrintService
+        ) as MockedObject<PrintService>;
+        const form = openEditor({
+          print: { ...curaPrint, printerId: 7 } as PrintDetail,
+          printers: mini,
+          query: { first: '1' },
+        });
+
+        expect(query('#edit-print-estimated-print-time')).not.toBeNull();
+        expect(query('[formcontrolname="estimatedAmountG"]')).not.toBeNull();
+        expect(query('#edit-print-notes')).toBeNull();
+
+        form.onSubmit();
+
+        expect(printService.addPrint).toHaveBeenCalledWith(
+          expect.objectContaining({
+            notes: 'Sliced at 0.2mm',
+            fileName: 'benchy.gcode',
+          })
+        );
+      });
+
+      it('shows a usage row without estimates, notes or cost', () => {
+        const form = openEditor({ printers: mini, query: { first: '1' } });
+        query('#add-new-filament-usage-btn')!.click();
+        editor!.detectChanges();
+
+        expect(query('#edit-print-actual-measure-type-0')).not.toBeNull();
+        expect(query('[formcontrolname="estimatedSource"]')).toBeNull();
+        // With no spool picked, this field is where the material's type goes.
+        expect(query('#edit-print-filament-notes-0')).not.toBeNull();
+
+        form.filamentUsage
+          .at(0)
+          .controls.filament.setValue(curaPrint.filamentUsage[0].filament);
+        editor!.componentRef.injector.get(ChangeDetectorRef).markForCheck();
+        editor!.detectChanges();
+
+        expect(query('#edit-print-filament-notes-0')).toBeNull();
+        expect(query('.cost-grid')).toBeNull();
+      });
+
+      it('reveals a hidden field that stops the save, and focuses it', () => {
+        const form = openEditor({ printers: mini, query: { onboarding: '1' } });
+        form.printForm.controls.url.setValue('x'.repeat(1001));
+        form.printForm.controls.url.addValidators(() => ({ maxlength: true }));
+
+        form.onSubmit();
+
+        expect(form.shortForm()).toBe(false);
+        expect(document.activeElement?.id).toBe('edit-print-url');
+      });
+
+      it('shows every field when the API refuses the print', () => {
+        const printService = TestBed.inject(
+          PrintService
+        ) as MockedObject<PrintService>;
+        printService.addPrint.mockReturnValue(throwError(() => new Error()));
+        const logger = TestBed.inject(LoggingService) as unknown as Record<
+          string,
+          Mock
+        >;
+        logger['logTrace'] = vi.fn();
+        const form = openEditor({ printers: mini, query: { onboarding: '1' } });
+
+        form.onSubmit();
+
+        expect(form.shortForm()).toBe(false);
+      });
+    });
+
     describe('saving a new print', () => {
       const earned = (keys: string[]) =>
         of({
@@ -3031,9 +3172,12 @@ describe('EditPrintDetailComponent', () => {
         (f.nativeElement as HTMLElement).querySelector<HTMLInputElement>(
           '#edit-allow-comments input[type="checkbox"]'
         )!.checked;
+      // With no printers the short first-print form would hide the checkbox.
+      const printers = [{ id: 1, name: 'Mini' }];
 
       it('leaves Allow Comments off on a new print when it was last turned off', () => {
         const f = openWith({
+          printers,
           lastAllowCommentsSetting: { id: 3, value: 'false' },
           print: { print: null },
         });
@@ -3046,6 +3190,7 @@ describe('EditPrintDetailComponent', () => {
 
       it('turns Allow Comments on when it was last turned on', () => {
         const f = openWith({
+          printers,
           lastAllowCommentsSetting: { id: 3, value: 'true' },
           print: { print: null },
         });

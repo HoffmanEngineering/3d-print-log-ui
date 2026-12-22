@@ -21,6 +21,7 @@ import {
   ParamMap,
   Params,
   Router,
+  RouterLink,
   convertToParamMap,
 } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -818,6 +819,22 @@ describe('PrintListComponent', () => {
     expect(routerSpy).toHaveBeenCalledWith(['printers', 'new'], {
       queryParams: { returnUrl: '/prints' },
     });
+  });
+
+  it('opens the short first-print form from Add New Print only while there are no prints', () => {
+    fixture.detectChanges();
+    const params = () => {
+      fixture.detectChanges();
+      return fixture.debugElement
+        .query(By.css('#add-new-print'))
+        .injector.get(RouterLink).queryParams;
+    };
+
+    component.totalCount.set(0);
+    expect(params()).toEqual({ first: 1 });
+
+    component.totalCount.set(3);
+    expect(params()).toBeNull();
   });
 
   it('should look up printers with a one-row page', () => {

@@ -8,6 +8,11 @@
           class="no-right-radius"
           mat-raised-button
           routerLink="new/edit"
+          [queryParams]="
+            totalCount() === 0 && !activeFilterCount() && !searchText
+              ? { first: 1 }
+              : null
+          "
           type="button"
           color="accent"
           id="add-new-print"

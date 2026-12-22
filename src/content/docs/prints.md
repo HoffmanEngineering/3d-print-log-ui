@@ -6,7 +6,7 @@ navLabel: Prints
 group: features
 order: 10
 mode: reference
-updated: 2026-11-18
+updated: 2026-12-22
 related: [projects, materials]
 ---
 
@@ -26,8 +26,7 @@ Navigate to the [Prints](/prints) section to manage your list of 3D prints.
 
 By default, the list shows your last 10 prints, ordered by their Start Dates.
 Use the **Search** input at the top to filter the list by the print's **Title**
-and **Notes** fields. Use the **Status** dropdown to filter by a specific print
-status.
+and **Notes** fields. Open **Filters** to filter by status, printer or material.
 
 <doc-figure
   name="print-list-filters"
@@ -45,6 +44,7 @@ columns are:
 - **Start Date** - The start date of the print.
 - **Status** - The current status of the print.
 - **Print Time** - The print time recorded for the print. An * indicates that the Estimated Print Time is shown, when no Actual Print Time is recorded.
+- **Material** - The materials the print used, with their color, name and amount.
 - **Comments** - The number of comments on that print.
 - **More** - Displays a menu with actions for that print.
   - <mat-icon inline="true">edit</mat-icon> **Edit** - Start editing the print.
@@ -64,8 +64,9 @@ Layout** menu to customize columns).
 - **End Date** - The date the print will end at (if the print has saved "actual" or "estimated" print time).
 - **End Time** - The time the print will end at (if the print has saved "actual" or "estimated" print time).
 - **End Date/Time** - The date and time the print will end at (if the print has saved "actual" or "estimated" print time), as a single column.
-- **Material** - Gives a detailed view of the material usage of the print, including color, name, and material used.
 - **Total Material (g)** - The sum of all the material weights for the print. It will use the Actual Amount if it is greater than 0, otherwise it will use the estimated weight.
+- **Total Cost** - The print's material and electricity cost together.
+- **Electricity Cost** - See [Electricity Cost](#electricity-cost).
 
 <doc-figure
   name="print-list-table"
@@ -139,8 +140,9 @@ feature, set your electricity rate in [Settings](/settings).
 Once configured, the **Electricity Cost** column in the Print List shows the
 estimated electricity cost for each print. The **Total Cost** column combines
 material and electricity costs; hover over it to see the breakdown.
+Both are off by default: turn them on from **Gear Icon -> Change Table Layout**.
 
-On the print detail page, electricity cost appears below the material breakdown.
+On the print's page, electricity cost appears under **At a glance**.
 When adding or editing a print, a live preview updates as you enter the print
 time.
 
@@ -157,8 +159,8 @@ color="accent">Add New Print</button> button.
 Give the print a **Title** and a **Start Date**, and select an active
 **Printer**. Every print needs a printer: if you haven't added one yet, the form
 shows **Add printer** in its place, and the new printer is selected as soon as
-you save it, without losing anything you've entered. Optionally, enter the URL for where you found the 3D model. Use the
-**"Choose File" button** to upload one or more images for the 3D print (up to 5
+you save it, without losing anything you've entered. Optionally, enter the URL for where you found the 3D model. Click
+**Upload Picture** (or the **+** tile once there is a photo) to upload one or more images for the 3D print (up to 5
 on the free tier, or 20 with [Pro](/docs/pro-subscription)). The **Notes** field can be used to record any additional details
 you may want. Both the Title and Notes fields are searched in the Print List, so
 use keywords in the notes to help make searching easier.
@@ -166,16 +168,24 @@ use keywords in the notes to help make searching easier.
 The Estimated and Actual **Print Time** fields accept human-readable input, such
 as *6h 12m 25s*, or *6 hours 12 minutes 25 seconds*.
 
-Prints can have one of 6 statuses: **Pending, Printing, Successful, Partial
+Prints can have one of 6 statuses: **Pending, Printing, Success, Partial
 Success, Failed, or Cancelled**. The **Status** selection will default to
 Pending, but can be changed by clicking the dropdown.
+
+#### The short form {#short-form}
+
+Until you've logged a print, the form opens with only the main fields: title,
+printer, picture, start date, print time, material and status. Click **Show all
+fields** to see the rest. Whatever you've entered stays.
 
 ### Create a print from a G-code file {#from-gcode}
 
 Open the menu beside **Add New Print** and choose **Add Print From Gcode**.
 3D Print Log reads the slicer's comments from the file and opens the new print
 form pre-filled with the estimated print time, one material row per filament
-slot the print used, and a note summarizing the print settings.
+slot the print used, and a note summarizing the print settings. When the file
+names a printer you haven't added, the form shows it as **Detected**, and **Add
+it** creates it for you.
 
 Files from **OrcaSlicer, Bambu Studio, PrusaSlicer, Creality Print, Anycubic
 Slicer and Cura** are recognized directly. A slicer derived from one of those
@@ -193,15 +203,17 @@ floor and no slicer settings are available.
 <div class="doc-columns">
     <div class="doc-column-main">
       <p>
-        The <strong>Material Usage</strong> section lets you record what
-        material was used for the print. Click
-        <strong>Add New Material Record</strong> to begin. The
-        <strong> Select/Change Material </strong>
+        The <strong>Filament Usage</strong> section lets you record what
+        material was used for the print. Its name follows your printer, so for
+        a resin printer it's <strong>Resin Usage</strong>, and the buttons and
+        fields below say resin too. Click
+        <strong>Add New Filament Record</strong> to begin. The
+        <strong>Select Filament</strong> (or <strong>Change Filament</strong>)
         button is used to open a search box for selecting or changing the
         material. After selecting a material, the left side will display the
         selected material's color and remaining material. The
-        <strong>Estimated Material Used (g)</strong> and
-        <strong>Actual Material Used (g)</strong> record the weight of material
+        <strong>Estimated Filament Used (g)</strong> and
+        <strong>Actual Filament Used (g)</strong> record the weight of material
         needed for the print.
       </p>
       <p>
@@ -211,9 +223,9 @@ floor and no slicer settings are available.
       </p>
       <p>
         If you want to record a weight for a material not being tracked, you can
-        select the <strong>"OTHER" option</strong> in the search dialog, and
-        record an arbitrary type and amount of material. The "OTHER" option will
-        not be added to any material roll's tracking, but it will be included in
+        choose <strong>Use Non-Tracked "Other" Filament</strong> in the search
+        dialog (once per print), and
+        record an arbitrary type and amount of material. It will not be added to any material roll's tracking, but it will be included in
         your Analytics material usage amounts.
       </p>
       <p>
@@ -244,7 +256,8 @@ color="primary">Submit</button> to save your new 3D Print.
 
 ### Edit an existing 3D Print {#edit}
 
-Click on any row in the print list to view and edit an existing 3D print.
+Click any row in the print list to open a print, then click **Edit**. Or choose
+**Edit** from the row's **...** menu.
 
 Prints logged by an integration, such as the
 [Moonraker notifier](/docs/klipper), the
@@ -263,7 +276,7 @@ Each print can have up to **5 images** on the free tier, or **20** with
 [Pro](/docs/pro-subscription). When editing a print, the image area supports the
 following:
 
-- **Add images** — Click the **Choose File** button or drag and drop image files onto the upload area to add more images. You can also select multiple files at once. Adding images is disabled once you reach your limit.
+- **Add images** — Click **Upload Picture** (or the **+** tile once there is a photo), or drag and drop image files onto the upload area to add more images. You can also select multiple files at once. Adding images is disabled once you reach your limit.
 - **Browse images** — When a print has more than one image, a thumbnail strip appears below the main image. Click any thumbnail to view that image, or use the arrow buttons on the sides of the main image to step through them. On touch devices, swipe left or right on the main image to navigate.
 - **Set the default image** — The default image is shown in the print list and on the public print view. It is marked with a <mat-icon inline="true">star</mat-icon> in the thumbnail strip. To change the default, hover over any other thumbnail and click the <mat-icon inline="true">star_border</mat-icon> icon that appears.
 - **Reorder images** — Drag and drop thumbnails in the strip to change the display order of your images.

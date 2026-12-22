@@ -51,6 +51,7 @@
       color="accent"
       type="button"
       routerLink="/prints/new/edit"
+      [queryParams]="{ first: 1 }"
       data-cy="empty-state-add-print"
       (click)="onAddPrint()"
     >

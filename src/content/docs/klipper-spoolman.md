@@ -7,7 +7,7 @@ nav: false
 group: integrations
 order: 43
 mode: how-to
-updated: 2026-10-16
+updated: 2026-12-22
 related: [printlog-bridge, klipper, home-assistant-spoolman, materials, printers]
 ---
 
@@ -53,7 +53,7 @@ Lost the block, or shared your `moonraker.log`? Choose **Change secret** on the 
 
 ### Already running your own Spoolman? {#own-spoolman}
 
-Replacing the `server` line points Moonraker at 3D Print Log instead of your own Spoolman server. Your old Spoolman's spools aren't imported, so add them as [materials](/docs/materials) in 3D Print Log first. printlog-bridge leaves a Spoolman server that isn't 3D Print Log alone: it syncs spools only when `[spoolman]` points at 3D Print Log.
+Replacing the `server` line points Moonraker at 3D Print Log instead of your own Spoolman server. Your old Spoolman's spools aren't imported, so add them as [materials](/docs/materials) in 3D Print Log first. If you'd rather keep your own Spoolman, printlog-bridge only reads it: see [With Spoolman](/docs/printlog-bridge#with-spoolman).
 
 Moonraker remembers the active spool by its id, and that id belonged to your old server. Pick a spool again after you switch.
 

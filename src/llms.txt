@@ -25,7 +25,7 @@ Don't use it to control a printer, start or stop a job, send files to a machine,
 - [Docs MCP server](https://api.3dprintlog.com/mcp/docs): Streamable HTTP, no sign-in. Searches and reads the user documentation (`search_docs`, `get_doc`, `docs://` resources). The main server has the same docs tools for signed-in clients.
 - [Agent skill](https://github.com/HoffmanEngineering/3d-print-log-api/tree/main/skills/3d-print-log): Which tools to call for each job, in what order, and the guardrails. Install with `npx skills add HoffmanEngineering/3d-print-log-api`, or as a Claude Code plugin that adds the MCP server too.
 - [Agent skills index](https://www.3dprintlog.com/.well-known/agent-skills/index.json): The same skill, served from this site with its SHA-256 digest.
-- Capabilities: search and read prints, printers, materials, and projects; per-printer stats and print summaries; create and update prints, printers, materials, and projects; adjust a spool's remaining amount; search and read the documentation.
+- Capabilities: search and read prints, printers, materials, and projects; per-printer stats and print summaries; create and update prints, printers, materials, and projects; adjust a spool's remaining amount; search and read the documentation; send feedback to the maintainers when the user asks.
 - Limits: it can't delete anything, it sees only the signed-in user's own records, and it returns structured data only (no photos, comments, or files).
 - Auth: OAuth 2.0 authorization code with PKCE, scopes `read:printdata` and `write:printdata`. An unauthenticated request returns `401` with a `resource_metadata` link (RFC 9728).
 
@@ -54,13 +54,13 @@ Every docs page is also published as Markdown at the same URL plus `.md` (for ex
 - [OrcaSlicer, PrusaSlicer & Bambu uploader](https://www.3dprintlog.com/docs/slic3r-uploader): Send prints straight from the slicer.
 - [Cura plugin](https://www.3dprintlog.com/docs/cura-plugin): Log prints from Ultimaker Cura.
 - [OctoPrint webhook](https://www.3dprintlog.com/docs/octoprint-webhook): Record prints from OctoPrint with the Webhooks plugin, for printers without printlog-bridge.
-- [printlog-bridge](https://www.3dprintlog.com/docs/printlog-bridge): Log every Klipper/Moonraker, Bambu Lab (LAN), PrusaLink and OctoPrint print automatically, with filament per tool, pictures and spools.
+- [printlog-bridge](https://www.3dprintlog.com/docs/printlog-bridge): Log every print from Klipper/Moonraker, Bambu Lab (LAN), PrusaLink, OctoPrint, Elegoo Centauri Carbon, Duet, FlashForge and Anycubic printers automatically, with filament per tool, pictures and spools.
 - [Connect Klipper via Spoolman](https://www.3dprintlog.com/docs/klipper-spoolman): Your 3D Print Log spools in the Mainsail, Fluidd and KlipperScreen spool pickers, through Moonraker's built-in Spoolman support. 1 printer on Free, unlimited on Pro.
 - [Home Assistant via Spoolman](https://www.3dprintlog.com/docs/home-assistant-spoolman): Your spools as Home Assistant sensors (remaining weight, color, low filament) through the community Spoolman integration. Read-only.
 - [3D Print Log for Home Assistant](https://www.3dprintlog.com/docs/home-assistant): A HACS integration with printer, filament, maintenance and account entities, print events and actions.
-- [Install printlog-bridge on the printer](https://www.3dprintlog.com/docs/printlog-bridge-install): Local mode, as a systemd service, and connecting it with an API key.
+- [Install printlog-bridge on the printer](https://www.3dprintlog.com/docs/printlog-bridge-install): Local mode, as a systemd service, and pairing it with your account.
 - [Run printlog-bridge in Docker](https://www.3dprintlog.com/docs/printlog-bridge-docker): Remote mode on a NAS, home server or Pi.
-- [printlog-bridge Bridges screen](https://www.3dprintlog.com/docs/printlog-bridge-bridges): Printers a bridge found on your network, connected in the app; adding by address; the interim access code section.
+- [printlog-bridge Bridges screen](https://www.3dprintlog.com/docs/printlog-bridge-bridges): Printers a bridge found on your network, connected in the app; adding by address; access codes and passwords.
 - [printlog-bridge spool macros](https://www.3dprintlog.com/docs/printlog-bridge-spools): PRINTLOG_SET_SPOOL and PRINTLOG_CLEAR_SPOOL, by spool id or tag.
 - [Snapmaker U1](https://www.3dprintlog.com/docs/snapmaker-u1): Per-tool usage and spools from RFID tags with printlog-bridge.
 - [printlog-bridge for Bambu Lab](https://www.3dprintlog.com/docs/printlog-bridge-bambu): X1, P1, A1 and H2 over the printer's LAN connection, with the slicer's grams per AMS tray.

@@ -6,7 +6,7 @@ navLabel: Projects
 group: features
 order: 20
 mode: how-to
-updated: 2026-11-11
+updated: 2026-12-22
 related: [prints]
 ---
 
@@ -33,13 +33,16 @@ project. Start typing to search your existing projects. If no match is found,
 select **Create project: "[name]"** to create a new project inline. The project
 is created automatically when you save the print.
 
+To create a project on its own, open the menu beside **Add New Print** on the
+print list and choose **Add a Project**.
+
 ### Viewing Project Totals
 
 Projects appear on your print list as colored chips. You can:
 
-- Click a project chip to filter the list to that project's prints.
+- Click a project chip to open that project.
 - Switch to **Grouped by Project** view (toggle at the top of the print list) to see all projects and their prints in one collapsible view, interleaved with standalone prints.
-- Click **View full project** to open the project detail page, which shows aggregate stats (total prints, total print time, total filament used) and the full prints list.
+- In that view, click a project, or choose **View Project** from its menu, to open the project detail page, which shows aggregate stats (total prints, total print time, total filament used) and the full prints list.
 
 ### Removing a Print from a Project
 
@@ -85,9 +88,9 @@ project is below the limit.
 
 ### Sharing a Project
 
-On the project detail page, set the visibility to **Public** or **Unlisted** to
-share your build with others. Public projects appear in community feeds;
-Unlisted projects are accessible only via direct link.
+On the project detail page, click the edit icon, set **Visibility** to **Public**
+or **Unlisted**, and click **Save** to share your build with others. Anyone can
+see a Public project. An Unlisted project can only be reached with its link.
 
 ### Deleting a Project
 

@@ -6,7 +6,7 @@ navLabel: Printers
 group: features
 order: 40
 mode: how-to
-updated: 2026-12-01
+updated: 2026-12-22
 related: [prints]
 ---
 
@@ -20,7 +20,7 @@ printers.
 ### Printers List
 
 By default, the list shows the **active** printers. Use the **Search** input at
-the top to search the **Name, Make, Model, and description** fields. Clicking
+the top to search the **Name, Make, and Model** fields. Clicking
 the **Include Inactive** checkbox will add inactive printers to the search
 results.
 
@@ -31,11 +31,11 @@ results.
 From the 3D Printer list, click on the <button mat-raised-button
 color="accent">Add New Printer</button> button.
 
-Give the printer a **Name**, select the **Printer Type** such as FDM, SLA, etc.
-Then add a **Make**, and a **Model**. Optionally add a description (which can
-help when searching).
+Give the printer a **Name** and pick its **Type**, such as FFF for a filament
+printer. Search **Find your printer** to fill in the make, model and specs, or
+type the **Make** and **Model** yourself. You can also add a description.
 
-Different printer types have different options. For example, FDM printers will
+Different printer types have different options. For example, FFF printers will
 have a filament diameter and nozzle diameter, while DLP resin printers will have
 screen resolutions. Fill out any additional fields as needed.
 
@@ -106,7 +106,7 @@ time, so if a roll is added to a new printer, it's automatically unloaded from
 the old printer.
 
 **Quick Unload** - On the Printer List, click the **...** menu and select the
-**Unload Material** button to remove that printer's currently loaded filament.
+**Unload Filament** button to remove that printer's currently loaded filament.
 
 #### Material Slots {#slots}
 
@@ -121,8 +121,7 @@ every slot in order (T0, T1, T2 and so on, or the names the printer reports).
 
 - Click **Load** on an empty slot, or **Change** on a full one, to pick a roll.
   The change is saved straight away.
-- Click **Unload** to empty one slot. **Unload Material** on the Printer List
-  still empties every slot at once.
+- Click **Unload** to empty one slot. **Unload Filament** on the Printer List still empties every slot at once.
 - A roll is in one place at a time. Loading a roll that is in another slot, or
   on another printer, moves it, and 3D Print Log tells you where it came from.
 

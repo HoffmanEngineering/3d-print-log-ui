@@ -6,7 +6,7 @@ navLabel: Log prints from OctoPrint
 group: integrations
 order: 40
 mode: how-to
-updated: 2026-10-29
+updated: 2026-12-22
 related: [printlog-bridge-octoprint, switch-from-octoprint-webhook, prints]
 ---
 
@@ -55,12 +55,12 @@ print times and filament usage from OctoPrint.
 
 When a print finishes, the status inside of 3D Print Log will change to
 **Success** and the print will be updated with print times, and save a picture
-(if you have a webcam configured in OctoPrint). The Print Time and Filament
-Usage will be updated.
+(if you have a webcam configured in OctoPrint). Filament usage stays at
+OctoPrint's estimate.
 
 If a print is canceled in OctoPrint, 3D Print Log will change the status to
-"Failed" and save a picture (if you have a webcam configured in OctoPrint). The
-Print Time and Filament Usage will be updated.
+"Failed", update the print time, and save a picture (if you have a webcam
+configured in OctoPrint).
 
 ---
 

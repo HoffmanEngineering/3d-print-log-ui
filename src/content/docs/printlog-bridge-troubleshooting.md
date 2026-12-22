@@ -7,7 +7,7 @@ nav: false
 group: integrations
 order: 47
 mode: how-to
-updated: 2026-10-27
+updated: 2026-12-22
 related: [printlog-bridge, printlog-bridge-install, printlog-bridge-docker, printlog-bridge-privacy]
 ---
 
@@ -28,10 +28,10 @@ Replace `doctor` with `status` for the other one.
 
 ### Check the setup with doctor {#doctor}
 
-`doctor` checks, in order: Python, the config file, the state directory, SQLite, where the API key is kept, signing in to 3D Print Log, the computer's clock, and for each printer, that Moonraker answers and that the printer exists in your 3D Print Log account. Each line says `ok`, `warn` or `FAIL`, with what to fix:
+`doctor` checks, in order: Python, the config file, the state directory, SQLite, the device token or API key, signing in to 3D Print Log, the computer's clock, and for each printer, that Moonraker answers and that the printer exists in your 3D Print Log account. Each line says `ok`, `warn` or `FAIL`, with what to fix. For example (yours has more lines):
 
 ```
-printlog-bridge 0.1.0 doctor
+printlog-bridge 0.3.0 doctor
   ok    Python: 3.11.2
   ok    Config: /home/pi/printer_data/config/printlog-bridge.cfg (1 printer)
   ok    State directory: /home/pi/.local/share/printlog-bridge
@@ -52,19 +52,19 @@ It exits with `1` when any check fails, so scripts can use it.
 ### See what it's doing with status {#status}
 
 ```
-printlog-bridge 0.1.0 status
-Bridge: running since 2026-10-10 09:30 UTC (version 0.1.0, pid 812)
+printlog-bridge 0.3.0 status
+Bridge: running since 2026-10-10 09:30 UTC (version 0.3.0, pid 812)
+Pairing: not paired; API key from /home/pi/.local/share/printlog-bridge/api_key
 Printer voron (printer 42 in 3D Print Log)
   Connection: connected for 3h 12m (moonraker, local socket /home/pi/printer_data/comms/moonraker.sock)
   Printer state: ready
-  Pairing: not paired; API key from /home/pi/.local/share/printlog-bridge/api_key
   Last event: job 00002A completed: print 1834 (14m ago)
   Heartbeat: 2m 10s ago
   Outbox: empty
   Warnings: none
 ```
 
-For each printer, it shows the connection to Moonraker (and why it dropped), the printer's state, the last job event or spool change, the last heartbeat to 3D Print Log, how many jobs are waiting to be sent, and anything you need to fix. A `Trace` line appears while tracing is on. `status` exits with `0` while the bridge runs and `1` when it doesn't; the Docker image uses it as its health check.
+For each printer, it shows the connection to Moonraker (and why it dropped), the printer's state, the last job event or spool change, the last heartbeat to 3D Print Log, how many jobs are waiting to be sent, and anything you need to fix. A `Trace` line appears while tracing is on. `status` exits with `0` while the bridge runs and `1` when it doesn't.
 
 ### Logs and state {#logs}
 
@@ -76,7 +76,9 @@ The bridge keeps everything in its state directory: `~/.local/share/printlog-bri
 | `status.json` | What `status` shows |
 | `outbox.sqlite3`, `images/` | Job events and pictures not sent yet |
 | `printers/` | Which job was logged as which print |
-| `api_key` | The API key, readable only by its owner |
+| `device_token`, `device_id` | The token and id the bridge got when you paired it, readable only by its owner |
+| `credential-key.pem` | The key that opens access codes you enter in the app. It never leaves the bridge. |
+| `api_key` | The API key, if you use one, readable only by its owner |
 | `traces/` | Traces, when tracing is on |
 | `printlog-bridge-support.zip` | The bundle `doctor` writes |
 
@@ -100,7 +102,7 @@ Traces are written to `traces/` in the state directory, as `<printer>-<YYYYMMDD>
 
 `status` shows the printer as `disconnected`, with the reason, and `doctor` says `can't reach Moonraker at …`. The bridge keeps trying to reconnect, waiting up to a minute between tries.
 
-- **In remote mode**, the most common cause is the printer getting a new IP address from your router. Give the printer a fixed address with a **DHCP reservation** in your router's settings, set `url` in `printlog-bridge.cfg` to that address, and restart the bridge. Use an IP address rather than a name like `voron.local`, which usually doesn't resolve inside a container.
+- **In remote mode**, the most common cause is the printer getting a new IP address from your router. Give the printer a fixed address with a **DHCP reservation** in your router's settings, and set `url` in `printlog-bridge.cfg` to that address. After about 3 minutes the bridge also looks for a Klipper printer that moved by itself. Use an IP address rather than a name like `voron.local`, which usually doesn't resolve inside a container.
 - **In local mode**, `no Moonraker socket at …` means Moonraker isn't running, or its data folder isn't `~/printer_data`. Set `socket` in the printer's section to the right path.
 - If the printer is fine but Moonraker turns the bridge away, see [Printers with Moonraker authorization](/docs/printlog-bridge-docker#moonraker-auth).
 
@@ -114,11 +116,11 @@ Moonraker accepts one bridge per printer. `another printlog-bridge is already co
 - `3D Print Log API: … rejected the API key`: the key was deleted or mistyped. Create a new one on the [Personal API Keys](/api-keys) page and store it with `store-key`, or [pair the bridge](/docs/printlog-bridge#account) instead.
 - `printer_id isn't set` or `this account has no printer 42`: set `printer_id` to the number at the end of the printer's page in 3D Print Log.
 - `Moonraker's job history is off, so no print can be logged`: add a `[history]` section to `moonraker.conf` and restart Moonraker.
-- `Bridge: not running`: in local mode, the service stops while its config needs fixing. Fix what `doctor` reports, then restart printlog-bridge from Mainsail or Fluidd, or with `sudo systemctl restart printlog-bridge`.
+- `Bridge: not running`: in local mode, the service stops when its config has a mistake. Fix what `doctor` reports, then restart printlog-bridge from Mainsail or Fluidd, or with `sudo systemctl restart printlog-bridge`.
 
 #### Prints show up late {#outbox}
 
-When 3D Print Log can't be reached, prints wait in the outbox. `status` shows `Outbox: 2 jobs waiting to be logged`, with why the last try failed. The bridge retries with a wait that doubles from 2 seconds up to a minute, so prints arrive within a minute or two of the connection coming back. An event still unsent after 30 days is dropped, with a warning in the log.
+When 3D Print Log can't be reached, prints wait in the outbox. `status` shows `Outbox: 2 jobs waiting to be logged`, with why the last try failed. The bridge retries with a wait that doubles from 2 seconds up to a minute, so prints arrive within a minute or two of the connection coming back. An event still unsent after 30 days of the bridge running is dropped, with a warning in the log.
 
 #### The printer shows as Stale {#stale}
 

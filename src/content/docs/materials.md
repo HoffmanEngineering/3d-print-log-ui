@@ -6,7 +6,7 @@ navLabel: Materials
 group: features
 order: 30
 mode: how-to
-updated: 2026-10-16
+updated: 2026-12-22
 related: [materials-reference, prints]
 aliases: [filaments]
 ---
@@ -26,13 +26,15 @@ bottle of resin.
 ### Materials List {#list}
 
 The Materials List shows you all of your materials. Use the **Search** input at
-the top to filter the list by the material's **Name**, **Brand** or **Color**
-fields. Use the **Include Inactive** checkbox to include **Empty or Inactive**
+the top to filter the list by the material's name, brand, color, type or notes. Open
+**Filters** for the rest. Use the **Include Inactive** checkbox to include **Empty or Inactive**
 rolls of materials. Use the **Show Favorites Only** checkbox to only show
 **Favorite** materials. Use the **Show Loaded Materials Only** checkbox to only
-show materials currently loaded in a printer. The table is sorted by **Material
+show materials currently loaded in a printer. You can also filter by category,
+storage location, color pattern, finish and effects, and **Clear Filters**
+resets them all. The table is sorted by **Material
 Remaining** by default, but you can click on any of the table headers to order
-by Name, Brand, or Color.
+by Name, Brand, Color, Material, or Storage Location.
 
 The columns in this table, and every field behind them, are described in
 [Material fields](/docs/materials-reference#add-general).
@@ -185,7 +187,7 @@ List unless **Include Inactive** is checked.
 Stick a label on your spool, then scan it with any phone camera or QR scanner
 app to quickly navigate to that material's detail page.
 
-Labels carry the spool number, so Fluidd's spool scanner selects the spool when you scan one. Labels printed before this change still open the material on a phone, but you need to reprint them for Fluidd's scanner. A spool without a number gets a label without it.
+Labels carry the spool number, so Fluidd's spool scanner selects the spool when you scan one. Labels printed before version 1.53.0 (October 2026) still open the material on a phone, but you need to reprint them for Fluidd's scanner. A spool without a number gets a label without it.
 
 #### Printing Labels {#qr-printing}
 
@@ -211,9 +213,9 @@ the first column of the Materials List:
 When printing labels, a dialog appears where you can customize the layout:
 
 - **Paper Size** - Choose A4, Letter, or A5 to match your printer paper.
-- **Columns** - Number of labels per row (1-4).
-- **Rows** - Number of labels per column (3-10).
 - **Label Size** - Small (50×25mm), Medium (70×30mm), or Large (90×35mm).
+- **Copies** - How many of each label to print (1-10).
+- **Advanced layout** - Columns and rows are worked out from the paper and label size. Open this to choose your own. **Reset to auto-fit** puts them back.
 
 Each label displays the QR code, material name, brand, material type, color
 swatch with color name, and nozzle temperature (if set).
@@ -277,7 +279,7 @@ tag for a second; the phone buzzes when it has read it.
   phone to a spool to open its material. For a tag that isn't on any material
   yet, choose **Link to an existing spool** or **New material with this tag**.
 
-The app reads only the tag's UID, not the data stored on it, so it works with
+For these the app needs only the tag's UID, so it works with
 most spool tags the phone can read: Bambu Lab, Creality and Snapmaker spools, and
 NFC stickers you add yourself. A tag linked from the phone also works with
 printers and tools that read tags, and the other way round. Payment cards and

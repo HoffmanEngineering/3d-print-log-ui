@@ -208,7 +208,7 @@ describe('FirstPrintStepComponent', () => {
     expect(choices).toEqual([{ path: 'slicer', target: 'orcaslicer' }]);
   });
 
-  it('links Klipper and OctoPrint to their docs and to API keys', async () => {
+  it('links each integration to its docs, and only OctoPrint to API keys', async () => {
     configure();
     await render();
 
@@ -217,10 +217,11 @@ describe('FirstPrintStepComponent', () => {
     expect(el('integration-doc-link')!.getAttribute('href')).toBe(
       '/docs/printlog-bridge'
     );
-    expect(el('api-keys-link')!.getAttribute('href')).toBe('/api-keys');
+    expect(el('api-keys-link')).toBeNull();
 
     component.selectIntegration('octoprint');
     await settle();
+    expect(el('api-keys-link')!.getAttribute('href')).toBe('/api-keys');
     expect(el('integration-doc-link')!.getAttribute('href')).toBe(
       '/docs/octoprint-webhook'
     );

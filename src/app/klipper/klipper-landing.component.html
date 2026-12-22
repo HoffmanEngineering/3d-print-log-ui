@@ -43,8 +43,8 @@
     <p>
       Any Klipper printer running Moonraker, such as a Voron or another
       self-built machine with Mainsail or Fluidd. It has been tested on real
-      hardware with the <a routerLink="/docs/snapmaker-u1">Snapmaker U1</a> and
-      the Infimech EX.
+      hardware with the <a routerLink="/docs/snapmaker-u1">Snapmaker U1</a>, the
+      Infimech EX and the Creality K3.
     </p>
   </section>
 
@@ -74,19 +74,6 @@
       page explains how to report anything that doesn't work as described.
     </p>
   </aside>
-
-  <section
-    class="planned"
-    aria-labelledby="klipper-planned-heading"
-    data-cy="klipper-planned"
-  >
-    <h2 id="klipper-planned-heading">Planned</h2>
-    <ul>
-      @for (item of page.planned; track item) {
-        <li>{{ item }}</li>
-      }
-    </ul>
-  </section>
 
   <section class="notifier" aria-labelledby="klipper-notifier-heading">
     <h2 id="klipper-notifier-heading">Already using the Moonraker notifier?</h2>

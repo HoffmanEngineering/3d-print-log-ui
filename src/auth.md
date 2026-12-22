@@ -97,7 +97,7 @@ X-Api-Key: <api_key>
 
 An `api_key` query parameter is also accepted, for clients that can't set headers. Avoid it when you can, because URLs get logged.
 
-**REST, with an OAuth token:** `Authorization: Bearer <token>`, where the token was issued for the audience `https://3dprintlog.com/api`. REST does not check scopes: a valid token or key has full access to its user's own data. A few account endpoints (push device registration, reading the account email) refuse API keys and require an OAuth token.
+**REST, with an OAuth token:** `Authorization: Bearer <token>`, where the token was issued for the audience `https://3dprintlog.com/api`. REST does not check scopes: a valid token or key has full access to its user's own data. The exception is account endpoints (API keys, webhooks, Spoolman connections, paired devices, bridges, the subscription, push device registration, the account email), which refuse API keys and require an OAuth token.
 
 The REST API is described by an OpenAPI document at `https://api.3dprintlog.com/swagger/v1/swagger.json` (Swagger UI: `https://api.3dprintlog.com/swagger`).
 
@@ -111,14 +111,14 @@ REST errors without a more specific body are `application/problem+json` (RFC 945
 | `403`  | Valid credentials that don't grant this resource. On MCP: a token with neither data scope. | Re-authorize with the scope you need, or stop.                                                                                                                                  |
 | `429`  | Rate limited, or too many invalid API keys from one address                                | Wait `Retry-After` seconds.                                                                                                                                                     |
 
-Current limits (they may change; always honor `Retry-After`): REST 300 requests per minute per user, MCP 60 requests per minute per user.
+Current limits (they may change; always honor `Retry-After`): REST 300 requests per minute per user, MCP 60 requests per minute per user, and writes with an API key 60 per minute per key, after a burst of 20.
 
 The MCP endpoint reports tool failures inside its own JSON-RPC responses, not as problem documents.
 
 ## Revocation
 
-- **MCP / OAuth:** the user can disconnect every connected assistant at <https://www.3dprintlog.com/settings> (**Connected AI Agents**), which revokes their grants immediately. A client can revoke its own refresh token at `https://3dprintlog.auth0.com/oauth/revoke` (RFC 7009).
+- **MCP / OAuth:** the user can disconnect every connected assistant at <https://www.3dprintlog.com/settings> (**Connected Agents**), which revokes their grants. An access token already issued stays valid until it expires (up to 1 hour). A client can revoke its own refresh token at `https://3dprintlog.auth0.com/oauth/revoke` (RFC 7009).
 - **API keys:** the user deletes the key at <https://www.3dprintlog.com/api-keys>. It stops working immediately.
-- After revocation, expect `401`. Don't retry with the same credential.
+- Once a credential stops working, expect `401`. Don't retry with the same credential.
 
 No revocation events are pushed to agents.

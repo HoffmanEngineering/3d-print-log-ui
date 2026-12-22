@@ -96,16 +96,9 @@ describe('KlipperLandingComponent', () => {
     }
   });
 
-  it('keeps unreleased features in a separate, labelled list with no dates', () => {
-    const planned = element.querySelector('[data-cy="klipper-planned"]');
-    expect(planned?.textContent).toContain('Planned');
-    expect(planned?.textContent).toMatch(/pairing/i);
-    expect(planned?.querySelectorAll('li').length).toBe(
-      KLIPPER_LANDING.planned.length
-    );
-    expect(planned?.textContent).not.toMatch(
-      /\b20\d\d\b|\bQ[1-4]\b|January|February|March|April|May|June|July|August|September|October|November|December/
-    );
+  it('sets up by pairing, not by copying an API key', () => {
+    expect(text()).toMatch(/Pair it with your account/);
+    expect(text()).not.toMatch(/API key/i);
   });
 
   it('sends readers to the guide for current steps and points the CTA at the docs', () => {
@@ -153,6 +146,6 @@ describe('KlipperLandingComponent', () => {
   });
 
   it('names no printer the bridge has not been tested on', () => {
-    expect(text()).not.toMatch(/\bK2\b|Creality|Bambu|Prusa\b/);
+    expect(text()).not.toMatch(/\bK2\b|Creality(?!\s+K3)|Bambu|Prusa\b/);
   });
 });

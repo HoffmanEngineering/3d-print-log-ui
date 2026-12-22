@@ -23,7 +23,6 @@ export interface KlipperLanding {
   features: KlipperFeature[];
   steps: string[];
   guides: KlipperGuide[];
-  planned: string[];
 }
 
 export const BRIDGE_REPO_URL =
@@ -64,9 +63,9 @@ export const KLIPPER_LANDING: KlipperLanding = {
     },
   ],
   steps: [
-    'Add your printer on the Printers page in 3D Print Log and create a personal API key.',
     'Install printlog-bridge on the printer’s host, or run it in Docker on another computer on your network.',
-    'Put the API key in the bridge’s config and start it.',
+    'Pair it with your account: scan the QR code or enter the code it shows, then sign in and approve. There’s no key to copy.',
+    'Choose your printer while pairing, or connect the ones the bridge finds on the Bridges page.',
     'Print as usual. Each print is logged when it starts and updated when it ends.',
   ],
   guides: [
@@ -90,8 +89,5 @@ export const KLIPPER_LANDING: KlipperLanding = {
       label: 'Snapmaker U1',
       summary: 'Four tools, with spools read from their RFID tags.',
     },
-  ],
-  planned: [
-    'One-step pairing: confirm the printer in 3D Print Log instead of copying an API key.',
   ],
 };

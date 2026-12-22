@@ -6,7 +6,7 @@ navLabel: Getting Started
 group: start
 order: 10
 mode: explanation
-updated: 2026-10-06
+updated: 2026-12-22
 related: [log-your-first-print, prints, printers]
 component:
   className: DocsGettingStartedComponent
@@ -132,7 +132,7 @@ component:
         <div class="step-content">
           <h3>Add Your Materials</h3>
           <p>Log your filament spools or resin bottles</p>
-          <a [routerLink]="['/filament']" class="step-link"
+          <a [routerLink]="['/materials']" class="step-link"
             >Manage materials →</a
           >
         </div>

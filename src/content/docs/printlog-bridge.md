@@ -6,7 +6,7 @@ navLabel: Log prints from Klipper
 group: integrations
 order: 42
 mode: explanation
-updated: 2026-12-01
+updated: 2026-12-22
 related: [printlog-bridge-install, printlog-bridge-bambu, printlog-bridge-prusalink, printlog-bridge-octoprint, printlog-bridge-sdcp, printlog-bridge-duet, printlog-bridge-flashforge, printlog-bridge-anycubic, klipper-spoolman, printlog-bridge-docker, printlog-bridge-spools, snapmaker-u1, printlog-bridge-troubleshooting, printlog-bridge-privacy, switch-from-notifier, switch-from-octoprint-webhook]
 ---
 
@@ -44,7 +44,7 @@ The Bambu adapter has been checked on real printers. The PrusaLink, Elegoo, Duet
 ### How to set it up {#setup}
 
 1. **Get the printer ready.** Turn on its LAN mode or local API, note its access code or password if it has one, and give it a fixed IP address in your router. Its guide in the table above says where.
-2. **Run the bridge and pair it** with your account: [in Docker](/docs/printlog-bridge-docker) on a computer that is always on, with host networking so it can find printers, or [on a Klipper printer's host](/docs/printlog-bridge-install), where it also logs that printer.
+2. **Run the bridge and pair it** with your account: [in Docker](/docs/printlog-bridge-docker) on a computer that is always on (one command on Linux), [as a Home Assistant app](/docs/printlog-bridge-docker#home-assistant), or [on a Klipper printer's host](/docs/printlog-bridge-install), where it also logs that printer.
 3. **Open the [Bridges](/printers/bridges) screen.** The bridge looks for printers on its network every few minutes, and **Scan now** checks every address on its networks. Each printer it finds is listed on its card under **Found on your network**.
 4. **Choose Connect**, pick the 3D Print Log printer to log to (or create one), and enter the printer's access code or password if it needs one. What you type is encrypted in your browser to that bridge's key, so only the bridge can read it.
 
@@ -117,7 +117,7 @@ On a toolchanger, an IDEX printer or a Snapmaker U1, each tool gets its own usag
 
 #### With Spoolman {#with-spoolman}
 
-If the printer's `[spoolman]` section points at 3D Print Log (the block from [Connect Spoolman](/docs/klipper-spoolman)), the bridge keeps Moonraker's active spool and the spools in 3D Print Log's slots in sync both ways. A spool picked on the printer is loaded into the active tool's slot. A spool loaded in the app, with `PRINTLOG_SET_SPOOL` or by the U1's RFID reader becomes Moonraker's active spool when that tool is active. The bridge also sets the active spool on each tool change. If `[spoolman]` points at another server, the bridge leaves it alone. While the bridge runs for a printer, the block's notifier is ignored, so prints aren't logged twice.
+If the printer's `[spoolman]` section points at 3D Print Log (the block from [Connect Spoolman](/docs/klipper-spoolman)), the bridge keeps Moonraker's active spool and the spools in 3D Print Log's slots in sync both ways. A spool picked on the printer is loaded into the active tool's slot. A spool loaded in the app, with `PRINTLOG_SET_SPOOL` or by the U1's RFID reader becomes Moonraker's active spool when that tool is active. The bridge also sets the active spool on each tool change. If `[spoolman]` points at a Spoolman server of your own, the bridge only reads it: when the active spool there has a tag UID that is also on one of your materials, that material is loaded into the tool's slot. It never changes your Spoolman or Moonraker's active spool. While the bridge runs for a printer, the block's notifier is ignored, so prints aren't logged twice.
 
 Not covered yet:
 
@@ -134,8 +134,8 @@ The bridge talks to Moonraker, so it can run anywhere Moonraker can be reached.
 | --- | --- | --- |
 | Runs on | The printer's own host (MainsailOS, FluiddPi, any Klipper install with Moonraker) | Any computer on your network: a NAS, a home server, a Raspberry Pi |
 | Talks to Moonraker over | Its local socket | Its WebSocket, at the printer's address |
-| Installed with | `install.sh`, as a systemd service | The Docker image |
-| Updates | From the update panel in Mainsail or Fluidd | By pulling the image again |
+| Installed with | `install.sh`, as a systemd service | One command, the Docker image, or the [Home Assistant app](/docs/printlog-bridge-docker#home-assistant) |
+| Updates | From the update panel in Mainsail or Fluidd | By running the install command again, or pulling the image |
 | Spool macros | Installed for you | Copied to the printer by hand, where the printer allows it |
 | Best for | Printers you can install software on | Printers you can't, such as the [Snapmaker U1](/docs/snapmaker-u1), and watching several printers from one place |
 
@@ -181,7 +181,8 @@ The bridge tells you when a newer version is out. 3D Print Log answers each chec
 
 To update:
 
-- **In Docker:** in the folder with `docker-compose.yml`, run `docker compose pull`, then `docker compose up -d`. Your config and everything in `/data` stay as they are. See [Run it in Docker](/docs/printlog-bridge-docker#update).
+- **In Docker:** if you used the [install command](/docs/printlog-bridge-docker#quick), run it again. Otherwise, in the folder with `docker-compose.yml`, run `docker compose pull`, then `docker compose up -d`. Your config and everything in `/data` stay as they are. See [Run it in Docker](/docs/printlog-bridge-docker#update).
+- **In Home Assistant:** update the app from its page, like any other.
 - **On the printer:** update **printlog-bridge** in the update panel of Mainsail or Fluidd, next to Klipper and Moonraker. See [Install it on the printer](/docs/printlog-bridge-install#update).
 
 To stop the notice in the bridge's log, `status` and `doctor`, set `update_check = false` in `[bridge]`. The bridge sends the same check-in either way.

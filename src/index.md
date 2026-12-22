@@ -26,15 +26,15 @@ HTML version: https://www.3dprintlog.com/
 ## Integrations
 
 - Slicers: [OrcaSlicer](https://www.3dprintlog.com/orcaslicer), [Bambu Studio](https://www.3dprintlog.com/bambu-studio), [PrusaSlicer](https://www.3dprintlog.com/prusaslicer), [Creality Print](https://www.3dprintlog.com/creality-print), and SuperSlicer use the [post-processing uploader](https://www.3dprintlog.com/docs/slic3r-uploader.md). [Cura](https://www.3dprintlog.com/cura) has a [Marketplace plugin](https://www.3dprintlog.com/docs/cura-plugin.md).
-- Klipper and Moonraker: [printlog-bridge](https://www.3dprintlog.com/klipper) logs every print automatically, with filament per tool, pictures and spools. See the [printlog-bridge guide](https://www.3dprintlog.com/docs/printlog-bridge.md).
-- Live print status: [OctoPrint](https://www.3dprintlog.com/docs/octoprint-webhook.md).
+- Klipper/Moonraker, Bambu Lab, PrusaLink, OctoPrint, Elegoo Centauri Carbon, Duet, FlashForge and Anycubic: [printlog-bridge](https://www.3dprintlog.com/klipper) logs every print automatically, with filament usage and spools. See the [printlog-bridge guide](https://www.3dprintlog.com/docs/printlog-bridge.md).
+- OctoPrint without the bridge: a [webhook plugin](https://www.3dprintlog.com/docs/octoprint-webhook.md).
 - AI assistants: an [MCP server](https://www.3dprintlog.com/docs/mcp.md) for Claude, ChatGPT, and other MCP clients.
 - Your own code: a [REST API](https://www.3dprintlog.com/docs/api.md) with personal API keys or OAuth 2.0. Agents should read [auth.md](https://www.3dprintlog.com/auth.md) first.
 
 ## Pricing
 
-- **Free:** unlimited prints, printers, and materials, with up to 5 images per print, printer, material or project. No credit card required.
-- **[Pro](https://www.3dprintlog.com/docs/pro-subscription.md):** $2.99 per month or $29.99 per year. Removes ads, allows up to 20 images per print, printer, material or project, and adds file attachments (G-code, STL, and 3MF).
+- **Free:** unlimited prints, printers, and materials, with up to 5 images per print, printer, material or project, and Spoolman on 1 printer. No credit card required.
+- **[Pro](https://www.3dprintlog.com/docs/pro-subscription.md):** $2.99 per month or $29.99 per year. Removes ads, allows up to 20 images per print, printer, material or project, connects any number of printers to Spoolman, and adds file attachments (G-code, STL, and 3MF).
 
 ## Get started
 

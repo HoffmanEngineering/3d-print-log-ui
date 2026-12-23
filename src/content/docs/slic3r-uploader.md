@@ -6,7 +6,7 @@ navLabel: Send prints from your slicer
 group: integrations
 order: 60
 mode: how-to
-updated: 2026-09-14
+updated: 2026-12-23
 related: [prints, log-your-first-print]
 ---
 
@@ -22,9 +22,10 @@ already filled in. Check it over, add anything you like, and save.
 
 It works with the whole Slic3r family: **OrcaSlicer**, **PrusaSlicer**
 (including binary `.bgcode`), **Bambu Studio**, **FLSun Slicer**,
-**Anycubic Slicer Next** and, with partial support, **SuperSlicer**. For
-OrcaSlicer and its forks a built-in setup wizard does the slicer configuration
-for you; other slicers take a one-line [manual setup](#manual-setup).
+**Creality Print**, OrcaSlicer's forks (**Snapmaker Orca**, **Anycubic Slicer
+Next**, **Elegoo Slicer**, **QIDI Studio** and **Orca-FlashForge**) and, with
+partial support, **SuperSlicer**. For OrcaSlicer, Snapmaker Orca and Anycubic
+Slicer Next, a built-in setup wizard does the slicer configuration for you; other slicers take a one-line [manual setup](#manual-setup).
 
 ---
 
@@ -129,8 +130,7 @@ inherits everything from the original and adds one post-processing script. Your
 existing presets, and any you made yourself, are untouched.
 
 The wizard covers OrcaSlicer, Snapmaker Orca and Anycubic Slicer Next.
-PrusaSlicer, Bambu Studio, FLSun Slicer and SuperSlicer are not detected by the
-wizard; set those up by hand as described under [Manual setup](#manual-setup).
+The other slicers are not detected by the wizard; set those up by hand as described under [Manual setup](#manual-setup).
 
 ---
 
@@ -179,7 +179,7 @@ match each one to the right spool.
 
 ### Manual setup {#manual-setup}
 
-Use this for PrusaSlicer, Bambu Studio, FLSun Slicer and SuperSlicer, or if you
+Use this for any slicer the wizard doesn't cover, or if you
 would rather add the uploader to a single profile yourself.
 
 In the slicer's process settings, open the **Post-processing scripts** field

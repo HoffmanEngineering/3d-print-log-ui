@@ -44,8 +44,8 @@ npm run docs:generate
 ```
 
 Generated output lands in `src/app/documentation/generated/` and is **gitignored** — never
-edit it and never commit it. Every npm script that needs it (`start`, `start:e2e`, `build`,
-`build:dev`, `test`, `test:ci`, `test:brief`, `test:scripts`, `source-map-explorer`) runs
+edit it and never commit it. Every npm script that needs it (`start` and its variants, `build`,
+`build:dev`, `test` and its variants, `source-map-explorer`) runs
 generation first, and `npm start` keeps a watcher running, so editing the `.md` is enough
 during development.
 
@@ -152,8 +152,9 @@ component:
   path: ../docs/docs-getting-started/docs-getting-started.component
 ```
 
-Only `getting-started` uses this today, because it is auth-aware on a **public** route. If
-you write one: `imports: [DOCS_PAGE_IMPORTS]`, `ChangeDetectionStrategy.OnPush`, and SSR-safe — no
+Two pages use this today: `getting-started`, because it is auth-aware on a **public** route, and
+`release-notes`, because it loads the older releases on demand. If you write one:
+`imports: [DOCS_PAGE_IMPORTS]`, `ChangeDetectionStrategy.OnPush`, and SSR-safe — no
 `window`/`document`/`localStorage` during construction or init, since the page prerenders in
 Node and must also render logged out (see the public-route notes in AGENTS.md).
 

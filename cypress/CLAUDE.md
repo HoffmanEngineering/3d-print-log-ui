@@ -8,7 +8,7 @@
 
 ## Authentication
 
-All tests start with `cy.login()`, which uses `cy.session('dev-bypass', ...)` to cache the session (cookies, localStorage, sessionStorage) after a single real browser visit. The uncaught-exception suppressor matters on that first cold visit.
+Signed-in tests start with `cy.login()`; logged-out specs leave it out (pattern: `prints/public-print-anonymous.cy.ts`). It uses `cy.session('dev-bypass', ...)` to cache the session (cookies, localStorage, sessionStorage) after a single real browser visit. The uncaught-exception suppressor matters on that first cold visit.
 
 `cy.login()` also sets the dev user's `Achievements_Celebrations` setting to `off` on every call, outside the cached session (#265). Records specs create pile up on dev user 1 across a run, and once a count crosses an achievement threshold the celebration dialog opens over whatever page the next spec is on and covers what it clicks. A spec that tests celebrations turns them back on with `cy.setCelebrations('on')` after logging in. A spec that makes `user-settings` fail cannot rely on the opt-out (the service falls back to `'on'` when it can't read the setting), so it must also stub `**/api/notifications/unread-count` with `unreadAchievementCount: 0` — see `public-print-resolver-failure.cy.ts`.
 
@@ -216,8 +216,10 @@ The pipeline: capture → process + hash → commit → `docs:generate` reads
 - **`ready` steps must assert on content, not containers.** A stat tile renders
   an em dash and a chart frame keeps its size when its request failed, so
   counting elements passes on a page that loaded nothing. Build them from the
-  predicates in `cypress/support/capture.ts` (`rendered`, `atLeast`, `absent`,
-  `noPlaceholders`, `imagesRendered`) rather than writing a closure per target.
+  predicates in `cypress/support/capture.ts` (`rendered`, `atLeast`, `exists`,
+  `visible`, `absent`, `noPlaceholders`, `imagesRendered`, `imagesLoaded`)
+  rather than writing a closure per target. `imagesRendered` only
+  counts `<img>` nodes; `imagesLoaded` waits for them to decode.
 - The home set hides the filter panel and the analytics export button through its
   own `css`; the docs set deliberately does not, because those are things the
   docs document. Per-set CSS, not one global block.
@@ -249,9 +251,10 @@ The pipeline: capture → process + hash → commit → `docs:generate` reads
 - **A list fixture must be ordered the way that list's resolver asks the API to
   order it**, because a stub returns whatever the file says and the page does not
   re-sort. `prints-summary.json` is `StartDate` descending and `filaments.json`
-  is `filamentRemaining` descending — see `print-list-resolver.service.ts` and
-  `filament-list-resolver.service.ts`. Both were unsorted and so stubbed a
-  response neither endpoint would ever return.
+  is `filamentRemaining` descending — see
+  `src/app/print/resolvers/print-list.resolver.ts` and
+  `src/app/filament/resolvers/filament-list.resolver.ts`. Both were unsorted and
+  so stubbed a response neither endpoint would ever return.
 - **Print timestamps are midday UTC, not midnight.** `localeDate` renders in the
   capture machine's timezone, so a `T00:00:00+00:00` date shows the day before
   anywhere west of Greenwich — the image would differ by machine. Midday holds

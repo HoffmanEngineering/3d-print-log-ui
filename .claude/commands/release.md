@@ -172,8 +172,8 @@ node scripts/extract-release-notes.mjs vX.Y.Z
 node scripts/extract-release-notes.mjs vX.Y.Z --title
 ```
 
-This is the exact command the deploy workflow runs, so it catches a missing section, a mistyped
-`id`, or an HTML shape the converter does not handle — locally, in under a second, instead of on a
+This is the exact command the deploy workflow runs, so it catches a missing file, a mistyped
+`version`, or an HTML shape the converter does not handle — locally, in under a second, instead of on a
 tag push. Check the output for stray `<` or `>` tags and confirm every PR link resolved.
 
 ### 5. User Review
@@ -220,7 +220,7 @@ Remind the user:
 - Group related changes together
 - Use bold for feature names
 - Include links to relevant documentation pages where applicable
-- The full release notes HTML can be more detailed with bullet lists
+- The full release note can be more detailed than the dialog note, with bullet lists
 - **Never use em dashes (—)** in prose; use parentheses instead where a parenthetical is needed
 
 ### Release Note File (`src/content/release-notes/X.Y.Z.md`)

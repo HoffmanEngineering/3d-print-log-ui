@@ -46,7 +46,7 @@ Never add a `Claude-Session:` trailer or a `claude.ai/code/session_…` link to 
 
 ## Architecture
 
-`core/` holds singleton services, guards, resolvers, HTTP interceptors and stores; `shared/` holds reusable components and pipes. Each feature is a lazy-loaded route array in `<feature>.routes.ts`, named for its route. A section's `''` route provides `provideSectionProviders()` (`shared/section-providers.ts`): the native `DateAdapter` and a section-scoped `MatDialog`, without which a page fails only at runtime. There is no shared NgModule: a component imports what its template uses, and an attribute directive no import supplies (`matTooltip`, `routerLink`) is dropped silently, not reported. Every /docs page, generated or hand-written, imports `DOCS_PAGE_IMPORTS` (`documentation/docs-page-imports.ts`). Slicer G-code parsers (Cura, PrusaSlicer, OrcaSlicer, Creality Print, Anycubic) live in `core/services/file-parsers/`.
+`core/` holds singleton services, guards, resolvers, HTTP interceptors and stores; `shared/` holds reusable components and pipes. Each feature is a lazy-loaded route array in `<feature>.routes.ts`, named for its route. A section's `''` route provides `provideSectionProviders()` (`shared/section-providers.ts`): the native `DateAdapter` and a section-scoped `MatDialog`, without which a page fails only at runtime. There is no shared NgModule: a component imports what its template uses, and an attribute directive no import supplies (`matTooltip`, `routerLink`) is dropped silently, not reported. Every /docs page, generated or hand-written, imports `DOCS_PAGE_IMPORTS` (`documentation/docs-page-imports.ts`). Slicer G-code parsers (Cura, PrusaSlicer, OrcaSlicer, Bambu Studio, Creality Print, Anycubic) live in `core/services/file-parsers/`.
 
 **`overrides` in `package.json` lets ngx-toastr 20 accept Angular 22.** Its newest release declares `@angular/core ^21` only, though it uses nothing Angular 22 removed (19.x did: `ComponentFactoryResolver`, which fails the build). Drop the override once a release declares 22.
 
@@ -55,11 +55,11 @@ Never add a `Claude-Session:` trailer or a `claude.ai/code/session_…` link to 
 - Auth0 SPA SDK with token caching in localStorage
 - `AuthInterceptorService` adds Bearer tokens to API requests
 - `allow-anonymous-request` header bypasses authentication for public endpoints
-- `AuthGuard` protects authenticated routes
+- `authGuard` (`core/guards/auth.guard.ts`) protects authenticated routes
 
 ### Public / Anonymous Routes (don't break these)
 
-Routes without `AuthGuard` (e.g. `/prints/:id`, public profiles/materials) must render for logged-out visitors. A **rejected resolver cancels navigation and bounces to `/`** (#66) — and this only shows up logged-out, so it's easy to miss.
+Routes without `authGuard` (e.g. `/prints/:id`, public profiles/materials) must render for logged-out visitors. A **rejected resolver cancels navigation and bounces to `/`** (#66) — and this only shows up logged-out, so it's easy to miss.
 
 - On a public route, resolvers/services must degrade to a default/`null` for anonymous users, never throw. Fix in the **service** (also protects `ngOnInit` callers), and keep settings consumers null-tolerant (`?.value`, `?? default`). Auth-required endpoints reject with `missing_refresh_token` unless the request sets `allow-anonymous-request` **and** the API marks them `[AllowAnonymous]`.
 - Test logged-out without Auth0: append `?devUserId=anonymous` (dev only; `isDevAnonymous`/`resolveDevUserId` in `core/utils/dev-user.ts`, persisted per-tab in sessionStorage). Regression pattern: `cypress/e2e/prints/public-print-anonymous.cy.ts` (a public-route E2E with no `cy.login()`).
@@ -67,7 +67,7 @@ Routes without `AuthGuard` (e.g. `/prints/:id`, public profiles/materials) must 
 
 ### Route Preloading
 
-Lazy chunks are preloaded **opt-in**, via `SelectivePreloadStrategy` (`core/routing/selective-preload.strategy.ts`) wired into `RouterModule.forRoot`.
+Lazy chunks are preloaded **opt-in**, via `SelectivePreloadStrategy` (`core/routing/selective-preload.strategy.ts`) passed to `withPreloading` in `provideAppRouter` (`app.routes.ts`).
 
 - A route preloads only when it carries `data: { preload: true }`. Today that is `prints`, `materials`, and `printers` — the sections a signed-in user reaches first. `preload-route-matrix.spec.ts` pins that list, so widening it is a deliberate, reviewed change.
 - Preloading is skipped entirely when `navigator.connection` reports `saveData` or an effective type of `slow-2g`/`2g`/`3g`, and during prerender (fetching a chunk in Node buys nothing).
@@ -94,10 +94,10 @@ Two sets of images are captured from the real app against Cypress fixtures and p
 
 Both sets run the same harness (`cypress/support/capture.ts`) over a `CaptureSet` declared in `cypress/fixtures/demo/manifest.ts`; the spec files are three lines each.
 
-- **If you change a view either set captures, re-run that set's capture in the same change.** Home covers the print list, the materials list and the analytics overview tab (`npm run capture:home:all`); docs covers whatever `DOC_CAPTURE_TARGETS` lists (`npm run capture:docs:all`). Commit the images, plus `src/app/home/home.component.html` for the home set (the processing step rewrites its `ngSrc`/`width`/`height`) or `src/content/docs-captures.json` for the docs set.
+- **If you change a view either set captures, re-run that set's capture in the same change.** Home covers the print list, the materials list and the analytics overview tab (`npm run capture:home:all`); docs covers whatever `DOC_CAPTURE_TARGETS` lists (`npm run capture:docs:all`). Commit the images, plus `src/app/home/home.component.html` (the processing step rewrites its `ngSrc`/`width`/`height`) and `src/content/home-captures.json` for the home set, or `src/content/docs-captures.json` for the docs set.
 - **A doc figure is referenced by name, never by path:** `<doc-figure name="print-list-table" alt="…"></doc-figure>` resolves its src and both intrinsic dimensions from the generated map, so adding a figure never touches a template. `src` remains for hand-placed assets and then requires `width`/`height`. `validate-docs.mjs` fails on both-or-neither, on a `name` with no asset, and on hand-typed dimensions beside a `name`.
 - **Callouts on a figure are `<doc-marker>` children, never arrows burned into the image:** `<doc-marker x="7" y="9.7" label="Title">` places a numbered disc at a **percentage** of the image box, so a recapture leaves it valid. Reach for one only when the prose sends the reader hunting for regions the surrounding UI does not distinguish — a tighter capture boundary is the cheaper fix and usually the right one.
-- **The capture harness is also the only end-to-end check this repo runs by default.** It drives the real app in a real browser against fixtures, so it catches template-level failures no unit test sees. If a target that used to pass starts failing, suspect the app before the fixture.
+- **The capture harness is also an end-to-end check that needs no API.** It drives the real app in a real browser against fixtures, so it catches template-level failures no unit test sees. If a target that used to pass starts failing, suspect the app before the fixture.
 - **`ready` steps must assert on content, not containers**, and on _decode_ rather than presence for images — `imagesRendered` counts DOM nodes, which a still-loading `<img>` already satisfies; `imagesLoaded` waits for pixels.
 - Requires **Chrome**; `--force-device-scale-factor=2` is a no-op in Electron. Each capture records its boundary's CSS width, and the processing step refuses anything whose PNG-to-CSS ratio is under `MIN_DEVICE_SCALE`.
 - The capture specs are excluded from the normal Cypress config — they are generators, not tests. Do not add them back to the E2E run.
@@ -205,13 +205,13 @@ A child's own `.thing img` rule and a parent's `::ng-deep .thing img` tie on spe
 
 ## Testing
 
-Vitest, through Angular's `@angular/build:unit-test` builder, in headless Chromium (Vitest browser mode with Playwright, at Karma's old 800×600 viewport). Specs are co-located with source (`*.spec.ts`); the unit-test environment is `src/environments/environment.unittest.ts`. Cypress E2E runs against `https://localhost:4200`; **E2E needs the API running in `E2ETesting` mode**, so ask before running it.
+Vitest, through Angular's `@angular/build:unit-test` builder, in headless Chromium (Vitest browser mode with Playwright, at an 800×600 viewport). Specs are co-located with source (`*.spec.ts`); the unit-test environment is `src/environments/environment.unittest.ts`. Cypress E2E runs against `https://localhost:4200`; **E2E needs the API running in `E2ETesting` mode**, so ask before running it.
 
 - **Run one file:** `npx ng test --no-watch --include src/app/path/to/file.spec.ts`.
 - **First run on a new machine:** `npx playwright install chromium`. CI does this itself.
 - **Shared setup:** `src/test-providers.ts` gives every TestBed its providers (noop animations). `src/test-setup.ts` runs before each file, and its `afterEach` restores every `vi.spyOn` spy and the real timers.
-- **Spec files share pages.** Vitest runs a few pages in parallel, and the files it sends to one page all run in it (`isolate: false`, the builder's default), as every spec shared Karma's. A spec that changes the document (an `<html>` class, a `<meta>` tag, `localStorage`) must put it back.
-- **Coverage is its own run** (`npm run test:coverage`), and CI runs it: the totals go on the run's summary page (`scripts/coverage-summary.mjs`), and CI uploads the HTML report as the `coverage-report` artifact. It covers our TypeScript and component templates (`.html`): V8 coverage maps template code back to the template, so an `@if` branch no test renders shows as uncovered. Karma's coverage counted TypeScript only, so the totals are not comparable with old Karma reports. JSON is excluded in `angular.json`.
+- **Spec files share pages.** Vitest runs a few pages in parallel, and the files it sends to one page all run in it (`isolate: false`, the builder's default). A spec that changes the document (an `<html>` class, a `<meta>` tag, `localStorage`) must put it back.
+- **Coverage is its own run** (`npm run test:coverage`), and CI runs it: the totals go on the run's summary page (`scripts/coverage-summary.mjs`), and CI uploads the HTML report as the `coverage-report` artifact. It covers our TypeScript and component templates (`.html`): V8 coverage maps template code back to the template, so an `@if` branch no test renders shows as uncovered. JSON is excluded in `angular.json`.
 - **Coverage has floors** (`coverageThresholds` in `angular.json`: statements 87%, branches 77%, functions 74%, lines 83%, about a point under where they stood when set). Branches was re-based from 79% with the Angular 22 upgrade: the 22 compiler stopped emitting about 1,100 always-taken branches, so the percentage fell while uncovered branches went down (2,938 to 2,901). A run below any of them fails, in CI and in deploy. Raise them as coverage improves; lowering one is a decision to make in review, not a fix for a red build.
 
 Components are standalone and go in TestBed `imports`. Mock a service as an object of `vi.fn()`s cast to `MockedObject<T>` (`{ getX: vi.fn() } as unknown as MockedObject<XService>`), and read calls from `.mock.calls` / `.mock.lastCall`. Async work needs `fixture.detectChanges()` then `await fixture.whenStable()`.

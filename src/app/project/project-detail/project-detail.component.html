@@ -84,7 +84,10 @@
                   (indexChange)="selectedImageIndex.set($event)"
                 >
                   <img
-                    [src]="images()[selectedImageIndex()].resolvedUrl"
+                    [src]="
+                      selectedImage()?.resolvedUrl ??
+                      (selectedImage()?.thumbnailUrl | authImage | async)
+                    "
                     [alt]="'Project image ' + (selectedImageIndex() + 1)"
                     class="carousel-image"
                   />
@@ -132,7 +135,10 @@
                   (indexChange)="selectedImageIndex.set($event)"
                 >
                   <img
-                    [src]="carouselImages()[selectedImageIndex()].resolvedUrl"
+                    [src]="
+                      selectedImage()?.resolvedUrl ??
+                      (selectedImage()?.thumbnailUrl | authImage | async)
+                    "
                     [alt]="'Project image ' + (selectedImageIndex() + 1)"
                     class="carousel-image"
                   />

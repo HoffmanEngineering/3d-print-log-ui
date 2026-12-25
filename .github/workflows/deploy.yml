@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 jobs:
-  # Everything slow and everything that can fail lives here, deliberately with
+  # Everything slow and everything that can fail lives here and in `test`, deliberately with
   # no `environment:` so it runs immediately on a tag push. The approval gate is
   # on `deploy` alone, which means review happens with a green, fully built
   # artifact in hand rather than blocking the build for hours.
@@ -47,31 +47,8 @@ jobs:
       - name: Write production environment file
         run: echo "${{ secrets.ENVIRONMENT_PROD_TS }}" > src/environments/environment.prod.ts
 
-      - name: Lint
-        run: npm run lint:brief
-
-      # The unit tests run in Playwright's Chromium (Vitest browser mode), which npm ci
-      # does not download.
-      - name: Install the unit tests' browser
-        run: npx playwright install --with-deps chromium
-
-      - name: Test, with coverage
-        run: npm run test:coverage
-
-      - name: Coverage summary
-        run: node scripts/coverage-summary.mjs
-
       - name: Build
         run: npm run build
-
-      - name: Script unit tests (sitemap, security headers)
-        run: npm run test:scripts
-
-      - name: Strict null checks (gated directories)
-        run: npm run typecheck:strict
-
-      - name: Typecheck Cypress specs
-        run: npm run typecheck:cypress
 
       - name: Generate sitemap
         run: node scripts/generate-sitemap.mjs
@@ -97,10 +74,69 @@ jobs:
           # skips dot-prefixed paths unless told otherwise.
           include-hidden-files: true
 
+  # The checks have to have passed on this commit before a deploy. CI on main already runs them
+  # there, so this waits for that run beside the build, and runs them itself only when CI did not
+  # pass (canceled by a newer push, or failed).
+  test:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check whether CI passed on this commit
+        id: ci
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/ci-passed.sh "$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Setup Node
+        if: steps.ci.outputs.passed != 'true'
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        if: steps.ci.outputs.passed != 'true'
+        run: npm ci
+
+      - name: Lint
+        if: steps.ci.outputs.passed != 'true'
+        run: npm run lint:brief
+
+      # The unit tests run in Playwright's Chromium (Vitest browser mode), which npm ci
+      # does not download.
+      - name: Install the unit tests' browser
+        if: steps.ci.outputs.passed != 'true'
+        run: npx playwright install --with-deps chromium
+
+      - name: Test, with coverage
+        if: steps.ci.outputs.passed != 'true'
+        run: npm run test:coverage
+
+      - name: Coverage summary
+        if: steps.ci.outputs.passed != 'true'
+        run: node scripts/coverage-summary.mjs
+
+      - name: Script unit tests (sitemap, security headers)
+        if: steps.ci.outputs.passed != 'true'
+        run: npm run test:scripts
+
+      - name: Strict null checks (gated directories)
+        if: steps.ci.outputs.passed != 'true'
+        run: npm run typecheck:strict
+
+      - name: Typecheck Cypress specs
+        if: steps.ci.outputs.passed != 'true'
+        run: npm run typecheck:cypress
+
   # The only gated job. `environment: production` carries the required-reviewer
   # rule, so approving this ships the already-built artifact and nothing else.
   deploy:
-    needs: build
+    needs: [build, test]
     runs-on: ubuntu-latest
     environment: production
 

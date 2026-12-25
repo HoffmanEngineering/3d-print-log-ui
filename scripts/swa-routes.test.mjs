@@ -19,7 +19,11 @@ const config = JSON.parse(read('src/staticwebapp.config.json'));
 const appPaths = topLevelAppPaths(read('src/app/app.routes.ts'));
 const manifest = JSON.parse(readFileSync(MANIFEST_JSON, 'utf8'));
 
-const SHELLS = ['/shells/app-shell.html', '/shells/list-skeleton.html'];
+const SHELLS = [
+  '/shells/app-shell.html',
+  '/shells/list-skeleton.html',
+  '/shells/prints.html',
+];
 
 /** Top-level segments that only exist in the client router (no prerendered file). */
 const clientSegments = [
@@ -165,7 +169,8 @@ test('every client-only top-level route has a rewrite rule', () => {
 });
 
 test('the list pages keep their skeleton shell', () => {
-  for (const path of ['/prints', '/materials', '/filament', '/printers']) {
+  assert.equal(resolveSwaRewrite(config, '/prints'), '/shells/prints.html');
+  for (const path of ['/materials', '/filament', '/printers']) {
     assert.equal(resolveSwaRewrite(config, path), '/shells/list-skeleton.html');
   }
 });

@@ -6,7 +6,7 @@ import {
   resolveBrowserDir,
 } from './shell-lib.mjs';
 
-const SHELLS = ['app-shell.html', 'list-skeleton.html'];
+const SHELLS = ['app-shell.html', 'list-skeleton.html', 'prints.html'];
 const errors = [];
 
 function check(cond, msg) {
@@ -44,6 +44,11 @@ function main() {
       `${name}: social meta present`
     );
     check(!/application\/ld\+json/i.test(html), `${name}: JSON-LD present`);
+
+    check(
+      !/<link\b[^>]*\bas=["']image["']/i.test(html),
+      `${name}: preloads an image no shell shows`
+    );
 
     for (const ref of localAssetRefs(html)) {
       const assetPath = join(browserDir, ref.replace(/^\//, '').split('?')[0]);

@@ -1,10 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  addModulePreloads,
   buildShell,
+  chunkClosure,
   findSsrArtifacts,
   localAssetRefs,
+  mainScript,
   resolveBrowserDir,
+  routeChunk,
 } from './shell-lib.mjs';
 
 // Synthetic fixture covering every artifact the transform must handle. Shapes
@@ -18,6 +22,7 @@ const FIXTURE = `<!doctype html><html lang="en"><head>
 <script type="application/ld+json">{"@type":"WebApplication"}</script>
 <script>(function(){var m=localStorage.getItem('theme-mode')||'system';if(m==='dark'){document.documentElement.classList.add('dark-theme');}})();</script>
 <link rel="stylesheet" href="/styles-ABC123.css">
+<link _ngcontent-ng-c1="" as="image" href="/assets/hero.webp" rel="preload" fetchpriority="high">
 <style ng-app-id="ng">.home{color:red}</style>
 <style class="flex-layout-ssr">.fx{display:flex}</style>
 </head><body>
@@ -87,4 +92,49 @@ test('resolveBrowserDir joins outputPath.base with browser', () => {
     },
   };
   assert.equal(resolveBrowserDir(angularJson), 'dist/print-log-ui/browser');
+});
+
+test('buildShell drops the home image preload and keeps the stylesheet', () => {
+  const out = buildShell(FIXTURE, OPTS);
+  assert.doesNotMatch(out, /hero\.webp/);
+  assert.match(out, /styles-ABC123\.css/);
+});
+
+test('mainScript finds the entry script and fails without one', () => {
+  assert.equal(mainScript(FIXTURE), 'main-DEF456.js');
+  assert.throws(() => mainScript('<html></html>'), /main-/);
+});
+
+test('routeChunk finds the chunk of one route and fails for an unknown one', () => {
+  const main =
+    'x=[{path:`materials`,loadChildren:()=>import(`./chunk-M.js`).then(i=>i.M)},' +
+    '{path:`prints`,loadChildren:()=>import(`./chunk-P_1.js`).then(i=>i.P),data:{preload:!0}}]';
+  assert.equal(routeChunk(main, 'prints'), 'chunk-P_1.js');
+  assert.equal(
+    routeChunk(main.replaceAll('`', '"'), 'materials'),
+    'chunk-M.js'
+  );
+  assert.throws(() => routeChunk(main, 'nope'), /nope/);
+});
+
+test('chunkClosure follows static imports once each and ignores dynamic ones', () => {
+  const files = {
+    'a.js':
+      'import{t as x}from"./b.js";import"./c.js";const l=()=>import("./lazy.js")',
+    'b.js': 'export{t}from"./c.js"',
+    'c.js': 'import"./a.js"',
+  };
+  assert.deepEqual(
+    chunkClosure('a.js', (n) => files[n]),
+    ['a.js', 'b.js', 'c.js']
+  );
+});
+
+test('addModulePreloads adds only chunks the document does not already name', () => {
+  const html =
+    '<head><link rel="modulepreload" href="chunk-A.js"></head><body></body>';
+  assert.equal(
+    addModulePreloads(html, ['chunk-A.js', 'chunk-B.js']),
+    '<head><link rel="modulepreload" href="chunk-A.js"><link rel="modulepreload" href="chunk-B.js"></head><body></body>'
+  );
 });

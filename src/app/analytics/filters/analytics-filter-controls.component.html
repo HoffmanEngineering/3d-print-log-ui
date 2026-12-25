@@ -19,9 +19,15 @@
     data-testid="material-select"
     [value]="store.filamentIds()"
     (valueChange)="onMaterials($event)"
+    (openedChange)="onMaterialsOpened($event)"
   >
     @for (option of materials(); track option.id) {
       <mat-option [value]="option.id">{{ option.label }}</mat-option>
+    } @empty {
+      <!-- A select with no options at all refuses to open, and opening it is what loads them. -->
+      <mat-option disabled data-testid="material-placeholder">
+        {{ materialsLoaded() ? 'No active materials' : 'Loading materials…' }}
+      </mat-option>
     }
   </mat-select>
 </mat-form-field>

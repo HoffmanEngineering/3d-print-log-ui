@@ -3,6 +3,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   inject,
   signal,
   ViewContainerRef,
@@ -74,6 +75,15 @@ export class AnalyticsFilterBarComponent {
       .pipe(map((s) => s.matches)),
     { initialValue: false }
   );
+
+  constructor() {
+    // A material filter from the URL needs its name for the chip, before any menu is opened.
+    effect(() => {
+      if (this.store.filamentIds().length > 0) {
+        this.options.loadMaterials();
+      }
+    });
+  }
 
   readonly presets: readonly { value: DateRangePreset; label: string }[] = [
     { value: 'today', label: 'Today' },

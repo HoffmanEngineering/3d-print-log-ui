@@ -89,7 +89,9 @@ describe('PrintImageComponent', () => {
   });
 
   describe('with lazy loading', () => {
-    const IMAGE = 'data:image/png;base64,AA';
+    // A real 1x1 GIF: a broken one is swapped for "Image unavailable" before a spec can look.
+    const IMAGE =
+      'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 
     /** The photo inside a box, so a spec decides where on the page it sits. */
     const renderAt = (top: string) => {

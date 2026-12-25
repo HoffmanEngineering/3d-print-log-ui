@@ -64,6 +64,75 @@ describe('ProjectService', () => {
     });
   });
 
+  describe('getProjectLookup', () => {
+    const listUrl = `${environment.printLogApiUrl}/api/Projects`;
+    const lookupUrl = `${listUrl}/lookup`;
+    const page = (name: string) => ({
+      items: [{ id: 'p1', name, status: ProjectStatus.InProgress }],
+      paging: { totalCount: 1, currentPage: 1, totalPages: 1, pageSize: 25 },
+    });
+    const at = (url: string) => (r: { url: string }) => r.url === url;
+
+    it('asks the lookup with the same filters, and never the full list', () => {
+      let names: string[] = [];
+      service
+        .getProjectLookup(1, 25, {
+          search: 'lamp',
+          status: ProjectStatus.InProgress,
+          sortBy: 'updatedDate',
+        })
+        .subscribe((r) => (names = r.items.map((p) => p.name)));
+
+      const req = httpMock.expectOne(at(lookupUrl));
+      expect(req.request.params.toString()).toBe(
+        'pageNumber=1&pageSize=25&search=lamp&status=1&sortBy=updatedDate'
+      );
+      req.flush(page('Lamp'));
+      httpMock.expectNone(at(listUrl));
+      expect(names).toEqual(['Lamp']);
+    });
+
+    it.each([400, 404])(
+      'uses the full list on an API without the lookup (%i), and remembers',
+      (status) => {
+        let names: string[] = [];
+        const search = (term: string) =>
+          service
+            .getProjectLookup(1, 25, { search: term })
+            .subscribe((r) => (names = r.items.map((p) => p.name)));
+
+        search('la');
+        httpMock
+          .expectOne(at(lookupUrl))
+          .flush(null, { status, statusText: 'Refused' });
+        const first = httpMock.expectOne(at(listUrl));
+        expect(first.request.params.get('search')).toBe('la');
+        first.flush(page('Lamp'));
+        expect(names).toEqual(['Lamp']);
+
+        search('lamp');
+        httpMock.expectNone(at(lookupUrl));
+        httpMock.expectOne(at(listUrl)).flush(page('Lamp two'));
+        expect(names).toEqual(['Lamp two']);
+      }
+    );
+
+    it('reports any other failure, and tries the lookup again next time', () => {
+      let failed = false;
+      service
+        .getProjectLookup(1, 25)
+        .subscribe({ error: () => (failed = true) });
+      httpMock
+        .expectOne(at(lookupUrl))
+        .flush(null, { status: 500, statusText: 'Server Error' });
+      expect(failed).toBe(true);
+      httpMock.expectNone(at(listUrl));
+
+      service.getProjectLookup(1, 25).subscribe();
+      httpMock.expectOne(at(lookupUrl)).flush(page('Lamp'));
+    });
+  });
+
   describe('getProjectImage', () => {
     it('fetches image blob and returns base64 data URL', async () => {
       const projectId = 'abc-123';

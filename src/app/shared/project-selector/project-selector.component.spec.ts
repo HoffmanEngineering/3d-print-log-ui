@@ -38,12 +38,10 @@ describe('ProjectSelectorComponent', () => {
 
   beforeEach(async () => {
     mockProjectService = {
-      getProjectSummaries: vi
-        .fn()
-        .mockName('ProjectService.getProjectSummaries'),
+      getProjectLookup: vi.fn().mockName('ProjectService.getProjectLookup'),
       getProjectById: vi.fn().mockName('ProjectService.getProjectById'),
     } as unknown as MockedObject<ProjectService>;
-    mockProjectService.getProjectSummaries.mockReturnValue(
+    mockProjectService.getProjectLookup.mockReturnValue(
       of({
         items: mockProjects,
         paging: { totalCount: 1, currentPage: 1, pageSize: 25, totalPages: 1 },
@@ -76,7 +74,7 @@ describe('ProjectSelectorComponent', () => {
     fixture.detectChanges(); // triggers ngOnInit, which starts the debounce timer
     await vi.advanceTimersByTimeAsync(250);
     fixture.detectChanges();
-    expect(mockProjectService.getProjectSummaries).toHaveBeenCalledWith(1, 25, {
+    expect(mockProjectService.getProjectLookup).toHaveBeenCalledWith(1, 25, {
       status: ProjectStatus.InProgress,
       sortBy: 'updatedDate',
     });
@@ -90,7 +88,7 @@ describe('ProjectSelectorComponent', () => {
     fixture.componentInstance.searchControl.setValue('voron');
     await vi.advanceTimersByTimeAsync(250); // debounce for search
     fixture.detectChanges();
-    expect(mockProjectService.getProjectSummaries).toHaveBeenCalledWith(1, 25, {
+    expect(mockProjectService.getProjectLookup).toHaveBeenCalledWith(1, 25, {
       search: 'voron',
     });
     expect(fixture.componentInstance.isDefaultView()).toBe(false);
@@ -107,7 +105,7 @@ describe('ProjectSelectorComponent', () => {
     fixture.detectChanges();
     expect(fixture.componentInstance.isDefaultView()).toBe(true);
     expect(
-      vi.mocked(mockProjectService.getProjectSummaries).mock.lastCall
+      vi.mocked(mockProjectService.getProjectLookup).mock.lastCall
     ).toEqual([
       1,
       25,
@@ -241,7 +239,7 @@ describe('ProjectSelectorComponent', () => {
     vi.useFakeTimers();
     // Without a handler the failure would leave an empty autocomplete with no
     // explanation, and the stream would be dead for the rest of the dialog's life.
-    mockProjectService.getProjectSummaries.mockReturnValue(
+    mockProjectService.getProjectLookup.mockReturnValue(
       throwError(() => new Error('boom'))
     );
     fixture.detectChanges();
@@ -253,13 +251,13 @@ describe('ProjectSelectorComponent', () => {
     expect(fixture.componentInstance.showNewOption()).toBe(false);
     fixture.detectChanges();
 
-    mockProjectService.getProjectSummaries.mockReturnValue(
+    mockProjectService.getProjectLookup.mockReturnValue(
       of({
         paging: { currentPage: 1, totalPages: 1, pageSize: 25, totalCount: 1 },
         items: [{ id: 'p1', name: 'Recovered', status: 1 }],
       } as any)
     );
-    const callsBefore = vi.mocked(mockProjectService.getProjectSummaries).mock
+    const callsBefore = vi.mocked(mockProjectService.getProjectLookup).mock
       .calls.length;
 
     // Clicked through the DOM on purpose. Calling retry() directly would pass
@@ -272,7 +270,7 @@ describe('ProjectSelectorComponent', () => {
     await vi.advanceTimersByTimeAsync(250);
 
     expect(
-      vi.mocked(mockProjectService.getProjectSummaries).mock.calls.length
+      vi.mocked(mockProjectService.getProjectLookup).mock.calls.length
     ).toBe(callsBefore + 1);
     expect(fixture.componentInstance.loadFailed()).toBe(false);
     expect(fixture.componentInstance.filteredProjects().length).toBe(1);
@@ -283,7 +281,7 @@ describe('ProjectSelectorComponent', () => {
   // and the bulk dialog's confirm button stayed disabled with nothing explaining why.
   it('offers to create the typed name above the projects that contain it', async () => {
     vi.useFakeTimers();
-    mockProjectService.getProjectSummaries.mockReturnValue(
+    mockProjectService.getProjectLookup.mockReturnValue(
       of({
         paging: { currentPage: 1, totalPages: 1, pageSize: 25, totalCount: 2 },
         items: [

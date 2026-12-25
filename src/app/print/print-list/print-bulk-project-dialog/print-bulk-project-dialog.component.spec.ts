@@ -17,12 +17,10 @@ describe('PrintBulkProjectDialogComponent', () => {
   beforeEach(async () => {
     projectService = {
       createProject: vi.fn().mockName('ProjectService.createProject'),
-      getProjectSummaries: vi
-        .fn()
-        .mockName('ProjectService.getProjectSummaries'),
+      getProjectLookup: vi.fn().mockName('ProjectService.getProjectLookup'),
     } as unknown as MockedObject<ProjectService>;
-    // ProjectSelectorComponent calls getProjectSummaries on init and expects a PagedList.
-    projectService.getProjectSummaries.mockReturnValue(
+    // ProjectSelectorComponent calls getProjectLookup on init and expects a PagedList.
+    projectService.getProjectLookup.mockReturnValue(
       of({
         paging: { currentPage: 1, totalPages: 1, pageSize: 25, totalCount: 0 },
         items: [],

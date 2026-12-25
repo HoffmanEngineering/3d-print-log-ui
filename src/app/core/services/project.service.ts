@@ -1,6 +1,11 @@
-import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
+import {
+  HttpClient,
+  HttpErrorResponse,
+  HttpHeaders,
+  HttpParams,
+} from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import { catchError, Observable, throwError } from 'rxjs';
 import { SafeUrl } from '@angular/platform-browser';
 import { environment } from 'src/environments/environment';
 import { apiUrl } from 'src/app/core/utils/api-url';
@@ -202,30 +207,79 @@ export interface GroupedFeedItemDto {
   print?: any; // PrintSummary shape
 }
 
+/** What a project picker shows. */
+export type ProjectLookupDto = Pick<
+  ProjectSummaryDto,
+  'id' | 'name' | 'reference' | 'status'
+>;
+
+export interface ProjectListOptions {
+  search?: string;
+  status?: ProjectStatus;
+  sortBy?: 'updatedDate' | 'createdDate';
+}
+
 @Injectable({ providedIn: 'root' })
 export class ProjectService {
   private readonly http = inject(HttpClient);
   private readonly baseApi = environment.printLogApiUrl;
+  /** Set once an older API turns the lookup down, so each keystroke doesn't ask again. */
+  private lookupUnavailable = false;
 
   getProjectSummaries(
     pageNumber = 1,
     pageSize = 10,
-    options: {
-      search?: string;
-      status?: ProjectStatus;
-      sortBy?: 'updatedDate' | 'createdDate';
-    } = {}
+    options: ProjectListOptions = {}
   ): Observable<PagedList<ProjectSummaryDto>> {
+    return this.http.get<PagedList<ProjectSummaryDto>>(
+      `${this.baseApi}/api/Projects`,
+      { params: this.listParams(pageNumber, pageSize, options) }
+    );
+  }
+
+  /**
+   * The same projects as {@link getProjectSummaries}, by name only. The summaries' totals and
+   * images make the API read every print in each project, so use this for a picker.
+   */
+  getProjectLookup(
+    pageNumber: number,
+    pageSize: number,
+    options: ProjectListOptions = {}
+  ): Observable<PagedList<ProjectLookupDto>> {
+    if (this.lookupUnavailable) {
+      return this.getProjectSummaries(pageNumber, pageSize, options);
+    }
+    return this.http
+      .get<PagedList<ProjectLookupDto>>(`${this.baseApi}/api/Projects/lookup`, {
+        params: this.listParams(pageNumber, pageSize, options),
+      })
+      .pipe(
+        catchError((error: unknown) => {
+          // An API from before the lookup reads "lookup" as a project id and refuses it.
+          if (
+            !(error instanceof HttpErrorResponse) ||
+            (error.status !== 400 && error.status !== 404)
+          ) {
+            return throwError(() => error);
+          }
+          this.lookupUnavailable = true;
+          return this.getProjectSummaries(pageNumber, pageSize, options);
+        })
+      );
+  }
+
+  private listParams(
+    pageNumber: number,
+    pageSize: number,
+    options: ProjectListOptions
+  ): HttpParams {
     let params = new HttpParams()
       .set('pageNumber', pageNumber)
       .set('pageSize', pageSize);
     if (options.search) params = params.set('search', options.search);
     if (options.status != null) params = params.set('status', options.status);
     if (options.sortBy) params = params.set('sortBy', options.sortBy);
-    return this.http.get<PagedList<ProjectSummaryDto>>(
-      `${this.baseApi}/api/Projects`,
-      { params }
-    );
+    return params;
   }
 
   getProjectById(id: string): Observable<ProjectDetailDto> {

@@ -245,13 +245,6 @@ export class NotificationService {
   }
 
   /**
-   * Get unread count (public method for one-off calls).
-   */
-  getUnreadCount(): Observable<UnreadCountResponse> {
-    return this.fetchUnreadCount();
-  }
-
-  /**
    * Mark a single notification as read.
    */
   markAsRead(id: string): Observable<void> {

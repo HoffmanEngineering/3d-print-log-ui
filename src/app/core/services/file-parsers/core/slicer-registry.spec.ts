@@ -21,7 +21,7 @@ describe('SlicerRegistry', () => {
   });
 
   it('lists parsers in detection order', () => {
-    expect(registry.getSupportedSlicerNames()).toEqual([
+    expect(registry.parsers.map((p) => p.slicerName)).toEqual([
       'Orca Slicer',
       'Bambu Studio',
       'Prusa Slicer',

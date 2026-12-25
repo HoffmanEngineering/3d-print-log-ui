@@ -326,7 +326,6 @@ describe('PrintBulkActionsService', () => {
       await pending;
 
       expect(service.isRunning()).toBe(false);
-      expect(service.processedCount()).toBe(2);
       expect(service.progressPercent()).toBe(100);
     });
 

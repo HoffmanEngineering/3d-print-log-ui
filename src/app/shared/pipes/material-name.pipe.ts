@@ -1,4 +1,4 @@
-import { Injectable, Pipe, PipeTransform } from '@angular/core';
+import { Pipe, PipeTransform } from '@angular/core';
 import { Material } from 'src/app/core/services/material.service';
 
 @Pipe({ name: 'materialName' })

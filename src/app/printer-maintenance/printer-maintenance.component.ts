@@ -442,8 +442,6 @@ export class PrinterMaintenanceComponent implements OnInit, OnDestroy {
     );
   }
 
-  deleteEntry(entry: PrinterMaintenanceDto) {}
-
   saveEntry(original: PrinterMaintenanceDto) {
     this.isLoading = true;
 

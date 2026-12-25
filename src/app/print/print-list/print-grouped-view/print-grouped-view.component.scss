@@ -17,11 +17,6 @@
   padding: 4px 0;
 }
 
-.view-project-link {
-  margin-top: 8px;
-  font-size: 0.875rem;
-}
-
 .project-row {
   cursor: pointer;
   background-color: rgba(0, 0, 0, 0.02);
@@ -85,12 +80,6 @@
   flex-direction: column;
   gap: 4px;
   padding-block: 4px;
-}
-
-.filament-row {
-  display: flex;
-  align-items: center;
-  gap: 6px;
 }
 
 .filament-color-cell {

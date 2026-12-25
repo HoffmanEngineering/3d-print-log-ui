@@ -11,7 +11,6 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { PagedList } from 'src/app/core/types/paging';
 import {
   PrinterService,
-  PrinterSummary,
   PrinterSummarySimple,
 } from '../../core/services/printer.service';
 

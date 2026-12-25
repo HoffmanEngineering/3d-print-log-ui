@@ -18,16 +18,6 @@ export function parseLocalDate(value: string): Date {
   return new Date(+dateOnly[1], +dateOnly[2] - 1, +dateOnly[3]);
 }
 
-/**
- * Tick count derived from measured width. Roughly one tick per 110px keeps labels from
- * colliding without rotating them — rotated axis labels are the usual reason a chart
- * becomes unreadable on a phone.
- */
-export function tickCountForWidth(widthPx: number): number {
-  if (!Number.isFinite(widthPx) || widthPx <= 0) return 2;
-  return Math.max(2, Math.floor(widthPx / 110));
-}
-
 /** Compact form ("7/3") is used when the axis is narrow; the full form when there is room. */
 export function formatTickDate(
   date: Date,

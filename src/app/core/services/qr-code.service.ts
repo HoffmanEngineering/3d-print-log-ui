@@ -76,27 +76,6 @@ export class QrCodeService {
   }
 
   /**
-   * Generates a QR code as a data URL (base64 PNG).
-   * @param data The data to encode in the QR code
-   * @param options Optional configuration for the QR code
-   * @returns Promise resolving to a data URL string
-   */
-  async generateDataUrl(
-    data: string,
-    options: QrCodeOptions = {}
-  ): Promise<string> {
-    const mergedOptions = { ...DEFAULT_OPTIONS, ...options };
-    const QRCode = await this.loadQrcode();
-
-    return QRCode.toDataURL(data, {
-      width: mergedOptions.width,
-      margin: mergedOptions.margin,
-      errorCorrectionLevel: mergedOptions.errorCorrectionLevel,
-      color: mergedOptions.color,
-    });
-  }
-
-  /**
    * Generates the deep link URL for a filament.
    *
    * A spool number rides in the fragment as `#/spool/show/{n}`, which Fluidd's spool

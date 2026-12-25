@@ -76,14 +76,6 @@ export interface PrinterImage {
   displayOrder: number;
 }
 
-/**
- * @deprecated Use PrinterSummarySimple instead.
- * This interface includes expensive calculations not used by the UI.
- */
-export interface PrinterSummaryWithFilament extends PrinterSummary {
-  loadedFilaments: PrinterFilamentSummaryDto[];
-}
-
 export interface PrinterDetail {
   id: number;
   make: string;

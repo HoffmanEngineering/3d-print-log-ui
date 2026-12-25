@@ -376,7 +376,7 @@ describe('PrintGroupedViewComponent', () => {
     fixture.detectChanges();
     await vi.advanceTimersByTimeAsync(500);
 
-    component.onProjectToggle('proj-1', 5);
+    component.onProjectToggle('proj-1');
     await vi.advanceTimersByTimeAsync(0);
     fixture.detectChanges();
 
@@ -414,7 +414,7 @@ describe('PrintGroupedViewComponent', () => {
     fixture.detectChanges();
     await vi.advanceTimersByTimeAsync(500);
 
-    component.onProjectToggle('proj-1', 5);
+    component.onProjectToggle('proj-1');
     await vi.advanceTimersByTimeAsync(0);
     fixture.detectChanges();
 
@@ -443,9 +443,9 @@ describe('PrintGroupedViewComponent', () => {
     fixture.detectChanges();
     await vi.advanceTimersByTimeAsync(500);
 
-    component.onProjectToggle('proj-1', 5); // open
+    component.onProjectToggle('proj-1'); // open
     await vi.advanceTimersByTimeAsync(0);
-    component.onProjectToggle('proj-1', 5); // close
+    component.onProjectToggle('proj-1'); // close
     fixture.detectChanges();
 
     const rows = component.flatRows();
@@ -471,7 +471,7 @@ describe('PrintGroupedViewComponent', () => {
     fixture.detectChanges();
     await vi.advanceTimersByTimeAsync(500);
 
-    component.onProjectToggle('proj-1', 5);
+    component.onProjectToggle('proj-1');
     await vi.advanceTimersByTimeAsync(0);
 
     // Change a filter

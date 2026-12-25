@@ -23,9 +23,6 @@ describe('GcodeFileParserService', () => {
   beforeEach(() => {
     registry = {
       resolve: vi.fn().mockName('SlicerRegistry.resolve'),
-      getSupportedSlicerNames: vi
-        .fn()
-        .mockName('SlicerRegistry.getSupportedSlicerNames'),
     } as unknown as MockedObject<SlicerRegistry>;
     dialog = {
       open: vi.fn().mockName('MatDialog.open'),
@@ -113,11 +110,6 @@ describe('GcodeFileParserService', () => {
     expect(print).toBeNull();
     expect(toastr.error).toHaveBeenCalled();
     expect(logging.logException).toHaveBeenCalled();
-  });
-
-  it('lists supported slicers from the registry', () => {
-    registry.getSupportedSlicerNames.mockReturnValue(['Orca Slicer', 'Cura']);
-    expect(service.getSupportedSlicers()).toEqual(['Orca Slicer', 'Cura']);
   });
 
   describe('parseWithMeta', () => {

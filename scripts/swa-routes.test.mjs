@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 
 import { MANIFEST_JSON } from './docs-paths.mjs';
 import { DOC_ROUTES, MARKETING_ROUTES } from './marketing-routes.mjs';
@@ -50,6 +50,13 @@ test('matchSwaRoute: a /* pattern matches below the segment, not beside it', () 
   assert.ok(matchSwaRoute('/prints/*', '/prints/1/edit'));
   assert.ok(!matchSwaRoute('/prints/*', '/prints'));
   assert.ok(!matchSwaRoute('/prints/*', '/printsx/1'));
+});
+
+test('matchSwaRoute: an extension list matches only those extensions', () => {
+  assert.ok(matchSwaRoute('/*.{js,css}', '/main-ABC.js'));
+  assert.ok(matchSwaRoute('/*.{js,css}', '/styles-ABC.css'));
+  assert.ok(!matchSwaRoute('/*.{js,css}', '/data.json'));
+  assert.ok(!matchSwaRoute('/*.{js,css}', '/prints'));
 });
 
 test('resolveSwaRewrite: the first matching rule wins', () => {
@@ -294,4 +301,30 @@ test('auth.md follows the auth.md section layout and links the docs', () => {
   assert.match(authMd, /<https:\/\/www\.3dprintlog\.com\/docs\/api>/);
   // Honesty about the extension we do not implement.
   assert.match(authMd, /does \*\*not\*\* implement the `agent_auth` extension/);
+});
+
+test('hashed scripts and styles are cached for good, unhashed ones are not', () => {
+  const cacheControl = (path) =>
+    config.routes.find((r) => matchSwaRoute(r.route, path))?.headers?.[
+      'cache-control'
+    ];
+  for (const path of [
+    '/main-5MPQI242.js',
+    '/chunk-B_x1-2Yz.js',
+    '/styles-A.css',
+  ]) {
+    assert.match(cacheControl(path), /max-age=31536000, immutable/, path);
+  }
+  // Names without a hash: a long cache would keep an old file after a deploy.
+  const viewer = readdirSync(
+    new URL('../src/assets/js/gcode-viewer/', import.meta.url)
+  ).filter((name) => name.endsWith('.js'));
+  assert.ok(viewer.length > 0, 'expected the G-code viewer scripts');
+  for (const name of viewer) {
+    assert.doesNotMatch(
+      cacheControl(`/assets/js/gcode-viewer/${name}`),
+      /immutable/,
+      name
+    );
+  }
 });

@@ -141,7 +141,15 @@
       "route": "/docs/printlog-bridge/anycubic",
       "rewrite": "/shells/app-shell.html"
     },
-    { "route": "/shells/*", "headers": { "cache-control": "no-cache" } }
+    { "route": "/shells/*", "headers": { "cache-control": "no-cache" } },
+    {
+      "route": "/assets/js/*",
+      "headers": { "cache-control": "public, must-revalidate, max-age=30" }
+    },
+    {
+      "route": "/*.{js,css}",
+      "headers": { "cache-control": "public, max-age=31536000, immutable" }
+    }
   ],
   "responseOverrides": { "404": { "rewrite": "/404.html" } },
   "mimeTypes": { ".md": "text/markdown; charset=utf-8" },

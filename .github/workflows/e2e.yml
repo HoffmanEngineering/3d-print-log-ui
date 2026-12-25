@@ -36,9 +36,16 @@ permissions:
   contents: read
 
 jobs:
-  e2e:
+  # The suite in four parts, each with its own database, API and dev server, so no part sees
+  # another's data. `e2e` below is the check the ruleset requires.
+  cypress:
+    name: cypress (${{ matrix.part }} of 4)
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
     # Runs whenever the PR carries `run-e2e`, on any of the events above, and
     # skips otherwise. A skipped job still reports a passing `e2e` check, which is
     # what makes it safe for the ruleset to require.
@@ -196,9 +203,21 @@ jobs:
           fi
           echo "API is serving seeded data."
 
+      # Deals the specs out in turn, so a new spec always lands in exactly one part. The
+      # capture-* generators are not tests (see excludeSpecPattern in cypress.config.ts).
+      - name: Pick this part's specs
+        id: specs
+        run: |
+          specs=$(find cypress/e2e -name '*.cy.ts' ! -name 'capture-*' | sort \
+            | awk -v part="${{ matrix.part }}" 'NR % 4 == part % 4' | paste -sd, -)
+          test -n "$specs"
+          echo "$specs" | tr ',' '\n'
+          echo "specs=$specs" >> "$GITHUB_OUTPUT"
+
       - name: Run Cypress
         uses: cypress-io/github-action@v7
         with:
+          spec: ${{ steps.specs.outputs.specs }}
           install: false
           start: npm run start:e2e
           wait-on: 'http://localhost:4200'
@@ -212,7 +231,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: cypress-artifacts
+          name: cypress-artifacts-${{ matrix.part }}
           if-no-files-found: ignore
           path: |
             cypress/screenshots
@@ -222,8 +241,25 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: server-logs
+          name: server-logs-${{ matrix.part }}
           if-no-files-found: ignore
           path: |
             api.log
             azurite.log
+
+  # The required check. It carries the same label condition as the suite, so an unlabelled PR still
+  # gets a skipped `e2e`, which passes. always() keeps it from being skipped, and so passing, when
+  # a part failed or was canceled.
+  e2e:
+    needs: cypress
+    if: >
+      always() && (github.event_name != 'pull_request' ||
+      contains(github.event.pull_request.labels.*.name, 'run-e2e'))
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every part passed
+        env:
+          RESULT: ${{ needs.cypress.result }}
+        run: |
+          echo "cypress: $RESULT"
+          [ "$RESULT" = "success" ]

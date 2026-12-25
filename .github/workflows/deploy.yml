@@ -10,6 +10,11 @@ on:
 permissions:
   contents: read
 
+# npm ci downloads the Cypress app unless told not to. Nothing here runs Cypress (e2e.yml does);
+# the Cypress typecheck needs only the npm package.
+env:
+  CYPRESS_INSTALL_BINARY: '0'
+
 jobs:
   # Everything slow and everything that can fail lives here, deliberately with
   # no `environment:` so it runs immediately on a tag push. The approval gate is

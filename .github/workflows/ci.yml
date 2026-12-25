@@ -10,6 +10,11 @@ on:
 permissions:
   contents: read
 
+# npm ci downloads the Cypress app unless told not to. Nothing here runs Cypress (e2e.yml does);
+# the Cypress typecheck needs only the npm package.
+env:
+  CYPRESS_INSTALL_BINARY: '0'
+
 # A second push to the same PR makes the earlier run redundant. This suite runs
 # lint, unit tests, script tests, strict typecheck and two builds, so cancelling
 # saves a meaningful amount of Actions time.
@@ -37,9 +42,16 @@ jobs:
         run: npm run lint:brief
 
       # The unit tests run in Playwright's Chromium (Vitest browser mode), which npm ci
-      # does not download.
+      # does not download. Cached, and without --with-deps: the runner image already has the
+      # libraries Chromium needs, and checking them with apt took longer than the download.
+      - name: Cache the unit tests' browser
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
       - name: Install the unit tests' browser
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install chromium
 
       - name: Test, with coverage
         run: npm run test:coverage

@@ -26,6 +26,8 @@ describe('FileAttachmentSectionComponent', () => {
     maxFilesPerPrint: signal(5),
     maxFileStorageBytes: signal(53687091200),
     usedFileStorageBytes: signal(5368709120),
+    storageUsageKnown: signal(true),
+    loadStorageUsage: vi.fn().mockName('SubscriptionService.loadStorageUsage'),
   };
 
   const mockPrintFileService = {
@@ -83,6 +85,29 @@ describe('FileAttachmentSectionComponent', () => {
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('app-file-drop-zone')).toBeTruthy();
+  });
+
+  it('asks for the storage used only where the quota shows', () => {
+    mockSubscriptionService.loadStorageUsage.mockClear();
+    fixture.componentRef.setInput('editable', false);
+    fixture.detectChanges();
+    expect(mockSubscriptionService.loadStorageUsage).not.toHaveBeenCalled();
+
+    fixture.componentRef.setInput('editable', true);
+    fixture.detectChanges();
+    expect(mockSubscriptionService.loadStorageUsage).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows no figure until the storage used is known', () => {
+    mockSubscriptionService.storageUsageKnown.set(false);
+    fixture.componentRef.setInput('editable', true);
+    fixture.detectChanges();
+    const quota = () => fixture.nativeElement.querySelector('.quota');
+    expect(quota()).toBeNull();
+
+    mockSubscriptionService.storageUsageKnown.set(true);
+    fixture.detectChanges();
+    expect(quota().textContent).toContain('5.0 GB of');
   });
 
   it('should display quota usage', () => {
@@ -200,6 +225,8 @@ describe('FileAttachmentSectionComponent (free user)', () => {
     maxFilesPerPrint: signal(0),
     maxFileStorageBytes: signal(0),
     usedFileStorageBytes: signal(0),
+    storageUsageKnown: signal(true),
+    loadStorageUsage: vi.fn().mockName('SubscriptionService.loadStorageUsage'),
   };
 
   const mockPrintFileService = {
@@ -269,6 +296,8 @@ describe('FileAttachmentSectionComponent (upload limits)', () => {
     maxFilesPerPrint,
     maxFileStorageBytes: signal(53687091200),
     usedFileStorageBytes: signal(0),
+    storageUsageKnown: signal(true),
+    loadStorageUsage: vi.fn().mockName('SubscriptionService.loadStorageUsage'),
   };
 
   const mockPrintFileService = {

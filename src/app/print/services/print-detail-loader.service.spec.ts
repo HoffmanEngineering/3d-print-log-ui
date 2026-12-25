@@ -87,6 +87,26 @@ describe('PrintDetailLoaderService', () => {
     expect(loggingService.logException).toHaveBeenCalled();
   });
 
+  it('loads the print alone without asking for its uploader', async () => {
+    printService.getPrintDetail.mockReturnValue(
+      of({ id: 1, createdByUserId: 7 } as any)
+    );
+
+    const print = await lastValueFrom(service.loadPrint(1));
+
+    expect(print?.id).toBe(1);
+    expect(userService.getUserSummary).not.toHaveBeenCalled();
+  });
+
+  it('gives a null print, never an error, when loading the print alone fails', async () => {
+    printService.getPrintDetail.mockReturnValue(
+      throwError(() => ({ status: 500 }))
+    );
+
+    await expect(lastValueFrom(service.loadPrint(1))).resolves.toBeNull();
+    expect(loggingService.logException).toHaveBeenCalled();
+  });
+
   it('never emits an error, whatever the failure', async () => {
     printService.getPrintDetail.mockReturnValue(
       throwError(() => new TypeError('network down'))

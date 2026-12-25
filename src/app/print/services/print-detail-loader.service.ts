@@ -36,7 +36,7 @@ export class PrintDetailLoaderService {
   private readonly loggingService = inject(LoggingService);
 
   load(printId: number): Observable<PrintDetailWithUser> {
-    return this.printService.getPrintDetail(printId).pipe(
+    return this.loadPrint(printId).pipe(
       mergeMap((print) => {
         if (print === null) {
           return of({ print, user: null } as PrintDetailWithUser);
@@ -47,7 +47,16 @@ export class PrintDetailLoaderService {
           catchError(() => of(null as UserSummaryDto | null)),
           map((user) => ({ print, user }) as PrintDetailWithUser)
         );
-      }),
+      })
+    );
+  }
+
+  /**
+   * The print alone, for the editor, which never shows who uploaded it. Null when it cannot be
+   * loaded; like `load`, it never errors.
+   */
+  loadPrint(printId: number): Observable<PrintDetail | null> {
+    return this.printService.getPrintDetail(printId).pipe(
       // getPrintDetail errors on any non-2xx. A plain 404 is "this print does
       // not exist", which the not-found view exists to explain. A 500 or a
       // network failure is NOT that, but the page has only one empty state, so
@@ -61,7 +70,7 @@ export class PrintDetailLoaderService {
         if (status !== 403 && status !== 404) {
           this.loggingService.logException(error);
         }
-        return of({ print: null, user: null } as PrintDetailWithUser);
+        return of(null as PrintDetail | null);
       })
     );
   }

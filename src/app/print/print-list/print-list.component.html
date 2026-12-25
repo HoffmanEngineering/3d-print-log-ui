@@ -205,6 +205,7 @@
       [defaultElectricityKwhRateSetting]="defaultElectricityKwhRateSetting"
       [defaultElectricityWattageSetting]="defaultElectricityWattageSetting"
       [preferredUnit]="preferredFilamentUnit()"
+      (feedLoaded)="onGroupedFeedLoaded($event)"
     >
       <app-print-empty-state
         printEmptyState

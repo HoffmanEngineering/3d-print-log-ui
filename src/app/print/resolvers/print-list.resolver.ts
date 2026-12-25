@@ -8,10 +8,20 @@ import {
   PrintSummarySortColumn,
 } from '../../core/services/print.service';
 
-/** The prints list page the URL's query describes. */
-export const printListResolver: ResolveFn<PagedList<PrintSummary>> = (
+/** Which view the prints list was last left in: 'list' or 'grouped'. */
+export const PRINT_LIST_VIEW_MODE_KEY = 'print_list_view_mode';
+
+/**
+ * The prints list page the URL's query describes, or null when the list opens grouped by project:
+ * that view loads its own feed and never reads this page. Switching to the flat list fetches it.
+ */
+export const printListResolver: ResolveFn<PagedList<PrintSummary> | null> = (
   route
 ) => {
+  if (localStorage.getItem(PRINT_LIST_VIEW_MODE_KEY) === 'grouped') {
+    return null;
+  }
+
   let defaultPageSize = 10;
   const savedPageSize = localStorage.getItem('print_list_page_size');
   if (savedPageSize) {

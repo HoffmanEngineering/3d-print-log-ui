@@ -6,6 +6,7 @@ import {
   computed,
   inject,
   input,
+  output,
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
@@ -145,6 +146,9 @@ export class PrintGroupedViewComponent implements OnInit {
   readonly preferredUnit = input<PrintFilamentSourceMeasurement>(
     PrintFilamentSourceMeasurement.Weight
   );
+
+  /** How many rows the current filters match, each time the feed loads. */
+  readonly feedLoaded = output<number>();
 
   /** A resin row's usage in mL; null for rows the chips show in grams (printlog-bridge#97). */
   protected readonly volumeUsageLabel = volumeUsageLabel;
@@ -300,6 +304,7 @@ export class PrintGroupedViewComponent implements OnInit {
           // Only on success: a failed first load leaves nothing on screen, so
           // the next attempt is still a first paint.
           this.hasLoadedOnce.set(true);
+          this.feedLoaded.emit(result.paging.totalCount);
         },
         error: () => {
           this.loading.set(false);

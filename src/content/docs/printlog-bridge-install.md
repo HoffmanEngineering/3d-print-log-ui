@@ -7,7 +7,7 @@ nav: false
 group: integrations
 order: 43
 mode: how-to
-updated: 2026-12-01
+updated: 2026-12-22
 related: [printlog-bridge, printlog-bridge-docker, printlog-bridge-spools, printlog-bridge-troubleshooting]
 ---
 
@@ -101,7 +101,7 @@ For a scripted install, or when `pair` says pairing isn't available, the bridge 
 
 4. Restart printlog-bridge from the services menu in Mainsail or Fluidd, or run `sudo systemctl restart printlog-bridge`.
 
-While its config needs fixing (no device token or key, no `printer_id`), the service stops and waits for you rather than restarting itself.
+Started with no device token or key, the service pairs by itself and shows the code in its log. With no `printer_id`, it waits, and carries on within seconds of you saving one. If the config has a mistake in it, the service stops until you fix it and start it again.
 
 <doc-callout kind="warning" heading="Keep the key out of printlog-bridge.cfg">
   <p>

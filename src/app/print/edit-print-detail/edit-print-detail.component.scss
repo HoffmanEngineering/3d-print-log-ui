@@ -409,6 +409,23 @@ form > div {
   color: var(--app-error-text);
 }
 
+// The way out of the short first-print form.
+.more-fields {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0 16px;
+  font-size: 0.875rem;
+  text-align: center;
+  color: var(--app-text-secondary);
+}
+
+// Focused by script when "Show all fields" leaves the page; it is not a control.
+mat-card-title:focus {
+  outline: none;
+}
+
 // ---- Page layout. Breakpoints are 960px (stacked rows below) and 1280px
 // (the sidebar ad).
 
@@ -559,6 +576,11 @@ form > div {
 
   .print-time {
     max-width: 30%;
+  }
+
+  // No completion fields beside it in the short form.
+  .time-row--short .print-time {
+    max-width: 100%;
   }
 
   .completion {

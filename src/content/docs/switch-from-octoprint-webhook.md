@@ -7,7 +7,7 @@ nav: false
 group: integrations
 order: 41
 mode: how-to
-updated: 2026-10-29
+updated: 2026-12-22
 related: [octoprint-webhook, printlog-bridge-octoprint, printlog-bridge, printlog-bridge-docker, printers]
 ---
 
@@ -48,7 +48,7 @@ api_key = a-key-from-octoprint
 
 ### Step 2: Check that the bridge logs a print {#check}
 
-Restart the bridge, then run `doctor`:
+The bridge picks up the change within a few seconds. Run `doctor`:
 
 ```
 docker exec printlog-bridge printlog-bridge doctor

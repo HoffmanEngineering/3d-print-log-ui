@@ -22,17 +22,17 @@ export const SLICER_CONFIGS: Record<string, SlicerConfig> = {
     route: 'orcaslicer',
     title: 'Track Prints from OrcaSlicer | 3D Print Log',
     metaDescription:
-      'Automatically log every OrcaSlicer print in 3D Print Log. Send print time, filament usage, and settings straight from OrcaSlicer. Free.',
+      'Log your OrcaSlicer prints in 3D Print Log. Send print time, filament usage, and settings straight from OrcaSlicer. Free.',
     h1: 'Log 3D Prints from OrcaSlicer',
     intro:
-      'OrcaSlicer and its vendor forks can send every print to 3D Print Log automatically using our post-processing uploader.',
+      'OrcaSlicer and its vendor forks can send each print to 3D Print Log when you export it, using our post-processing uploader.',
     steps: [
       'Download the 3D Print Log uploader from GitHub.',
-      'In OrcaSlicer, open Process settings and add the uploader as a post-processing script.',
-      'Slice and print. Your print time, filament usage, and settings are logged automatically.',
+      'Run it once (on Windows, double-click it). Its setup wizard adds a "- 3DPrintLog" preset, with the uploader as its post-processing script, for each process profile.',
+      'Pick a "- 3DPrintLog" preset, then slice and export. Your browser opens a print with the time, filament usage, and settings filled in. Check it over and save.',
     ],
     downloadUrl:
-      'https://github.com/ChristopherHoffman/Slic3rPostProcessingUploader/releases',
+      'https://github.com/HoffmanEngineering/Slic3rPostProcessingUploader/releases',
     downloadLabel: 'Download the uploader on GitHub',
     docsRoute: '/docs/slic3r-uploader',
     relatedForks: [
@@ -47,14 +47,14 @@ export const SLICER_CONFIGS: Record<string, SlicerConfig> = {
     route: 'cura',
     title: 'Track Prints from Ultimaker Cura | 3D Print Log',
     metaDescription:
-      'Automatically log every Cura print in 3D Print Log. Send print time, filament usage, and settings straight from Ultimaker Cura. Free.',
+      'Log your Cura prints in 3D Print Log. Send print time, filament usage, and settings straight from Ultimaker Cura. Free.',
     h1: 'Log 3D Prints from Ultimaker Cura',
     intro:
-      'The 3D Print Log plugin for Ultimaker Cura sends your print details and settings to 3D Print Log when you save a project.',
+      'The 3D Print Log plugin for Ultimaker Cura sends your print details and settings to 3D Print Log when you save G-code.',
     steps: [
-      'Open the Cura Marketplace and install the 3D Print Log plugin.',
-      'Sign in to 3D Print Log from the plugin.',
-      'Slice and save. Your print is logged with its settings automatically.',
+      'Open the Cura Marketplace and install the 3D Print Log Uploader plugin.',
+      'Slice and save the G-code. When Cura asks, choose to send the print to 3D Print Log.',
+      'Your browser opens a print with the details filled in. Check it over and save.',
     ],
     downloadUrl:
       'https://marketplace.ultimaker.com/app/cura/plugins/3d-print-log/3dPrintLogUploader',
@@ -65,17 +65,17 @@ export const SLICER_CONFIGS: Record<string, SlicerConfig> = {
     route: 'prusaslicer',
     title: 'Track Prints from PrusaSlicer | 3D Print Log',
     metaDescription:
-      'Automatically log every PrusaSlicer print in 3D Print Log. Send print time, filament usage, and settings straight from PrusaSlicer. Free.',
+      'Log your PrusaSlicer prints in 3D Print Log. Send print time, filament usage, and settings straight from PrusaSlicer. Free.',
     h1: 'Log 3D Prints from PrusaSlicer',
     intro:
-      'PrusaSlicer can send every print to 3D Print Log automatically using our post-processing uploader.',
+      'PrusaSlicer can send each print to 3D Print Log when you export it, using our post-processing uploader.',
     steps: [
       'Download the 3D Print Log uploader from GitHub.',
       'In PrusaSlicer, open Print Settings and add the uploader under Output options as a post-processing script.',
-      'Slice and print. Your print time, filament usage, and settings are logged automatically.',
+      'Slice and export. Your browser opens a print with the time, filament usage, and settings filled in. Check it over and save.',
     ],
     downloadUrl:
-      'https://github.com/ChristopherHoffman/Slic3rPostProcessingUploader/releases',
+      'https://github.com/HoffmanEngineering/Slic3rPostProcessingUploader/releases',
     downloadLabel: 'Download the uploader on GitHub',
     docsRoute: '/docs/slic3r-uploader',
   },
@@ -83,17 +83,17 @@ export const SLICER_CONFIGS: Record<string, SlicerConfig> = {
     route: 'bambu-studio',
     title: 'Track Prints from Bambu Studio | 3D Print Log',
     metaDescription:
-      'Automatically log every Bambu Studio print in 3D Print Log. Send print time, filament usage, and settings straight from Bambu Studio. Free.',
+      'Log your Bambu Studio prints in 3D Print Log. Send print time, filament usage, and settings straight from Bambu Studio. Free.',
     h1: 'Log 3D Prints from Bambu Studio',
     intro:
-      'Bambu Studio can send every print to 3D Print Log automatically using our post-processing uploader.',
+      'Bambu Studio can send each print to 3D Print Log when you export it, using our post-processing uploader.',
     steps: [
       'Download the 3D Print Log uploader from GitHub.',
       'In Bambu Studio, open the Others tab in Process settings and add the uploader as a post-processing script.',
-      'Slice and print. Your print time, filament usage, and settings are logged automatically.',
+      'Slice and export. Your browser opens a print with the time, filament usage, and settings filled in. Check it over and save.',
     ],
     downloadUrl:
-      'https://github.com/ChristopherHoffman/Slic3rPostProcessingUploader/releases',
+      'https://github.com/HoffmanEngineering/Slic3rPostProcessingUploader/releases',
     downloadLabel: 'Download the uploader on GitHub',
     docsRoute: '/docs/slic3r-uploader',
   },
@@ -101,17 +101,17 @@ export const SLICER_CONFIGS: Record<string, SlicerConfig> = {
     route: 'creality-print',
     title: 'Track Prints from Creality Print | 3D Print Log',
     metaDescription:
-      'Automatically log every Creality Print job in 3D Print Log. Send print time, filament usage, and settings straight from Creality Print. Free.',
+      'Log your Creality Print prints in 3D Print Log. Send print time, filament usage, and settings straight from Creality Print. Free.',
     h1: 'Log 3D Prints from Creality Print',
     intro:
-      'Creality Print can send every print to 3D Print Log automatically using our post-processing uploader.',
+      'Creality Print can send each print to 3D Print Log when you export it, using our post-processing uploader.',
     steps: [
       'Download the 3D Print Log uploader from GitHub.',
       'In Creality Print, add the uploader as a post-processing script in your print settings.',
-      'Slice and print. Your print time, filament usage, and settings are logged automatically.',
+      'Slice and export. Your browser opens a print with the time, filament usage, and settings filled in. Check it over and save.',
     ],
     downloadUrl:
-      'https://github.com/ChristopherHoffman/Slic3rPostProcessingUploader/releases',
+      'https://github.com/HoffmanEngineering/Slic3rPostProcessingUploader/releases',
     downloadLabel: 'Download the uploader on GitHub',
     docsRoute: '/docs/slic3r-uploader',
   },
@@ -119,7 +119,7 @@ export const SLICER_CONFIGS: Record<string, SlicerConfig> = {
     route: 'snapmaker-orca',
     title: 'Track Prints from Snapmaker Orca | 3D Print Log',
     metaDescription:
-      'Automatically log every Snapmaker Orca print in 3D Print Log. Send print time, filament usage, and settings straight from Snapmaker Orca. Free.',
+      'Log your Snapmaker Orca prints in 3D Print Log. Send print time, filament usage, and settings straight from Snapmaker Orca. Free.',
     h1: 'Log 3D Prints from Snapmaker Orca',
     intro:
       'Snapmaker Orca is built on OrcaSlicer, so it works with the same 3D Print Log uploader.',
@@ -127,11 +127,11 @@ export const SLICER_CONFIGS: Record<string, SlicerConfig> = {
       'Snapmaker Orca ships tuned for Snapmaker machines such as the Artisan and the J1 IDEX printer. It keeps the OrcaSlicer post-processing workflow, so the uploader script installs the same way it does in OrcaSlicer.',
     steps: [
       'Download the 3D Print Log uploader from GitHub.',
-      'In Snapmaker Orca, add the uploader as a post-processing script under Process settings.',
-      'Slice and print. Your print is logged automatically.',
+      'Run it once (on Windows, double-click it). Its setup wizard adds a "- 3DPrintLog" preset, with the uploader as its post-processing script, for each process profile.',
+      'Pick a "- 3DPrintLog" preset, then slice and export. Your browser opens a print with the time, filament usage, and settings filled in. Check it over and save.',
     ],
     downloadUrl:
-      'https://github.com/ChristopherHoffman/Slic3rPostProcessingUploader/releases',
+      'https://github.com/HoffmanEngineering/Slic3rPostProcessingUploader/releases',
     downloadLabel: 'Download the uploader on GitHub',
     docsRoute: '/docs/slic3r-uploader',
     hubRoute: '/orcaslicer',
@@ -140,7 +140,7 @@ export const SLICER_CONFIGS: Record<string, SlicerConfig> = {
     route: 'anycubic-slicer',
     title: 'Track Prints from Anycubic Slicer Next | 3D Print Log',
     metaDescription:
-      'Automatically log every Anycubic Slicer Next print in 3D Print Log. Send print time, filament usage, and settings straight from Anycubic Slicer Next. Free.',
+      'Log your Anycubic Slicer Next prints in 3D Print Log. Send print time, filament usage, and settings straight from Anycubic Slicer Next. Free.',
     h1: 'Log 3D Prints from Anycubic Slicer Next',
     intro:
       'Anycubic Slicer Next is built on OrcaSlicer, so it works with the same 3D Print Log uploader.',
@@ -148,11 +148,11 @@ export const SLICER_CONFIGS: Record<string, SlicerConfig> = {
       'Anycubic Slicer Next is the OrcaSlicer-based slicer Anycubic ships for the Kobra 3 and Photon series machines. It keeps the OrcaSlicer post-processing workflow, so the uploader script installs the same way.',
     steps: [
       'Download the 3D Print Log uploader from GitHub.',
-      'In Anycubic Slicer Next, add the uploader as a post-processing script under Process settings.',
-      'Slice and print. Your print is logged automatically.',
+      'Run it once (on Windows, double-click it). Its setup wizard adds a "- 3DPrintLog" preset, with the uploader as its post-processing script, for each process profile.',
+      'Pick a "- 3DPrintLog" preset, then slice and export. Your browser opens a print with the time, filament usage, and settings filled in. Check it over and save.',
     ],
     downloadUrl:
-      'https://github.com/ChristopherHoffman/Slic3rPostProcessingUploader/releases',
+      'https://github.com/HoffmanEngineering/Slic3rPostProcessingUploader/releases',
     downloadLabel: 'Download the uploader on GitHub',
     docsRoute: '/docs/slic3r-uploader',
     hubRoute: '/orcaslicer',
@@ -161,7 +161,7 @@ export const SLICER_CONFIGS: Record<string, SlicerConfig> = {
     route: 'elegoo-slicer',
     title: 'Track Prints from Elegoo Slicer | 3D Print Log',
     metaDescription:
-      'Automatically log every Elegoo Slicer print in 3D Print Log. Send print time, filament usage, and settings straight from Elegoo Slicer. Free.',
+      'Log your Elegoo Slicer prints in 3D Print Log. Send print time, filament usage, and settings straight from Elegoo Slicer. Free.',
     h1: 'Log 3D Prints from Elegoo Slicer',
     intro:
       'Elegoo Slicer is built on OrcaSlicer, so it works with the same 3D Print Log uploader.',
@@ -170,10 +170,10 @@ export const SLICER_CONFIGS: Record<string, SlicerConfig> = {
     steps: [
       'Download the 3D Print Log uploader from GitHub.',
       'In Elegoo Slicer, add the uploader as a post-processing script under Process settings.',
-      'Slice and print. Your print is logged automatically.',
+      'Slice and export. Your browser opens a print with the time, filament usage, and settings filled in. Check it over and save.',
     ],
     downloadUrl:
-      'https://github.com/ChristopherHoffman/Slic3rPostProcessingUploader/releases',
+      'https://github.com/HoffmanEngineering/Slic3rPostProcessingUploader/releases',
     downloadLabel: 'Download the uploader on GitHub',
     docsRoute: '/docs/slic3r-uploader',
     hubRoute: '/orcaslicer',
@@ -182,7 +182,7 @@ export const SLICER_CONFIGS: Record<string, SlicerConfig> = {
     route: 'qidi-studio',
     title: 'Track Prints from QIDI Studio | 3D Print Log',
     metaDescription:
-      'Automatically log every QIDI Studio print in 3D Print Log. Send print time, filament usage, and settings straight from QIDI Studio. Free.',
+      'Log your QIDI Studio prints in 3D Print Log. Send print time, filament usage, and settings straight from QIDI Studio. Free.',
     h1: 'Log 3D Prints from QIDI Studio',
     intro:
       'QIDI Studio is built on OrcaSlicer, so it works with the same 3D Print Log uploader.',
@@ -191,10 +191,10 @@ export const SLICER_CONFIGS: Record<string, SlicerConfig> = {
     steps: [
       'Download the 3D Print Log uploader from GitHub.',
       'In QIDI Studio, add the uploader as a post-processing script under Process settings.',
-      'Slice and print. Your print is logged automatically.',
+      'Slice and export. Your browser opens a print with the time, filament usage, and settings filled in. Check it over and save.',
     ],
     downloadUrl:
-      'https://github.com/ChristopherHoffman/Slic3rPostProcessingUploader/releases',
+      'https://github.com/HoffmanEngineering/Slic3rPostProcessingUploader/releases',
     downloadLabel: 'Download the uploader on GitHub',
     docsRoute: '/docs/slic3r-uploader',
     hubRoute: '/orcaslicer',
@@ -203,7 +203,7 @@ export const SLICER_CONFIGS: Record<string, SlicerConfig> = {
     route: 'orca-flashforge',
     title: 'Track Prints from Orca-FlashForge | 3D Print Log',
     metaDescription:
-      'Automatically log every Orca-FlashForge print in 3D Print Log. Send print time, filament usage, and settings straight from Orca-FlashForge. Free.',
+      'Log your Orca-FlashForge prints in 3D Print Log. Send print time, filament usage, and settings straight from Orca-FlashForge. Free.',
     h1: 'Log 3D Prints from Orca-FlashForge',
     intro:
       'Orca-FlashForge is built on OrcaSlicer, so it works with the same 3D Print Log uploader.',
@@ -212,10 +212,10 @@ export const SLICER_CONFIGS: Record<string, SlicerConfig> = {
     steps: [
       'Download the 3D Print Log uploader from GitHub.',
       'In Orca-FlashForge, add the uploader as a post-processing script under Process settings.',
-      'Slice and print. Your print is logged automatically.',
+      'Slice and export. Your browser opens a print with the time, filament usage, and settings filled in. Check it over and save.',
     ],
     downloadUrl:
-      'https://github.com/ChristopherHoffman/Slic3rPostProcessingUploader/releases',
+      'https://github.com/HoffmanEngineering/Slic3rPostProcessingUploader/releases',
     downloadLabel: 'Download the uploader on GitHub',
     docsRoute: '/docs/slic3r-uploader',
     hubRoute: '/orcaslicer',

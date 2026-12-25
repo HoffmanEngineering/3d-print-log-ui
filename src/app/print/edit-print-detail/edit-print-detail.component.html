@@ -12,7 +12,7 @@
       (ngSubmit)="onSubmit()"
       autocomplete="off"
     >
-      <mat-card-title class="grow"
+      <mat-card-title class="grow" tabindex="-1"
         >{{ this.printForm.get('id').value !== null ? 'Edit' : 'Add' }} 3D
         Print</mat-card-title
       >
@@ -197,12 +197,14 @@
             </button>
           </div>
         }
-        <app-project-selector
-          class="field"
-          [initialProjectId]="printDetail?.projectId ?? null"
-          [initialProjectName]="printDetail?.projectName ?? null"
-          (projectSelected)="onProjectSelected($event)"
-        />
+        @if (!shortForm()) {
+          <app-project-selector
+            class="field"
+            [initialProjectId]="printDetail?.projectId ?? null"
+            [initialProjectName]="printDetail?.projectName ?? null"
+            (projectSelected)="onProjectSelected($event)"
+          />
+        }
         <div class="field inline-row">
           <div class="input-row desktop-margin-offset date-row">
             <mat-form-field class="start-date">
@@ -248,68 +250,77 @@
             Now
           </button>
         </div>
-        <mat-form-field class="field">
-          <mat-label> Thing URL</mat-label>
-          <input
-            id="edit-print-url"
-            matInput
-            type="url"
-            formControlName="url"
-            maxlength="1000"
-          />
-        </mat-form-field>
-        <div class="field time-row">
-          <mat-form-field class="print-time" style="margin: 0px 5px 0px 0px">
-            <mat-label> Estimated Print Time</mat-label>
+        @if (!shortForm()) {
+          <mat-form-field class="field">
+            <mat-label> Thing URL</mat-label>
             <input
-              id="edit-print-estimated-print-time"
+              id="edit-print-url"
               matInput
-              type="text"
-              placeholder="Ex: 6h 31m 15s  or  2 hours 10 min"
-              formControlName="estimatedPrintTimeInSeconds"
-              (change)="getEstimatedCompletedDate()"
+              type="url"
+              formControlName="url"
+              maxlength="1000"
             />
           </mat-form-field>
-          <div class="completion" style="margin: 0">
-            <div class="completion-row">
-              <mat-form-field class="completion-field">
-                <mat-label>Est. Completion Date</mat-label>
-                <input
-                  matInput
-                  [matDatepicker]="estimatedDatePicker"
-                  placeholder="Estimated Completion Date"
-                  [ngModel]="getEstimatedCompletedDateOnly()"
-                  [ngModelOptions]="{ standalone: true }"
-                  [disabled]="true"
-                  aria-label="The estimated date of completion."
-                />
-                <mat-datepicker-toggle
-                  matSuffix
-                  [for]="estimatedDatePicker"
-                ></mat-datepicker-toggle>
-                <mat-datepicker #estimatedDatePicker></mat-datepicker>
-              </mat-form-field>
-              <mat-form-field class="completion-field">
-                <mat-label>Est. Completion Time</mat-label>
-                <input
-                  matInput
-                  type="time"
-                  step="1"
-                  placeholder="Estimated Completion Time"
-                  [ngModel]="getEstimatedCompletedTimeOnly()"
-                  [ngModelOptions]="{ standalone: true }"
-                  [disabled]="true"
-                  aria-label="The estimated time of completion."
-                />
-              </mat-form-field>
-              <!-- Empty space to align with the "Now" button in the actual completion section -->
-              <div class="completion-now"></div>
-            </div>
+        }
+        @if (showEstimates()) {
+          <div class="field time-row" [class.time-row--short]="shortForm()">
+            <mat-form-field class="print-time" style="margin: 0px 5px 0px 0px">
+              <mat-label> Estimated Print Time</mat-label>
+              <input
+                id="edit-print-estimated-print-time"
+                matInput
+                type="text"
+                placeholder="Ex: 6h 31m 15s  or  2 hours 10 min"
+                formControlName="estimatedPrintTimeInSeconds"
+                (change)="getEstimatedCompletedDate()"
+              />
+            </mat-form-field>
+            @if (!shortForm()) {
+              <div class="completion" style="margin: 0">
+                <div class="completion-row">
+                  <mat-form-field class="completion-field">
+                    <mat-label>Est. Completion Date</mat-label>
+                    <input
+                      matInput
+                      [matDatepicker]="estimatedDatePicker"
+                      placeholder="Estimated Completion Date"
+                      [ngModel]="getEstimatedCompletedDateOnly()"
+                      [ngModelOptions]="{ standalone: true }"
+                      [disabled]="true"
+                      aria-label="The estimated date of completion."
+                    />
+                    <mat-datepicker-toggle
+                      matSuffix
+                      [for]="estimatedDatePicker"
+                    ></mat-datepicker-toggle>
+                    <mat-datepicker #estimatedDatePicker></mat-datepicker>
+                  </mat-form-field>
+                  <mat-form-field class="completion-field">
+                    <mat-label>Est. Completion Time</mat-label>
+                    <input
+                      matInput
+                      type="time"
+                      step="1"
+                      placeholder="Estimated Completion Time"
+                      [ngModel]="getEstimatedCompletedTimeOnly()"
+                      [ngModelOptions]="{ standalone: true }"
+                      [disabled]="true"
+                      aria-label="The estimated time of completion."
+                    />
+                  </mat-form-field>
+                  <!-- Empty space to align with the "Now" button in the actual completion section -->
+                  <div class="completion-now"></div>
+                </div>
+              </div>
+            }
           </div>
-        </div>
+        }
         <!-- Actual -->
-        <div class="field time-row">
-          <mat-form-field class="print-time" style="margin: 0px 5px 0px 0px">
+        <div class="field time-row" [class.time-row--short]="shortForm()">
+          <mat-form-field
+            class="print-time"
+            [style.margin]="shortForm() ? '0' : '0px 5px 0px 0px'"
+          >
             <mat-label> Actual Print Time</mat-label>
             <input
               id="edit-print-actual-print-time"
@@ -320,75 +331,79 @@
               (change)="getActualCompletedDate()"
             />
           </mat-form-field>
-          <div class="completion">
-            <div class="completion-row">
-              <mat-form-field class="completion-field">
-                <mat-label>Completion Date</mat-label>
-                <input
-                  matInput
-                  [matDatepicker]="actualDatePicker"
-                  placeholder="Completion Date"
-                  [ngModel]="getActualCompletedDateOnly()"
-                  (ngModelChange)="updateActualCompletedDateOnly($event)"
-                  [ngModelOptions]="{ standalone: true }"
-                  aria-label="The date of completion."
-                />
-                <mat-datepicker-toggle
-                  matSuffix
-                  [for]="actualDatePicker"
-                ></mat-datepicker-toggle>
-                <mat-datepicker #actualDatePicker></mat-datepicker>
-              </mat-form-field>
-              <mat-form-field class="completion-field">
-                <mat-label>Completion Time</mat-label>
-                <input
-                  matInput
-                  type="time"
-                  step="1"
-                  placeholder="Completion Time"
-                  [ngModel]="getActualCompletedTimeOnly()"
-                  (ngModelChange)="updateActualCompletedTimeOnly($event)"
-                  [ngModelOptions]="{ standalone: true }"
-                  aria-label="The time of completion."
-                />
-              </mat-form-field>
-              <button
-                class="completion-now"
-                style="height: 56px"
-                mat-stroked-button
-                type="button"
-                (click)="setActualCompletedDateToNow()"
-                aria-label="Set the Completed Date to now."
-              >
-                Now
-              </button>
+          @if (!shortForm()) {
+            <div class="completion">
+              <div class="completion-row">
+                <mat-form-field class="completion-field">
+                  <mat-label>Completion Date</mat-label>
+                  <input
+                    matInput
+                    [matDatepicker]="actualDatePicker"
+                    placeholder="Completion Date"
+                    [ngModel]="getActualCompletedDateOnly()"
+                    (ngModelChange)="updateActualCompletedDateOnly($event)"
+                    [ngModelOptions]="{ standalone: true }"
+                    aria-label="The date of completion."
+                  />
+                  <mat-datepicker-toggle
+                    matSuffix
+                    [for]="actualDatePicker"
+                  ></mat-datepicker-toggle>
+                  <mat-datepicker #actualDatePicker></mat-datepicker>
+                </mat-form-field>
+                <mat-form-field class="completion-field">
+                  <mat-label>Completion Time</mat-label>
+                  <input
+                    matInput
+                    type="time"
+                    step="1"
+                    placeholder="Completion Time"
+                    [ngModel]="getActualCompletedTimeOnly()"
+                    (ngModelChange)="updateActualCompletedTimeOnly($event)"
+                    [ngModelOptions]="{ standalone: true }"
+                    aria-label="The time of completion."
+                  />
+                </mat-form-field>
+                <button
+                  class="completion-now"
+                  style="height: 56px"
+                  mat-stroked-button
+                  type="button"
+                  (click)="setActualCompletedDateToNow()"
+                  aria-label="Set the Completed Date to now."
+                >
+                  Now
+                </button>
+              </div>
             </div>
-          </div>
+          }
         </div>
-        @if (getElectricityPreview(); as preview) {
-          @if (preview.valid) {
-            <div class="field" style="font-size: 0.9em; color: #666">
-              Electricity cost:
-              {{
-                (isEstimatedElectricityPreview() ? '~' : '') +
-                  preview.formattedCost
-              }}
-            </div>
-          } @else if ($any(preview).message) {
-            <div class="field" style="font-size: 0.9em; color: #888">
-              <mat-icon
-                inline
-                style="
-                  font-size: 14px;
-                  width: 14px;
-                  height: 14px;
-                  vertical-align: text-bottom;
-                "
-                >warning</mat-icon
-              >
-              {{ $any(preview).message }} —
-              <a routerLink="/settings">configure in Settings</a>
-            </div>
+        @if (!shortForm()) {
+          @if (getElectricityPreview(); as preview) {
+            @if (preview.valid) {
+              <div class="field" style="font-size: 0.9em; color: #666">
+                Electricity cost:
+                {{
+                  (isEstimatedElectricityPreview() ? '~' : '') +
+                    preview.formattedCost
+                }}
+              </div>
+            } @else if ($any(preview).message) {
+              <div class="field" style="font-size: 0.9em; color: #888">
+                <mat-icon
+                  inline
+                  style="
+                    font-size: 14px;
+                    width: 14px;
+                    height: 14px;
+                    vertical-align: text-bottom;
+                  "
+                  >warning</mat-icon
+                >
+                {{ $any(preview).message }} —
+                <a routerLink="/settings">configure in Settings</a>
+              </div>
+            }
           }
         }
         <!-- Material Usage -->
@@ -655,168 +670,172 @@
                           <mat-icon>delete</mat-icon>Delete
                         </button>
                       </div>
-                      <div class="input-row">
-                        @if (
-                          printFilament.get('estimatedSource').value ===
-                          printFilamentSourceMeasurementTypes.Weight
-                        ) {
-                          <mat-form-field>
-                            <mat-label>
-                              Estimated
-                              {{
-                                materialCategoryNameForSelectedPrinter
-                                  | titlecase
-                              }}
-                              Used (g)</mat-label
-                            >
-                            <input
-                              id="edit-print-estimated-filement-used-gram-{{
-                                printFilamentIndex
-                              }}"
-                              matInput
-                              type="text"
-                              pattern="^\d*(\.\d{0,3})?$"
-                              formControlName="estimatedAmountG"
-                            />
-                            @if (
-                              printFilament
-                                .get('estimatedAmountG')
-                                .hasError('min')
-                            ) {
-                              <mat-error>
+                      @if (showEstimates()) {
+                        <div class="input-row">
+                          @if (
+                            printFilament.get('estimatedSource').value ===
+                            printFilamentSourceMeasurementTypes.Weight
+                          ) {
+                            <mat-form-field>
+                              <mat-label>
                                 Estimated
                                 {{
                                   materialCategoryNameForSelectedPrinter
                                     | titlecase
                                 }}
-                                Usage must be a positive number.
-                              </mat-error>
-                            }
-                            @if (
-                              printFilament
-                                .get('estimatedAmountG')
-                                .hasError('pattern')
-                            ) {
-                              <mat-error>
-                                Numbers (up to 3-decimal places) only.
-                              </mat-error>
-                            }
-                          </mat-form-field>
-                        }
-                        @if (
-                          printFilament.get('estimatedSource').value ===
-                          printFilamentSourceMeasurementTypes.Length
-                        ) {
-                          <mat-form-field class="length-field">
-                            <mat-label>
-                              Estimated
-                              {{
-                                materialCategoryNameForSelectedPrinter
-                                  | titlecase
-                              }}
-                              Used (m)</mat-label
-                            >
-                            <input
-                              id="edit-print-estimated-filement-used-meter-{{
-                                printFilamentIndex
-                              }}"
-                              matInput
-                              type="text"
-                              formControlName="estimatedLengthInM"
-                            />
-                            @if (
-                              printFilament
-                                .get('estimatedLengthInM')
-                                .hasError('min')
-                            ) {
-                              <mat-error>
+                                Used (g)</mat-label
+                              >
+                              <input
+                                id="edit-print-estimated-filement-used-gram-{{
+                                  printFilamentIndex
+                                }}"
+                                matInput
+                                type="text"
+                                pattern="^\d*(\.\d{0,3})?$"
+                                formControlName="estimatedAmountG"
+                              />
+                              @if (
+                                printFilament
+                                  .get('estimatedAmountG')
+                                  .hasError('min')
+                              ) {
+                                <mat-error>
+                                  Estimated
+                                  {{
+                                    materialCategoryNameForSelectedPrinter
+                                      | titlecase
+                                  }}
+                                  Usage must be a positive number.
+                                </mat-error>
+                              }
+                              @if (
+                                printFilament
+                                  .get('estimatedAmountG')
+                                  .hasError('pattern')
+                              ) {
+                                <mat-error>
+                                  Numbers (up to 3-decimal places) only.
+                                </mat-error>
+                              }
+                            </mat-form-field>
+                          }
+                          @if (
+                            printFilament.get('estimatedSource').value ===
+                            printFilamentSourceMeasurementTypes.Length
+                          ) {
+                            <mat-form-field class="length-field">
+                              <mat-label>
                                 Estimated
                                 {{
                                   materialCategoryNameForSelectedPrinter
                                     | titlecase
                                 }}
-                                Usage must be a positive number.
-                              </mat-error>
-                            }
-                          </mat-form-field>
-                        }
-                        @if (
-                          printFilament.get('estimatedSource').value ===
-                          printFilamentSourceMeasurementTypes.Volume
-                        ) {
-                          <mat-form-field>
-                            <mat-label>
-                              Estimated
-                              {{
-                                materialCategoryNameForSelectedPrinter
-                                  | titlecase
-                              }}
-                              Used (mL)</mat-label
-                            >
-                            <input
-                              id="edit-print-estimated-filement-used-ml-{{
-                                printFilamentIndex
-                              }}"
-                              matInput
-                              type="text"
-                              formControlName="estimatedVolumeMl"
-                            />
-                            @if (
-                              printFilament
-                                .get('estimatedVolumeMl')
-                                .hasError('min')
-                            ) {
-                              <mat-error>
+                                Used (m)</mat-label
+                              >
+                              <input
+                                id="edit-print-estimated-filement-used-meter-{{
+                                  printFilamentIndex
+                                }}"
+                                matInput
+                                type="text"
+                                formControlName="estimatedLengthInM"
+                              />
+                              @if (
+                                printFilament
+                                  .get('estimatedLengthInM')
+                                  .hasError('min')
+                              ) {
+                                <mat-error>
+                                  Estimated
+                                  {{
+                                    materialCategoryNameForSelectedPrinter
+                                      | titlecase
+                                  }}
+                                  Usage must be a positive number.
+                                </mat-error>
+                              }
+                            </mat-form-field>
+                          }
+                          @if (
+                            printFilament.get('estimatedSource').value ===
+                            printFilamentSourceMeasurementTypes.Volume
+                          ) {
+                            <mat-form-field>
+                              <mat-label>
                                 Estimated
                                 {{
                                   materialCategoryNameForSelectedPrinter
                                     | titlecase
                                 }}
-                                Usage must be a positive number.
-                              </mat-error>
-                            }
+                                Used (mL)</mat-label
+                              >
+                              <input
+                                id="edit-print-estimated-filement-used-ml-{{
+                                  printFilamentIndex
+                                }}"
+                                matInput
+                                type="text"
+                                formControlName="estimatedVolumeMl"
+                              />
+                              @if (
+                                printFilament
+                                  .get('estimatedVolumeMl')
+                                  .hasError('min')
+                              ) {
+                                <mat-error>
+                                  Estimated
+                                  {{
+                                    materialCategoryNameForSelectedPrinter
+                                      | titlecase
+                                  }}
+                                  Usage must be a positive number.
+                                </mat-error>
+                              }
+                            </mat-form-field>
+                          }
+                          <mat-form-field style="flex: 0 0 120px">
+                            <mat-label>Measure</mat-label>
+                            <mat-select
+                              formControlName="estimatedSource"
+                              (selectionChange)="
+                                HandleFilamentMeasureTypeChange($event.value)
+                              "
+                            >
+                              <mat-option
+                                [value]="
+                                  printFilamentSourceMeasurementTypes.Weight
+                                "
+                              >
+                                Weight
+                              </mat-option>
+                              <mat-option
+                                [value]="
+                                  printFilamentSourceMeasurementTypes.Length
+                                "
+                              >
+                                Length
+                              </mat-option>
+                              <mat-option
+                                [value]="
+                                  printFilamentSourceMeasurementTypes.Volume
+                                "
+                              >
+                                Volume
+                              </mat-option>
+                            </mat-select>
                           </mat-form-field>
+                        </div>
+                        @if (
+                          getPreferredUnitSecondaryDisplay(
+                            $any(printFilament),
+                            true
+                          );
+                          as secondary
+                        ) {
+                          <span class="preferred-unit-hint">{{
+                            secondary
+                          }}</span>
                         }
-                        <mat-form-field style="flex: 0 0 120px">
-                          <mat-label>Measure</mat-label>
-                          <mat-select
-                            formControlName="estimatedSource"
-                            (selectionChange)="
-                              HandleFilamentMeasureTypeChange($event.value)
-                            "
-                          >
-                            <mat-option
-                              [value]="
-                                printFilamentSourceMeasurementTypes.Weight
-                              "
-                            >
-                              Weight
-                            </mat-option>
-                            <mat-option
-                              [value]="
-                                printFilamentSourceMeasurementTypes.Length
-                              "
-                            >
-                              Length
-                            </mat-option>
-                            <mat-option
-                              [value]="
-                                printFilamentSourceMeasurementTypes.Volume
-                              "
-                            >
-                              Volume
-                            </mat-option>
-                          </mat-select>
-                        </mat-form-field>
-                      </div>
-                      @if (
-                        getPreferredUnitSecondaryDisplay(
-                          $any(printFilament),
-                          true
-                        );
-                        as secondary
-                      ) {
-                        <span class="preferred-unit-hint">{{ secondary }}</span>
                       }
                       <div class="input-row">
                         @if (
@@ -979,25 +998,33 @@
                       ) {
                         <span class="preferred-unit-hint">{{ secondary }}</span>
                       }
-                      <mat-form-field>
-                        <mat-label>
-                          {{
-                            printFilament.get('filament').value === null
-                              ? 'Filament Type'
-                              : 'Filament Notes'
-                          }}</mat-label
-                        >
-                        <input
-                          id="edit-print-filament-notes-{{
-                            printFilamentIndex
-                          }}"
-                          matInput
-                          type="text"
-                          maxlength="1000"
-                          formControlName="notes"
-                        />
-                      </mat-form-field>
-                      @if (printFilament.get('filament').value !== null) {
+                      @if (
+                        !shortForm() ||
+                        printFilament.get('filament').value === null
+                      ) {
+                        <mat-form-field>
+                          <mat-label>
+                            {{
+                              printFilament.get('filament').value === null
+                                ? 'Filament Type'
+                                : 'Filament Notes'
+                            }}</mat-label
+                          >
+                          <input
+                            id="edit-print-filament-notes-{{
+                              printFilamentIndex
+                            }}"
+                            matInput
+                            type="text"
+                            maxlength="1000"
+                            formControlName="notes"
+                          />
+                        </mat-form-field>
+                      }
+                      @if (
+                        !shortForm() &&
+                        printFilament.get('filament').value !== null
+                      ) {
                         <div
                           class="cost-grid"
                           style="padding-inline: 10px; padding-bottom: 5px"
@@ -1091,36 +1118,41 @@
             </div>
           }
         </div>
-        <mat-form-field class="field">
-          <mat-label> Notes</mat-label>
-          <textarea
-            id="edit-print-notes"
-            matInput
-            type="text"
-            formControlName="notes"
-            maxlength="50000"
-            cdkTextareaAutosize
-            cdkAutosizeMinRows="3"
-            cdkAutosizeMaxRows="15"
-          ></textarea>
-          @if (50000 - printForm.get('notes').value.length < 1000) {
-            <mat-hint align="end">
-              {{ 50000 - printForm.get('notes').value.length }} characters
-              remaining.</mat-hint
-            >
-          }
-        </mat-form-field>
-        <mat-form-field class="field">
-          <mat-label> File Name</mat-label>
-          <input
-            id="edit-print-file-name"
-            matInput
-            type="text"
-            formControlName="fileName"
-            maxlength="1000"
-          />
-        </mat-form-field>
-        <mat-form-field class="field">
+        @if (!shortForm()) {
+          <mat-form-field class="field">
+            <mat-label> Notes</mat-label>
+            <textarea
+              id="edit-print-notes"
+              matInput
+              type="text"
+              formControlName="notes"
+              maxlength="50000"
+              cdkTextareaAutosize
+              cdkAutosizeMinRows="3"
+              cdkAutosizeMaxRows="15"
+            ></textarea>
+            @if (50000 - printForm.get('notes').value.length < 1000) {
+              <mat-hint align="end">
+                {{ 50000 - printForm.get('notes').value.length }} characters
+                remaining.</mat-hint
+              >
+            }
+          </mat-form-field>
+          <mat-form-field class="field">
+            <mat-label> File Name</mat-label>
+            <input
+              id="edit-print-file-name"
+              matInput
+              type="text"
+              formControlName="fileName"
+              maxlength="1000"
+            />
+          </mat-form-field>
+        }
+        <mat-form-field
+          class="field"
+          [style.margin-top.px]="shortForm() ? 16 : null"
+        >
           <mat-label> Status</mat-label>
           <mat-select formControlName="status" id="edit-print-status">
             <mat-option [value]="printStatusTypes.Pending">Pending</mat-option>
@@ -1137,73 +1169,92 @@
             <mat-option [value]="printStatusTypes.Failed">Failed</mat-option>
           </mat-select>
         </mat-form-field>
-        <div class="field inline-row">
-          <mat-form-field class="share" style="margin: 0">
-            <mat-label> Sharing To:</mat-label>
-            <mat-select
-              formControlName="viewStatus"
-              id="edit-print-view-status"
-            >
-              <mat-option [value]="printViewStatusTypes.Public"
-                >Public (anyone can view)</mat-option
+        @if (!shortForm()) {
+          <div class="field inline-row">
+            <mat-form-field class="share" style="margin: 0">
+              <mat-label> Sharing To:</mat-label>
+              <mat-select
+                formControlName="viewStatus"
+                id="edit-print-view-status"
               >
-              <mat-option [value]="printViewStatusTypes.Unlisted"
-                >Unlisted (anyone with link can view)</mat-option
+                <mat-option [value]="printViewStatusTypes.Public"
+                  >Public (anyone can view)</mat-option
+                >
+                <mat-option [value]="printViewStatusTypes.Unlisted"
+                  >Unlisted (anyone with link can view)</mat-option
+                >
+                <mat-option [value]="printViewStatusTypes.Private"
+                  >Private (only you can view)</mat-option
+                >
+              </mat-select>
+            </mat-form-field>
+            @if (
+              this.printForm &&
+              this.printForm.get('viewStatus').dirty &&
+              (defaultPrintViewStatusSetting() === null ||
+                this.printForm.get('viewStatus').value.toString() !==
+                  defaultPrintViewStatusSetting().value.toString())
+            ) {
+              <button
+                class="share"
+                style="margin-left: 10px; height: 72%"
+                mat-stroked-button
+                type="button"
+                (click)="
+                  this.changeDefaultViewStatus(
+                    this.printForm.get('viewStatus').value
+                  )
+                "
               >
-              <mat-option [value]="printViewStatusTypes.Private"
-                >Private (only you can view)</mat-option
-              >
-            </mat-select>
-          </mat-form-field>
-          @if (
-            this.printForm &&
-            this.printForm.get('viewStatus').dirty &&
-            (defaultPrintViewStatusSetting() === null ||
-              this.printForm.get('viewStatus').value.toString() !==
-                defaultPrintViewStatusSetting().value.toString())
-          ) {
-            <button
-              class="share"
-              style="margin-left: 10px; height: 72%"
-              mat-stroked-button
-              type="button"
-              (click)="
-                this.changeDefaultViewStatus(
-                  this.printForm.get('viewStatus').value
-                )
+                Save as Default View Status
+              </button>
+            }
+          </div>
+          <mat-checkbox
+            class="field"
+            formControlName="allowComments"
+            id="edit-allow-comments"
+            >Allow Comments</mat-checkbox
+          >
+          <!-- File Attachments Section -->
+          @if (printForm.get('id')?.value) {
+            <app-file-attachment-section
+              [printId]="$safeNavigationMigration(printForm.get('id')?.value)"
+              [editable]="true"
+              [isOwner]="true"
+              [allowFileDownloads]="
+                printForm.get('allowFileDownloads')?.value ?? false
               "
-            >
-              Save as Default View Status
-            </button>
+              (allowFileDownloadsChange)="
+                printForm.get('allowFileDownloads')?.setValue($event);
+                printForm.get('allowFileDownloads')?.markAsDirty()
+              "
+            ></app-file-attachment-section>
+          } @else {
+            <p style="opacity: 0.5; font-size: 13px; margin-top: 8px">
+              <mat-icon style="font-size: 16px; vertical-align: middle"
+                >attach_file</mat-icon
+              >
+              Save the print first to attach files.
+            </p>
           }
-        </div>
-        <mat-checkbox
-          class="field"
-          formControlName="allowComments"
-          id="edit-allow-comments"
-          >Allow Comments</mat-checkbox
-        >
-        <!-- File Attachments Section -->
-        @if (printForm.get('id')?.value) {
-          <app-file-attachment-section
-            [printId]="$safeNavigationMigration(printForm.get('id')?.value)"
-            [editable]="true"
-            [isOwner]="true"
-            [allowFileDownloads]="
-              printForm.get('allowFileDownloads')?.value ?? false
-            "
-            (allowFileDownloadsChange)="
-              printForm.get('allowFileDownloads')?.setValue($event);
-              printForm.get('allowFileDownloads')?.markAsDirty()
-            "
-          ></app-file-attachment-section>
         } @else {
-          <p style="opacity: 0.5; font-size: 13px; margin-top: 8px">
-            <mat-icon style="font-size: 16px; vertical-align: middle"
-              >attach_file</mat-icon
+          <div class="field more-fields">
+            <button
+              type="button"
+              mat-stroked-button
+              data-testid="show-all-fields"
+              aria-describedby="more-fields-hint"
+              (click)="showAllFields()"
             >
-            Save the print first to attach files.
-          </p>
+              <mat-icon>expand_more</mat-icon>
+              Show all fields
+            </button>
+            <span id="more-fields-hint">
+              Notes, project, link, file name, completion time and sharing. You
+              can also add them later.
+            </span>
+          </div>
         }
       </mat-card-content>
       <mat-card-actions class="sticky-actions actions">

@@ -289,6 +289,22 @@ describe('AuthService', () => {
       expect(params.appState.target).toBe('/prints');
     });
 
+    it('remembers a sign-in on this browser', async () => {
+      localStorage.removeItem('pl_signed_in_before');
+      expect(service.hasSignedInBefore()).toBe(false);
+
+      mockUserService.getCurrentUserDetail.mockReturnValue(
+        of({ id: 1, displayName: 'Named' } as any)
+      );
+      (client as unknown as { getUser: Mock }).getUser = vi
+        .fn()
+        .mockResolvedValue({});
+      await firstValueFrom(service.getUser$());
+
+      expect(service.hasSignedInBefore()).toBe(true);
+      localStorage.removeItem('pl_signed_in_before');
+    });
+
     it('carries the sign-up source through appState', () => {
       service.login('/prints', { signup: true, source: 'home' });
 
@@ -498,7 +514,8 @@ describe('AuthService', () => {
 
       it('uses slicer for a Cura hand-off target with no source', async () => {
         vi.useFakeTimers();
-        await runCallback({ target: '/prints/new/cura?gcode=abc' });
+        // The router has already redirected /prints/new/cura when the guard reads the URL.
+        await runCallback({ target: '/prints/new/edit?cura_version=5.8' });
 
         expect(signupLogs()).toEqual([['Auth_SignedUp', { source: 'slicer' }]]);
       });

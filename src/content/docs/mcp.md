@@ -6,7 +6,7 @@ navLabel: Connect an AI Assistant
 group: integrations
 order: 20
 mode: how-to
-updated: 2026-10-06
+updated: 2026-12-22
 related: [prints, api]
 constants:
   mcpEndpoint: 'https://api.3dprintlog.com/mcp'
@@ -42,8 +42,8 @@ constants:
     </li>
     <li>
       <strong>It can&rsquo;t delete anything.</strong> There is no way for the
-      assistant to delete a print, project, or spool. Its changes are limited to
-      creating and editing.
+      assistant to delete a print, project, or spool. It can only
+      create and edit, and send us feedback when you ask it to.
     </li>
     <li>
       <strong>Your data only.</strong> It can only ever see or change records
@@ -178,6 +178,11 @@ constants:
       roll&rdquo; hides a finished spool from your inventory; you can bring it
       back later.
     </li>
+    <li>
+      <strong>Send us feedback.</strong> &ldquo;Tell 3D Print Log I&rsquo;d like
+      a dark QR label.&rdquo; It reaches us by email under your account and
+      can&rsquo;t be taken back, so the assistant should only do it when you ask.
+    </li>
   </ul>
   <p>
     Most of the value comes from combining these in one go, rather than doing
@@ -299,8 +304,9 @@ constants:
   <p>
     You can review and disconnect connected AI assistants at any time from your
     <a routerLink="/settings">Settings</a> page under
-    <strong>Connected AI Agents</strong>. Disconnecting immediately revokes
-    access for all connected assistants.
+    <strong>Connected Agents</strong>. Disconnecting stops every connected
+    assistant from getting new access. One that is already signed in can keep
+    working for up to an hour, until its current sign-in expires.
   </p>
 
   <h3>Read the docs without signing in</h3>

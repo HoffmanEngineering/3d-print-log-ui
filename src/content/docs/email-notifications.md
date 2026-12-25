@@ -6,7 +6,7 @@ navLabel: Email Notifications
 group: features
 order: 70
 mode: reference
-updated: 2026-10-05
+updated: 2026-12-22
 related: [achievements, analytics, printers]
 ---
 
@@ -30,12 +30,13 @@ link to the settings. Until you have seen that notice, we send none of them.
 | --- | --- |
 | **Onboarding tips** | A welcome shortly after you sign up, then short tips on days 2, 5 and 10: connecting your printer or slicer so prints log themselves, logging your first print, and what to try next. A tip is skipped if you've already done what it suggests. |
 | **Monthly recap** | On the 1st of each month at 9am your time, a summary of the month before: prints, success rate, print time, filament used, your busiest printer and the badges you earned. Only sent if you logged at least one print that month. |
+| **Year recap** | On December 15 at 9am your time, a look back at [your year](/docs/analytics#sliced). The monthly recap setting turns it on and off too. Only sent if you logged at least one print that year. |
 | **Printer stopped reporting** | When a printer that normally logs prints on its own (through OctoPrint, Klipper, a slicer uploader or an API key) has sent nothing for about two weeks, with a link to the setup guide for that connection. |
 
 "Your time" is the time zone in your settings, or US Central time if you haven't set one. We
 never send more than one of these emails every few days, apart from the onboarding welcome.
 
-Account and security messages, such as a notice about account deletion, are not covered by
+Account and security messages, such as a notice about account deletion or a newly paired device, are not covered by
 these settings and are always sent.
 
 ### Turning emails off {#turning-off}

@@ -286,7 +286,8 @@ const DOC_CAPTURE_TARGETS: CaptureTarget[] = [
   }),
   docTarget({
     name: 'first-print-form',
-    route: '/prints/new/edit',
+    // The short form a new user sees; `first=1` is the empty print list's link.
+    route: '/prints/new/edit?first=1',
     selector: '[data-cy="capture-print-form"]',
     viewport: DOC_DESKTOP,
     ready: [

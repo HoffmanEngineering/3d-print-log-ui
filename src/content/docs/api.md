@@ -6,7 +6,7 @@ navLabel: REST API & Authentication
 group: integrations
 order: 70
 mode: reference
-updated: 2026-11-12
+updated: 2026-12-22
 related: [mcp, klipper, octoprint-webhook]
 ---
 
@@ -41,12 +41,14 @@ Every endpoint, with its parameters and response shapes, is in the [API referenc
 
 ### Authentication {#authentication}
 
-The REST API accepts two kinds of credentials. Both act as you, with access to your own data.
+Your own tools can use two kinds of credentials. Both act as you, with access to your own data.
 
 | Credential | Send it as | Best for |
 | --- | --- | --- |
 | Personal API key | `X-Api-Key: <key>` header. An `api_key` query parameter also works, as a fallback for clients that can't set headers | Your own scripts, printer integrations, anything that runs unattended |
 | OAuth 2.0 access token | `Authorization: Bearer <token>` header | The 3D Print Log web and mobile apps, and trying requests in Swagger UI |
+
+A paired [printlog-bridge](/docs/printlog-bridge) uses a third kind, a device token. It works only for what the bridge does, and you can't create one for your own scripts.
 
 Requests to public data, such as a public print, need no credentials at all.
 
@@ -56,7 +58,7 @@ Create and delete keys on the [Personal API Keys](/api-keys) page. A key doesn't
 
 - **Prefer the header.** The `api_key` query parameter exists for clients that can't set headers, such as some printer firmware. A key in a URL ends up in logs and browser history.
 - **Revoke a key by deleting it.** On the Personal API Keys page, click the key's delete button and confirm. The key stops working immediately, and a deleted key can't be restored. Use one key per device or script, so you can revoke one without breaking the others.
-- **A few endpoints refuse API keys.** Registering a phone for push notifications and reading your account's email address need a signed-in session (an OAuth token). The [API reference](#reference) marks them.
+- **Account endpoints refuse API keys.** Managing API keys, webhooks, Spoolman connections, paired devices, bridges and your subscription, registering a phone for push notifications, and reading your account's email address need a signed-in session (an OAuth token). The [API reference](#reference) marks them.
 - **An invalid key is rejected with `401` and the text `Invalid API Key`.** Repeated invalid keys from the same address are throttled with `429 Too Many Requests` and a `Retry-After` header.
 
 #### OAuth 2.0 {#oauth}
@@ -93,17 +95,17 @@ Scopes limit what an OAuth token can do. Today they apply only to the [MCP conne
 | Scope | Allows | Enforced by |
 | --- | --- | --- |
 | `read:printdata` | Reading your prints, printers, projects, and materials | MCP read tools |
-| `write:printdata` | Creating and editing prints, printers, projects, and materials. Nothing can be deleted through MCP. | MCP write tools |
+| `write:printdata` | Creating and editing prints, printers, projects, and materials, and sending us feedback. Nothing can be deleted through MCP. | MCP write tools |
 
 An MCP token needs at least one of the two to reach the server at all, and an assistant that both reads and writes asks for both.
 
-**The REST API doesn't check scopes.** A REST token or an API key has full access to its user's own data. The only other scopes Auth0 issues for the REST API are the standard OpenID Connect ones (`openid`, `profile`, `email`, `offline_access`), which control sign-in and refresh tokens, not data access.
+**The REST API doesn't check scopes.** An OAuth token has full access to its user's own data, and so does an API key, apart from the account endpoints [above](#api-keys). The only other scopes Auth0 issues for the REST API are the standard OpenID Connect ones (`openid`, `profile`, `email`, `offline_access`), which control sign-in and refresh tokens, not data access.
 
 #### MCP sign-in {#mcp-auth}
 
 MCP clients connect to `https://api.3dprintlog.com/mcp` and sign in with the authorization code flow and PKCE, using the published client ID on the [MCP page](/docs/mcp). That client is public and has no secret. Clients that send the [RFC 8707](https://www.rfc-editor.org/rfc/rfc8707) `resource` parameter get a token for the MCP audience, `https://api.3dprintlog.com/mcp`. Auth0's discovery document also lists a dynamic client registration endpoint, but the supported way to connect is the published client ID, which Claude, Claude Code, and ChatGPT all accept.
 
-You can see and disconnect connected assistants on the [Settings](/settings) page under **Connected AI Agents**.
+You can see and disconnect connected assistants on the [Settings](/settings) page under **Connected Agents**.
 
 ### API reference {#reference}
 
@@ -156,12 +158,13 @@ Requests are counted per minute:
 | Traffic | Limit |
 | --- | --- |
 | Requests with an API key or token | 300 per minute, per user |
-| Writes with an API key (`POST`, `PUT`, `PATCH`, `DELETE`) | 60 per minute, per key, after a burst of 20. Counted on top of the per-user limit. |
+| Writes with an API key or a paired device (`POST`, `PUT`, `PATCH`, `DELETE`) | 60 per minute, per key or device, after a burst of 20. Counted on top of the per-user limit. |
 | Images and other media | 1,200 per minute, counted separately |
 | Requests without credentials | 600 per minute, per network address |
 | MCP requests | 60 per minute, per user |
+| Docs MCP requests (`/mcp/docs`) | 120 per minute, per network address |
 
-The write limit is for integrations that sign in with a personal API key, such as [printlog-bridge](/docs/printlog-bridge), so a bridge catching up on a backlog can't hold up your other keys. Each key has its own budget, and nothing you do in the web or mobile app counts against it.
+The write limit is for integrations, whether they use a personal API key or are paired like [printlog-bridge](/docs/printlog-bridge), so a bridge catching up on a backlog can't hold up your other integrations. Each key or device has its own budget, and nothing you do in the web or mobile app counts against it.
 
 These numbers can change. Don't hard-code them: back off when you get a `429`, and honor `Retry-After`.
 

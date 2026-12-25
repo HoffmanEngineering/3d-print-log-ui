@@ -6,7 +6,7 @@ navLabel: Analytics
 group: features
 order: 50
 mode: reference
-updated: 2026-10-16
+updated: 2026-12-22
 related: [prints]
 ---
 
@@ -51,7 +51,7 @@ or short.
 
 Everything on the page responds to the filter bar. Pick one of the date presets
 or set a **custom range**, and narrow the results to particular printers,
-materials, projects or print statuses. Turn on **compare to previous period** to
+materials or print statuses. Turn on **Compare to previous** to
 see how each figure moved against the period immediately before the one you are
 looking at.
 
@@ -171,7 +171,7 @@ consumed share and net cost include its adjustments too.
 ### Burn rate and runway
 
 **Burn rate** is how many grams a day you have been using from a spool over the
-last 90 days, counting both prints and adjustments, and **runway** is roughly how
+date range you've picked (its last 90 days, if it's longer), counting both prints and adjustments, and **runway** is roughly how
 long what is left will last at that rate. If a spool has not been used recently,
 or its remaining weight is unknown, no runway is shown. The estimate is never
 projected more than a year ahead.
@@ -184,3 +184,13 @@ Every chart has a download button in its top corner. Choose **Download CSV** for
 the numbers behind the chart as a spreadsheet file, or **Download PNG** for a
 picture of the chart itself. Both are free and are generated in your browser, so
 nothing is sent anywhere.
+
+---
+
+### Your year, sliced {#sliced}
+
+[2026, Sliced](/year/2026) is a look back at your year, one slide at a time: how
+many prints you logged and the hours behind them, your busiest month, the colors
+you printed with, the badges you earned and more. A banner on your prints and
+analytics links to it from December 10 to January 31. Until the year is over it
+says "so far" and updates every night.

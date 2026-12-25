@@ -134,6 +134,12 @@ button.link {
   color: white;
 }
 
+button.nav-login {
+  // The toolbar is dark in both themes; see button.link above.
+  color: white;
+  margin-right: 8px;
+}
+
 .profile-picture {
   vertical-align: middle;
   width: 50px;

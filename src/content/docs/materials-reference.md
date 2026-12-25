@@ -6,7 +6,7 @@ navLabel: Material fields
 group: reference
 order: 10
 mode: reference
-updated: 2026-10-16
+updated: 2026-12-22
 related:
   - materials
   - prints
@@ -35,6 +35,10 @@ editing, photographing and labeling a roll — see
 
 ### General Section {#add-general}
 
+Pick the material's **Category**, such as Filament or Resin. The rest of the
+form follows it, so some fields below are named differently, or left out, for
+other categories.
+
 Give the roll of material a **Name** used to identify the roll. If you have
 multiple rolls of the same brand/color, it may be helpful to give the roll a
 name with a number (example: Hatchbox Black 1).
@@ -51,21 +55,27 @@ displayed. The **Color Name** lets you enter the manufacturer's name. The
 is for the diameter of the filament in millimeters. The **Notes** section lets
 you record any additional notes/description/etc for the material.
 
+- **Storage Location** - Where you keep it, such as a shelf or dry box. You can filter the Materials List by it.
+- **Is Active** - Turn this off when the material is used up, to hide it from the list.
+- **Is Favorite** - Marks it with a star, so **Show Favorites Only** finds it.
+- **RFID / NFC tags** - The tags on the spool. See [RFID / NFC Tags](/docs/materials#tags).
+
 ### Weights Section {#add-weights}
 
 The Weights section lets you record the initial weight of the rolls, as well as
 any Weight Adjustments needed.
 
 - **Initial Total Weight (g)** - The total weight of the roll in grams, including the weight of the material and the spool. Find by putting the entire spool on a scale.
-- **Initial Nominal Weight (g)** - The nominal, or expected, weight of just the material in grams. For instance, a 1kg roll of material would have a nominal weight of 1,000 grams.
-- **Spool Weight (g)** - The weight of the empty spool.
+- **Initial Nominal Weight (g)** - The nominal, or expected, weight of just the material in grams. For instance, a 1kg roll of material would have a nominal weight of 1,000 grams. Change **Measure** to enter a length or a volume instead.
+- **Spool Weight (g)** - The weight of the empty spool. For resin and other materials without a spool, it's **Container Weight (g)**.
 
 ### Material Adjustments {#add-adjustments}
 
 <div class="doc-columns">
     <div class="doc-column-main">
       <p>
-        Adjustments represent non-print usage of material. Adjustment weights
+        Adjustments represent non-print usage of material. Click
+        <strong>Add New Adjustment</strong> to record one. Adjustment weights
         are added when calculating the remaining material on a roll, so negative
         amounts represent the removal of material from the container. Examples
         of adjustments would be:
@@ -105,14 +115,17 @@ remaining amount, and has a spool weight. Save any pending edits first — the
 button is disabled while there are unsaved changes so the calculation uses
 up-to-date numbers.
 
-### Temperatures {#add-temperatures}
+### Print Settings {#add-temperatures}
 
-Record the recommended temperature and range in Celsius for this material.
+Record the **Hotend Temperature Range**, the **Recommended Hotend Temperature**
+and the **Recommended Bed Temperature**, in Celsius. Other categories have their
+own settings here.
 
 ### Purchase Details {#add-purchase}
 
-Record the **Purchase Date**, **Location**, and **Price** for future reference,
-and ease of reordering. The **Location** can be used to store a URL to the
+Record the **Purchase Date**, **Purchase Location**, **Purchase Price** and any
+**Purchase Notes** for future reference, and ease of reordering. The **Purchase
+Location** can be used to store a URL to the
 online retailer, or the name of the store purchased from.
 ---
 
@@ -151,10 +164,10 @@ Multiple effects can be combined.
 
 #### Setting Up a Rainbow or Gradient Filament
 
-1. Open the filament and click **Edit**.
+1. Open the filament from the Materials List.
 2. Under **Color Pattern**, select **Gradient** or **Rainbow**.
 3. For Rainbow, optionally pick a preset (Classic, Ocean, Sunset, etc.) to pre-fill the color stops.
-4. Use the **+ Add color** button to add more stops (up to 8). Use the remove button to delete a stop.
+4. A Gradient has a start and an end color. For Rainbow, use **Add color** to add more stops (up to 8), and the remove button to delete one.
 5. The live preview spool updates as you adjust colors.
 6. Save the filament.
 
@@ -167,6 +180,8 @@ Multiple effects can be combined.
 - **Name** - The Display Name of the Material.
 - **Brand** - The Brand of material.
 - **Color** - The name of the Color of the material.
+- **Material** - The type of material, such as PLA.
+- **Storage Location** - Where you keep it.
 - **Remaining (g)** - The weight of material remaining, or **Not tracked** when
   the material has no Initial Nominal Weight.
 ---

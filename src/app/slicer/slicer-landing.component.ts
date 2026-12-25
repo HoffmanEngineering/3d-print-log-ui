@@ -6,13 +6,14 @@ import {
 } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { MetaTagService } from '../core/services/meta-tag.service';
+import { SignupCtaComponent } from '../shared/signup-cta/signup-cta.component';
 import { StructuredDataService } from '../core/services/structured-data.service';
 import { buildSlicerHowTo } from '../core/structured-data/slicer-schema';
 import { SLICER_CONFIGS, siteUrl, ogImage } from './slicer-configs';
 
 @Component({
   selector: 'app-slicer-landing',
-  imports: [RouterLink],
+  imports: [RouterLink, SignupCtaComponent],
   templateUrl: './slicer-landing.component.html',
   styleUrls: ['./slicer-landing.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

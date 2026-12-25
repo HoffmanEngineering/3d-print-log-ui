@@ -97,7 +97,7 @@ export const INTEGRATIONS: PathOption[] = [
     doc: '/docs/printlog-bridge',
     lines: [
       'printlog-bridge watches your printer through Moonraker and logs every print by itself.',
-      'Create an API key, then install the bridge on the printer or in Docker.',
+      'Install the bridge on the printer or in Docker, then approve it with the code it shows. No API key needed.',
     ],
   },
   {
@@ -105,7 +105,7 @@ export const INTEGRATIONS: PathOption[] = [
     label: 'OctoPrint',
     doc: '/docs/octoprint-webhook',
     lines: [
-      'The OctoPrint-Webhook plugin sends each finished print to 3D Print Log.',
+      'The OctoPrint-Webhooks plugin logs each print when it starts, and updates it when it ends.',
       'Create an API key, then paste it into the plugin with your printer ID.',
     ],
   },

@@ -7,7 +7,7 @@ nav: false
 group: integrations
 order: 49
 mode: how-to
-updated: 2026-10-12
+updated: 2026-12-22
 related: [printlog-bridge, printlog-bridge-install, printlog-bridge-docker, klipper, printers]
 ---
 
@@ -54,7 +54,7 @@ printer_id = 42
 url = http://192.168.1.50:7125
 ```
 
-The API key isn't in either file. The bridge keeps it in a key file of its own, readable only by the user it runs as.
+No key is in either file: you [pair the bridge](/docs/printlog-bridge#account) with your account, and it keeps its own token, readable only by the user it runs as.
 
 ---
 
@@ -65,9 +65,9 @@ Install printlog-bridge the way that suits the printer:
 - [Install on the printer (local mode)](/docs/printlog-bridge-install), as a systemd service next to Klipper and Moonraker.
 - [Run it in Docker (remote mode)](/docs/printlog-bridge-docker), on a NAS, home server or another Pi.
 
-Set `printer_id` to the same number as `PRINTERIDHERE` in your notifier section. That's the printer's number in 3D Print Log, the end of its page's address (`42` in `https://www.3dprintlog.com/printers/42`). 3D Print Log matches the notifier and the bridge by that number, so a different one logs each print on two printers.
+Pick the same 3D Print Log printer the notifier uses, when `pair` asks on the printer or when you connect it on the [Bridges](/printers/bridges) screen. If you write the config yourself, set `printer_id` to the same number as `PRINTERIDHERE` in your notifier section. That's the printer's number in 3D Print Log, the end of its page's address (`42` in `https://www.3dprintlog.com/printers/42`). 3D Print Log matches the notifier and the bridge by that number, so a different one logs each print on two printers.
 
-Give the bridge its own [personal API key](/docs/api#api-keys) rather than reusing the notifier's. Then you can retire the old key in [step 4](#revoke-key) without touching the bridge.
+A paired bridge doesn't use the notifier's API key, so you can retire that key in [step 4](#revoke-key) without touching the bridge. If you sign the bridge in with a [personal API key](/docs/api#api-keys) instead, give it its own.
 
 ---
 
@@ -107,9 +107,11 @@ Only delete it if nothing else uses it. If the bridge, a script or another print
 - the bridge is signed in to the same account as the notifier's API key;
 - the bridge checked in during the last 15 minutes.
 
+A print the notifier had already started is the exception: its last event still goes through, so that print doesn't stay on **Printing**.
+
 The bridge checks in every 5 minutes, and the printer's Edit Page shows it as **Stale** after 15 minutes without hearing from it. While it is stale, 3D Print Log no longer ignores the notifier, so the notifier logs the printer on its own. Remove the notifier once the bridge works, so you don't rely on the notifier as a fallback.
 
-The bridge itself doesn't check whether the notifier is set up. Ignoring the notifier's events happens in 3D Print Log, and only for the printer the bridge watches.
+The bridge also looks for the notifier each time it connects. When it finds one, its log, `status` and `doctor` name the section to remove. It never edits `moonraker.conf` itself.
 
 ---
 

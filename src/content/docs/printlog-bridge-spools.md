@@ -7,7 +7,7 @@ nav: false
 group: integrations
 order: 45
 mode: how-to
-updated: 2026-10-14
+updated: 2026-12-22
 related: [printlog-bridge, printers, materials, snapmaker-u1]
 ---
 
@@ -138,4 +138,4 @@ On a [Snapmaker U1](/docs/snapmaker-u1#rfid), the printer's own RFID reader does
 
 ### Spoolman {#spoolman}
 
-The bridge never touches Moonraker's Spoolman integration, its active spool or what it reports. The macros only change what's loaded in 3D Print Log.
+The macros change what's loaded in 3D Print Log. If Moonraker's `[spoolman]` points at 3D Print Log, the bridge also makes that spool Moonraker's active one. With a Spoolman server of your own, it only reads. See [With Spoolman](/docs/printlog-bridge#with-spoolman).

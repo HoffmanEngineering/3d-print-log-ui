@@ -8,8 +8,9 @@
 <h3>AI assistants</h3>
 <p>
   AI assistants (such as Claude or ChatGPT) that you have connected to your 3D
-  Print Log data. Connected agents have read-only access to your prints,
-  printers, and materials.
+  Print Log data. Depending on what you allowed, they can read your prints,
+  printers, materials and projects, and add or edit them. They can't delete
+  anything.
 </p>
 
 @if (status() === 'loading') {
@@ -36,8 +37,8 @@
       </button>
     } @else {
       <p>
-        Disconnect all connected AI agents? They will immediately lose access to
-        your 3D Print Log data.
+        Disconnect all connected AI agents? None of them can get new access, but
+        one that is already signed in can keep working for up to an hour.
       </p>
       <div class="confirm-actions">
         <button

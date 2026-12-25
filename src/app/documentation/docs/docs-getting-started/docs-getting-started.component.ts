@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from 'src/app/core/services/auth.service';
+import { LoggingService } from 'src/app/core/services/logging.service';
 import { DOCS_PAGE_IMPORTS } from '../../docs-page-imports';
 
 @Component({
@@ -15,6 +16,20 @@ import { DOCS_PAGE_IMPORTS } from '../../docs-page-imports';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DocsGettingStartedComponent {
-  authService = inject(AuthService);
-  router = inject(Router);
+  private readonly authService = inject(AuthService);
+  private readonly router = inject(Router);
+  private readonly logging = inject(LoggingService);
+
+  /**
+   * Returns to /prints, not to this page: that is where a new account is sent on to the welcome
+   * flow. A signed-in reader goes straight there.
+   */
+  signUp(): void {
+    if (this.authService.isLoggedIn()) {
+      void this.router.navigateByUrl('/prints');
+      return;
+    }
+    this.logging.logEvent('DocsGettingStarted_SignupClicked');
+    this.authService.login('/prints', { signup: true, source: 'docs' });
+  }
 }

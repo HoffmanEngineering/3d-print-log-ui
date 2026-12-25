@@ -11,6 +11,7 @@ describe('authGuard', () => {
   let auth: {
     isAuthenticated$: unknown;
     login: Mock;
+    hasSignedInBefore: Mock;
   };
 
   const canActivate = async (url = '/prints') => {
@@ -21,7 +22,11 @@ describe('authGuard', () => {
   };
 
   beforeEach(() => {
-    auth = { isAuthenticated$: of(false), login: vi.fn() };
+    auth = {
+      isAuthenticated$: of(false),
+      login: vi.fn(),
+      hasSignedInBefore: vi.fn(() => false),
+    };
     TestBed.configureTestingModule({
       providers: [{ provide: AuthService, useValue: auth }],
     });
@@ -46,6 +51,17 @@ describe('authGuard', () => {
     await expect(canActivate('/printers/3')).resolves.toEqual(false);
     expect(auth.login).toHaveBeenCalledTimes(1);
     expect(auth.login).toHaveBeenCalledWith('/printers/3');
+  });
+
+  it.each([
+    ['opens sign-up for a slicer hand-off on a new browser', false, true],
+    ['opens log-in for a slicer hand-off where someone signed in', true, false],
+  ])('%s', async (_name, signedInBefore, signup) => {
+    const url = '/prints/new/edit?cura_version=5.8&settingId=1';
+    auth.hasSignedInBefore.mockReturnValue(signedInBefore);
+
+    await expect(canActivate(url)).resolves.toEqual(false);
+    expect(auth.login).toHaveBeenCalledWith(url, { signup, source: 'slicer' });
   });
 
   it('lets everyone through when the dev auth bypass is on', async () => {

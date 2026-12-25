@@ -39,6 +39,7 @@ describe('NavbarComponent', () => {
     const mockAuthService: Partial<AuthService> = {
       userProfile: profile,
       isLoggedIn: loggedIn,
+      login: vi.fn(),
     };
     const mockSubscriptionService = {
       isPro: signal(false),
@@ -135,10 +136,24 @@ describe('NavbarComponent', () => {
       expect(host().querySelector('img.profile-picture')).toBeNull();
     });
 
+    it('sends Log in and Sign up to their own Auth0 screens', () => {
+      const login = vi.mocked(TestBed.inject(AuthService).login);
+
+      host().querySelector<HTMLButtonElement>('#loginButton')!.click();
+      expect(login).toHaveBeenLastCalledWith('/prints', { source: 'navbar' });
+
+      host().querySelector<HTMLButtonElement>('#signupButton')!.click();
+      expect(login).toHaveBeenLastCalledWith('/prints', {
+        signup: true,
+        source: 'navbar',
+      });
+    });
+
     it("swaps Log In for the user's picture once they sign in", () => {
       signIn();
 
       expect(host().querySelector('#loginButton')).toBeNull();
+      expect(host().querySelector('#signupButton')).toBeNull();
       expect(
         host().querySelector<HTMLImageElement>('img.profile-picture')!.src
       ).toBe('https://example.com/me.png');

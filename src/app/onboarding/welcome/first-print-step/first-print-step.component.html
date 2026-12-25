@@ -97,9 +97,11 @@
             <p class="path__line">{{ line }}</p>
           }
           <p class="path__links">
-            <a routerLink="/api-keys" data-testid="api-keys-link">
-              Create an API key
-            </a>
+            @if (chosenIntegration.key === 'octoprint') {
+              <a routerLink="/api-keys" data-testid="api-keys-link">
+                Create an API key
+              </a>
+            }
             <a
               [routerLink]="chosenIntegration.doc"
               data-testid="integration-doc-link"

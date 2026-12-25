@@ -88,6 +88,71 @@ describe('PrintImageComponent', () => {
     expect(printService.getPrintImage).toHaveBeenCalledWith(3, 9);
   });
 
+  describe('with lazy loading', () => {
+    const IMAGE = 'data:image/png;base64,AA';
+
+    /** The photo inside a box, so a spec decides where on the page it sits. */
+    const renderAt = (top: string) => {
+      const printService = TestBed.inject(
+        PrintService
+      ) as MockedObject<PrintService>;
+      printService.getPrintImage.mockClear();
+      printService.getPrintImage.mockReturnValue(of(IMAGE));
+      const f = TestBed.createComponent(PrintImageComponent);
+      f.componentRef.setInput('printId', 3);
+      f.componentRef.setInput('imageId', 9);
+      f.componentRef.setInput('loading', 'lazy');
+      const host = f.nativeElement as HTMLElement;
+      host.style.cssText = `position: absolute; top: ${top}; height: 50px; width: 50px;`;
+      f.detectChanges();
+      return { f, host, getPrintImage: printService.getPrintImage };
+    };
+
+    /** Two frames: an observer reports after the frame that laid the element out. */
+    const settle = () =>
+      new Promise<void>((resolve) =>
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => setTimeout(resolve))
+        )
+      );
+
+    it('fetches a photo that is already in view, once', async () => {
+      const { f, getPrintImage } = renderAt('0px');
+
+      await vi.waitFor(() => expect(getPrintImage).toHaveBeenCalled());
+      f.detectChanges();
+      expect(f.nativeElement.querySelector('img')?.getAttribute('src')).toBe(
+        IMAGE
+      );
+      await settle();
+
+      expect(getPrintImage).toHaveBeenCalledTimes(1);
+    });
+
+    it('leaves a photo far down the page alone until it comes near', async () => {
+      const { host, getPrintImage } = renderAt('20000px');
+      await settle();
+      expect(getPrintImage).not.toHaveBeenCalled();
+
+      host.style.top = '0px';
+
+      await vi.waitFor(() => expect(getPrintImage).toHaveBeenCalledTimes(1));
+    });
+
+    it('fetches nothing after it is destroyed', async () => {
+      const { f, host, getPrintImage } = renderAt('20000px');
+      await settle();
+
+      f.destroy();
+      document.body.appendChild(host);
+      host.style.top = '0px';
+      await settle();
+      host.remove();
+
+      expect(getPrintImage).not.toHaveBeenCalled();
+    });
+  });
+
   describe('with an image bound', () => {
     // A fresh fixture: the outer beforeEach already ran change detection with
     // no image, and flipping the @if branch afterwards trips NG0100.

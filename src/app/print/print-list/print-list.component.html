@@ -334,6 +334,7 @@
           <td mat-cell *matCellDef="let print">
             <div class="print-image">
               <app-print-image
+                loading="lazy"
                 [printId]="print.id"
                 [imageId]="print.defaultPrintImageId"
                 [thumbnailUrl]="print.defaultPrintImageThumbnailUrl"
@@ -346,6 +347,7 @@
           <td mat-cell *matCellDef="let print">
             <div class="print-image-medium">
               <app-print-image
+                loading="lazy"
                 [printId]="print.id"
                 [imageId]="print.defaultPrintImageId"
                 [thumbnailUrl]="print.defaultPrintImageThumbnailUrl"
@@ -358,6 +360,7 @@
           <td mat-cell *matCellDef="let print">
             <div class="print-image-large">
               <app-print-image
+                loading="lazy"
                 [printId]="print.id"
                 [imageId]="print.defaultPrintImageId"
               ></app-print-image>

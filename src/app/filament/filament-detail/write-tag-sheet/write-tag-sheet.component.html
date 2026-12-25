@@ -1,0 +1,196 @@
+<div class="write-sheet">
+  @switch (phase()) {
+    @case ('loading') {
+      <mat-spinner diameter="40" aria-label="Loading tag formats" />
+    }
+    @case ('load-error') {
+      <mat-icon class="write-sheet__icon" aria-hidden="true">nfc</mat-icon>
+      <p class="write-sheet__error" role="alert">{{ error() }}</p>
+      <div class="write-sheet__actions">
+        <button
+          mat-flat-button
+          color="primary"
+          type="button"
+          data-testid="write-retry-load"
+          (click)="retryLoad()"
+        >
+          Retry
+        </button>
+        <button mat-button type="button" (click)="close()">Cancel</button>
+      </div>
+    }
+    @case ('done') {
+      <mat-icon
+        class="write-sheet__icon write-sheet__icon--done"
+        aria-hidden="true"
+        >check_circle</mat-icon
+      >
+      <p class="write-sheet__title" role="status" data-testid="write-done">
+        Tag written and added to this spool
+      </p>
+      <div class="write-sheet__actions">
+        <button
+          mat-flat-button
+          color="primary"
+          type="button"
+          data-testid="write-close"
+          (click)="close()"
+        >
+          Done
+        </button>
+      </div>
+    }
+    @case ('confirm-overwrite') {
+      <mat-icon class="write-sheet__icon" aria-hidden="true">warning</mat-icon>
+      <p class="write-sheet__title" role="alert">
+        This tag already holds data 3D Print Log doesn't recognize
+      </p>
+      <p class="write-sheet__hint">
+        Writing replaces it. Only do this if the tag is yours to reuse.
+      </p>
+      <div class="write-sheet__actions">
+        <button
+          mat-flat-button
+          color="warn"
+          type="button"
+          data-testid="write-overwrite"
+          (click)="overwrite()"
+        >
+          Overwrite
+        </button>
+        <button
+          mat-button
+          type="button"
+          data-testid="write-keep"
+          (click)="keep()"
+        >
+          Keep it
+        </button>
+      </div>
+    }
+    @default {
+      <p class="write-sheet__title">
+        {{
+          afterCreate
+            ? 'Saved. Write a tag for this spool?'
+            : 'Write a spool tag'
+        }}
+      </p>
+
+      <div
+        class="write-sheet__formats"
+        role="radiogroup"
+        aria-label="Tag format"
+      >
+        @for (f of formats(); track f.format) {
+          <button
+            type="button"
+            role="radio"
+            class="write-sheet__format"
+            data-testid="write-format"
+            [attr.aria-checked]="f.format === selected()"
+            [class.write-sheet__format--selected]="f.format === selected()"
+            [disabled]="phase() !== 'ready'"
+            (click)="choose(f)"
+          >
+            {{ f.label }}
+          </button>
+        }
+      </div>
+
+      @if (current(); as f) {
+        @if (f.refusal) {
+          <p
+            class="write-sheet__error"
+            role="alert"
+            data-testid="write-format-refusal"
+          >
+            {{ f.refusalMessage }}
+          </p>
+        } @else {
+          <dl class="write-sheet__preview" aria-label="What the tag will say">
+            @for (row of preview(); track row.label) {
+              <div class="write-sheet__row" data-testid="write-preview-row">
+                <dt>{{ row.label }}</dt>
+                <dd>
+                  @if (row.swatch) {
+                    <span
+                      class="write-sheet__swatch"
+                      [style.background]="row.swatch"
+                    ></span>
+                  }
+                  {{ row.value }}
+                  @if (row.defaulted) {
+                    <span
+                      class="write-sheet__default"
+                      data-testid="write-default"
+                      title="This spool doesn't say, so a typical value is used"
+                      >default</span
+                    >
+                  }
+                </dd>
+              </div>
+            }
+          </dl>
+          @for (note of f.notes ?? []; track note) {
+            <p class="write-sheet__note">{{ note }}</p>
+          }
+        }
+      }
+
+      @if (phase() === 'writing') {
+        <div class="write-sheet__status" role="status">
+          <mat-spinner diameter="24" aria-hidden="true" />
+          Writing, hold still…
+        </div>
+      } @else if (writable()) {
+        @if (scansOnDemand()) {
+          <button
+            mat-flat-button
+            color="primary"
+            type="button"
+            data-testid="write-scan"
+            (click)="scan()"
+          >
+            Scan a tag to write
+          </button>
+        } @else {
+          <p class="write-sheet__status" data-testid="write-waiting">
+            <mat-icon aria-hidden="true">nfc</mat-icon>
+            Hold a blank NFC tag to your phone
+          </p>
+        }
+      }
+
+      @if (status() === 'off') {
+        <p class="write-sheet__hint">
+          NFC is off ·
+          <button
+            mat-button
+            type="button"
+            class="write-sheet__inline"
+            (click)="openNfcSettings()"
+          >
+            Turn on
+          </button>
+        </p>
+      }
+      @if (error(); as message) {
+        <p class="write-sheet__error" role="alert" data-testid="write-error">
+          {{ message }}
+        </p>
+      }
+      <div class="write-sheet__actions">
+        <button
+          mat-button
+          type="button"
+          data-testid="write-cancel"
+          [disabled]="phase() === 'writing'"
+          (click)="close()"
+        >
+          {{ afterCreate ? 'Not now' : 'Cancel' }}
+        </button>
+      </div>
+    }
+  }
+</div>

@@ -288,5 +288,61 @@ describe('FilamentServiceService', () => {
       req.flush({ formats: [] });
       expect(result).toEqual({ formats: [] });
     });
+    it("getTagWriteOptions gets the spool's formats", () => {
+      service.getTagWriteOptions('f1').subscribe();
+      const req = httpMock.expectOne(`${base()}/f1/tag-write-options`);
+      expect(req.request.method).toBe('GET');
+      req.flush({ recommendedFormat: null, formats: [] });
+    });
+
+    it('prepareTagWrite posts the format, the read and the overwrite go-ahead', () => {
+      const memory = { kind: 'type2' as const, data: 'AAEC' };
+      service
+        .prepareTagWrite(
+          'f1',
+          'openspool',
+          { uid: '04A23F11', tech: 'nfca', techs: ['nfca'], memory },
+          true
+        )
+        .subscribe();
+      const req = httpMock.expectOne(`${base()}/f1/tag-writes`);
+      expect(req.request.method).toBe('POST');
+      expect(req.request.body).toEqual({
+        format: 'openspool',
+        uid: '04A23F11',
+        techs: ['nfca'],
+        memory,
+        overwriteUnknown: true,
+      });
+      req.flush({ format: 'openspool', uid: '04A23F11', pages: [] });
+    });
+
+    it('prepareTagWrite leaves out what the read lacks and defaults to no overwrite', () => {
+      service
+        .prepareTagWrite('f1', 'openspool', { uid: '04A23F11', tech: 'nfca' })
+        .subscribe();
+      const req = httpMock.expectOne(`${base()}/f1/tag-writes`);
+      expect(req.request.body).toEqual({
+        format: 'openspool',
+        uid: '04A23F11',
+        overwriteUnknown: false,
+      });
+      req.flush({});
+    });
+
+    it('confirmTagWrite posts the read-back', () => {
+      const memory = { kind: 'type2' as const, data: 'AAEC' };
+      service
+        .confirmTagWrite('f1', 'anycubic-ace', '04A23F11', memory)
+        .subscribe();
+      const req = httpMock.expectOne(`${base()}/f1/tag-writes/confirm`);
+      expect(req.request.method).toBe('POST');
+      expect(req.request.body).toEqual({
+        format: 'anycubic-ace',
+        uid: '04A23F11',
+        memory,
+      });
+      req.flush({});
+    });
   });
 });

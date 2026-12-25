@@ -493,7 +493,9 @@
           [filamentId]="loadedFilament?.id ?? null"
           [tagDetails]="loadedFilament?.tagDetails ?? []"
           [catalogEntryId]="loadedFilament?.catalogEntryId ?? null"
+          [formDirty]="filamentForm.dirty"
           (readingsChange)="onTagReadings($event)"
+          (writeTag)="onWriteTag()"
         ></app-filament-tag-uids>
         <div class="field">
           <h2 style="text-align: start">Weights</h2>

@@ -162,5 +162,44 @@ describe('NativeBridgeService', () => {
       window.PrintLogNative = {} as PrintLogNativeBridge;
       expect(service.onTag(() => {})).toBe(false);
     });
+
+    it('can write tags only when the bridge has writeTag', () => {
+      pretendCordova();
+      window.PrintLogNative = {
+        startTagReading: () => Promise.resolve('ready'),
+      } as unknown as PrintLogNativeBridge;
+      expect(service.canWriteTags()).toBe(false);
+      window.PrintLogNative = {
+        writeTag: () => Promise.resolve({ ok: true }),
+      } as unknown as PrintLogNativeBridge;
+      expect(service.canWriteTags()).toBe(true);
+    });
+
+    it('passes writeTag through and folds a throw into write-failed', async () => {
+      pretendCordova();
+      const writeTag = vi
+        .fn()
+        .mockResolvedValue({ ok: false, error: 'tag-gone' });
+      window.PrintLogNative = { writeTag } as unknown as PrintLogNativeBridge;
+      const pages = [{ page: 4, data: '00000000' }];
+      await expect(service.writeTag('04A2', pages)).resolves.toEqual({
+        ok: false,
+        error: 'tag-gone',
+      });
+      expect(writeTag).toHaveBeenCalledWith('04A2', pages);
+
+      writeTag.mockRejectedValue(new Error('native'));
+      await expect(service.writeTag('04A2', pages)).resolves.toEqual({
+        ok: false,
+        error: 'write-failed',
+      });
+    });
+
+    it('resolves unsupported-chip from writeTag in an ordinary browser', async () => {
+      await expect(service.writeTag('04A2', [])).resolves.toEqual({
+        ok: false,
+        error: 'unsupported-chip',
+      });
+    });
   });
 });

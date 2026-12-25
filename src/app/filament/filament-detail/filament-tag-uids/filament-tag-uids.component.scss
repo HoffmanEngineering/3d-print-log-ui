@@ -77,3 +77,16 @@
     color: inherit;
   }
 }
+
+.tag-uids__write {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.tag-uids__write-hint {
+  font-size: 13px;
+  color: var(--app-text-secondary);
+}

@@ -11,6 +11,17 @@ import {
 export interface PrintDetailWithUser {
   print: PrintDetail | null;
   user: UserSummaryDto | null;
+  /**
+   * Set when the print is a copy that still needs its photos: where to read them from. The form
+   * opens without waiting for them.
+   */
+  copiedPhotos?: CopiedPhotos;
+}
+
+export interface CopiedPhotos {
+  printId: number;
+  /** In display order. */
+  images: { id: number; isDefault: boolean }[];
 }
 
 /**

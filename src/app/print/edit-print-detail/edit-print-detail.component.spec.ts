@@ -2978,6 +2978,159 @@ describe('EditPrintDetailComponent', () => {
 
     afterEach(() => editor?.destroy());
 
+    describe('a copy whose photos are still loading', () => {
+      const png = (name: string) => `data:image/png;base64,${btoa(name)}`;
+      let photos: Record<number, Subject<string>>;
+      let printService: Record<string, Mock>;
+
+      const arrive = (id: number, url: string) => {
+        photos[id].next(url);
+        photos[id].complete();
+      };
+      const urls = (form: EditPrintDetailComponent) =>
+        form.images.controls.map((c) => c.value.url);
+      const uploadButton = () =>
+        Array.from<HTMLButtonElement>(
+          editor!.nativeElement.querySelectorAll('.image-drop-zone > button')
+        ).find((b) => b.textContent!.includes('Upload Picture'));
+
+      const openCopy = (): EditPrintDetailComponent => {
+        const form = openWith({
+          print: {
+            print: {
+              id: null,
+              title: 'Benchy',
+              printerId: 1,
+              notes: '',
+              images: [],
+              filamentUsage: [],
+            },
+            user: null,
+            copiedPhotos: {
+              printId: 7,
+              images: [
+                { id: 1, isDefault: false },
+                { id: 2, isDefault: true },
+              ],
+            },
+          },
+        }).componentInstance;
+        form.filamentUsage.clear();
+        return form;
+      };
+
+      beforeEach(() => {
+        photos = { 1: new Subject(), 2: new Subject() };
+        printService = TestBed.inject(PrintService) as unknown as Record<
+          string,
+          Mock
+        >;
+        printService['getPrintImage'] = vi.fn(
+          (_printId: number, imageId: number) => photos[imageId]
+        );
+        printService['addPrint'].mockReturnValue(of({ id: 42 }));
+        let nextId = 90;
+        printService['uploadPrintImageFromDataUrl'] = vi.fn(() =>
+          of({ id: nextId++ })
+        );
+        printService['setImageAsDefault'] = vi.fn().mockReturnValue(of({}));
+        printService['reorderImages'] = vi.fn().mockReturnValue(of(undefined));
+        vi.spyOn(TestBed.inject(Router), 'navigate').mockReturnValue(
+          Promise.resolve(true)
+        );
+      });
+
+      it('shows the form at once, then the photos in order with the default selected', () => {
+        const form = openCopy();
+        expect(form.printForm.controls.title.value).toBe('Benchy');
+        expect(printService['getPrintImage'].mock.calls).toEqual([
+          [7, 1],
+          [7, 2],
+        ]);
+        expect(uploadButton()).toBeUndefined();
+
+        arrive(2, png('two'));
+        arrive(1, png('one'));
+        editor!.detectChanges();
+
+        expect(urls(form)).toEqual([png('one'), png('two')]);
+        expect(form.images.controls.map((c) => c.value.isDefault)).toEqual([
+          false,
+          true,
+        ]);
+        expect(form.selectedImage!.value.url).toBe(png('two'));
+        expect(form.selectedImageIndex).toBe(1);
+        expect(form.copyingPhotos()).toBe(false);
+        // Nothing to lose yet: leaving must not ask about unsaved changes.
+        expect(form.canDeactivate()).toBe(true);
+      });
+
+      it('holds a save until the photos are in, then saves with all of them', () => {
+        const form = openCopy();
+
+        form.onSubmit();
+
+        expect(form.saving()).toBe(true);
+        expect(printService['addPrint']).not.toHaveBeenCalled();
+
+        arrive(1, png('one'));
+        expect(printService['addPrint']).not.toHaveBeenCalled();
+        arrive(2, png('two'));
+
+        expect(printService['addPrint']).toHaveBeenCalledTimes(1);
+        expect(printService['uploadPrintImageFromDataUrl'].mock.calls).toEqual([
+          [42, png('one'), false],
+          [42, png('two'), true],
+        ]);
+      });
+
+      it('does not wait when the form itself is invalid', () => {
+        const form = openCopy();
+        form.printForm.controls.title.setValue('');
+
+        form.onSubmit();
+        expect(form.saving()).toBe(false);
+
+        arrive(1, png('one'));
+        arrive(2, png('two'));
+        expect(printService['addPrint']).not.toHaveBeenCalled();
+      });
+
+      // getPrintImage answers '' for an image it could not fetch. Uploading that failed after
+      // the new print was created.
+      it('goes without a photo that could not be fetched', () => {
+        const form = openCopy();
+
+        arrive(1, png('one'));
+        arrive(2, '');
+        editor!.detectChanges();
+
+        expect(urls(form)).toEqual([png('one')]);
+        expect(form.selectedImage!.value.url).toBe(png('one'));
+      });
+
+      it('offers the upload button again when no photo could be fetched', () => {
+        openCopy();
+
+        photos[1].error(new Error('offline'));
+        arrive(2, '');
+        editor!.detectChanges();
+
+        expect(uploadButton()).toBeDefined();
+      });
+
+      it('saves nothing after the form was left', () => {
+        const form = openCopy();
+        form.onSubmit();
+
+        editor!.destroy();
+        arrive(1, png('one'));
+        arrive(2, png('two'));
+
+        expect(printService['addPrint']).not.toHaveBeenCalled();
+      });
+    });
+
     // The loader turns a failed fetch into a null print, and a null print is a new one, so
     // /prints/5/edit showed a blank New Print form whose Save created a print.
     describe('an existing print that could not be loaded', () => {

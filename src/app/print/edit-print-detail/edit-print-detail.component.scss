@@ -325,6 +325,12 @@ form > div {
     margin: 0 auto;
   }
 
+  > .copying-photos {
+    margin: 0;
+    text-align: center;
+    color: var(--app-text-secondary);
+  }
+
   &.drag-over {
     border-color: #3f51b5;
   }

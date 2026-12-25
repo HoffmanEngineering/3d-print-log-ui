@@ -34,9 +34,6 @@ describe('copyPrintDetailResolver', () => {
       getPrintImage: vi.fn().mockName('PrintService.getPrintImage'),
     } as unknown as MockedObject<PrintService>;
     printService.getPrintDetail.mockReturnValue(of(original));
-    printService.getPrintImage.mockImplementation((_printId, imageId) =>
-      of(`data:image/${imageId}`)
-    );
     TestBed.configureTestingModule({
       providers: [{ provide: PrintService, useValue: printService }],
     });
@@ -53,27 +50,18 @@ describe('copyPrintDetailResolver', () => {
     expect(copy.user).toBeNull();
   });
 
-  it('re-uploads the images by value, keeping order and the default', async () => {
+  it('names the photos to copy, without waiting for any', async () => {
     const copy = await copyOf('7');
 
-    expect(copy.print!.images).toEqual([
-      { id: null, isDefault: false, url: 'data:image/1', displayOrder: 0 },
-      { id: null, isDefault: true, url: 'data:image/2', displayOrder: 1 },
-    ] as unknown as PrintDetail['images']);
-  });
-
-  // getPrintImage answers '' when an image cannot be fetched. Copied as is, the form showed a
-  // broken photo, and saving created the print and then failed to upload ''.
-  it('leaves out an image that could not be fetched', async () => {
-    printService.getPrintImage.mockImplementation((_printId, imageId) =>
-      of(imageId === 1 ? '' : `data:image/${imageId}`)
-    );
-
-    const copy = await copyOf('7');
-
-    expect(copy.print!.images).toEqual([
-      { id: null, isDefault: true, url: 'data:image/2', displayOrder: 0 },
-    ] as unknown as PrintDetail['images']);
+    expect(copy.copiedPhotos).toEqual({
+      printId: 7,
+      images: [
+        { id: 1, isDefault: false },
+        { id: 2, isDefault: true },
+      ],
+    });
+    expect(copy.print!.images).toEqual([]);
+    expect(printService.getPrintImage).not.toHaveBeenCalled();
   });
 
   it('gives each filament usage row a new id', async () => {
@@ -84,7 +72,7 @@ describe('copyPrintDetailResolver', () => {
     ] as unknown as PrintDetail['filamentUsage']);
   });
 
-  it('copies a print with no images without fetching any', async () => {
+  it('copies a print with no images', async () => {
     printService.getPrintDetail.mockReturnValue(
       of({ ...original, images: [] } as PrintDetail)
     );
@@ -92,7 +80,7 @@ describe('copyPrintDetailResolver', () => {
     const copy = await copyOf('7');
 
     expect(copy.print!.images).toEqual([]);
-    expect(printService.getPrintImage).not.toHaveBeenCalled();
+    expect(copy.copiedPhotos!.images).toEqual([]);
   });
 
   it('resolves an empty detail when the id is not a number', async () => {

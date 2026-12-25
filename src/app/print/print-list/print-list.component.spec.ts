@@ -22,10 +22,12 @@ import {
   Params,
   Router,
   convertToParamMap,
+  Data,
 } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ToastrService } from 'ngx-toastr';
 import { BehaviorSubject, Subject, of, throwError } from 'rxjs';
+import { map } from 'rxjs/operators';
 import {
   FilamentDetail,
   FilamentService,
@@ -71,10 +73,6 @@ class StubHintSlotComponent {
   readonly checklistActive = output<boolean>();
   readonly printerAdded = output<void>();
 }
-
-/** The printer lookup the list makes: one row, and only the total matters. */
-const printerCount = (totalCount: number) =>
-  of({ items: [], paging: { totalCount } } as never);
 
 describe('PrintListComponent', () => {
   let component: PrintListComponent;
@@ -138,9 +136,6 @@ describe('PrintListComponent', () => {
         .fn()
         .mockName('PrinterService.getCurrentUserPrinterSummaries'),
     };
-    mockPrinterService.getCurrentUserPrinterSummaries.mockReturnValue(
-      printerCount(1)
-    );
 
     const mockPrintPagedResult: PagedList<PrintSummary> = {
       items: [],
@@ -155,7 +150,7 @@ describe('PrintListComponent', () => {
     const mockActivatedRoute = {
       data: of({
         printList: mockPrintPagedResult,
-        printers: [],
+        printers: [{ id: 1, name: 'Printer Name', make: '', model: '' }],
         filaments: [],
       }),
       queryParamMap: of(convertToParamMap({})),
@@ -582,12 +577,8 @@ describe('PrintListComponent', () => {
 
   /** Puts the component in the "user owns no printers" state. */
   const withNoPrinters = () => {
-    const mockPrinterService = TestBed.inject(
-      PrinterService
-    ) as MockedObject<PrinterService>;
-    mockPrinterService.getCurrentUserPrinterSummaries.mockReturnValue(
-      printerCount(0)
-    );
+    const route = TestBed.inject(ActivatedRoute);
+    route.data = route.data.pipe(map((data) => ({ ...data, printers: [] })));
 
     const mockToastrService = TestBed.inject(
       ToastrService
@@ -726,25 +717,6 @@ describe('PrintListComponent', () => {
     expect(component.printerRedirectToast).not.toBeNull();
   });
 
-  it('should fall back to the add print state when the printer lookup fails', () => {
-    // Arrange
-    const mockPrinterService = TestBed.inject(
-      PrinterService
-    ) as MockedObject<PrinterService>;
-    mockPrinterService.getCurrentUserPrinterSummaries.mockReturnValue(
-      throwError(() => new Error('printer lookup failed'))
-    );
-
-    // Act
-    fixture.detectChanges();
-
-    // Assert - a failed lookup must not leave the page blank
-    expect(component.hasPrinters()).toBe(true);
-    expect(
-      fixture.debugElement.query(By.css('[data-cy="empty-state-add-print"]'))
-    ).toBeTruthy();
-  });
-
   it('should suppress the toast when the search text is only whitespace', async () => {
     // Arrange - the empty state still shows printer guidance for blank search
     withNoPrinters();
@@ -794,12 +766,8 @@ describe('PrintListComponent', () => {
     const router = TestBed.inject(Router);
     const routerSpy = vi.spyOn(router, 'navigate').mockReturnValue(undefined);
 
-    const mockPrinterService = TestBed.inject(
-      PrinterService
-    ) as MockedObject<PrinterService>;
-    mockPrinterService.getCurrentUserPrinterSummaries.mockReturnValue(
-      printerCount(0)
-    );
+    const route = TestBed.inject(ActivatedRoute);
+    route.data = route.data.pipe(map((data) => ({ ...data, printers: [] })));
 
     const mockToastrService = TestBed.inject(
       ToastrService
@@ -820,16 +788,17 @@ describe('PrintListComponent', () => {
     });
   });
 
-  it('should look up printers with a one-row page', () => {
-    const mockPrinterService = TestBed.inject(
+  it('reads whether there are printers from the route instead of asking again', () => {
+    const printerService = TestBed.inject(
       PrinterService
     ) as MockedObject<PrinterService>;
 
     fixture.detectChanges();
 
+    expect(component.hasPrinters()).toBe(true);
     expect(
-      mockPrinterService.getCurrentUserPrinterSummaries
-    ).toHaveBeenCalledWith(1, 1, '', false);
+      printerService.getCurrentUserPrinterSummaries
+    ).not.toHaveBeenCalled();
   });
 
   describe('while onboarding is active', () => {
@@ -840,15 +809,15 @@ describe('PrintListComponent', () => {
     it('does not show the toast while the checklist is active', () => {
       const mockToastrService = withNoPrinters();
       withExistingPrints(3);
-      // The slot answers before the printer lookup lands.
-      const lookup = new Subject<never>();
-      (
-        TestBed.inject(PrinterService) as MockedObject<PrinterService>
-      ).getCurrentUserPrinterSummaries.mockReturnValue(lookup);
+      // The slot answers before the route data does.
+      const route = TestBed.inject(ActivatedRoute);
+      const data = new Subject<Data>();
+      const resolved = route.data;
+      route.data = data;
       fixture.detectChanges();
 
       hintSlot().checklistActive.emit(true);
-      lookup.next({ items: [], paging: { totalCount: 0 } } as never);
+      resolved.subscribe(data);
 
       expect(component.onboardingActive()).toBe(true);
       expect(mockToastrService.info).not.toHaveBeenCalled();
@@ -1466,7 +1435,7 @@ describe('PrintListComponent', () => {
               totalPages: 50,
             },
           } as PagedList<PrintSummary>,
-          printers: [],
+          printers: [{ id: 1, name: 'Printer Name' }],
           filaments,
         }),
       });

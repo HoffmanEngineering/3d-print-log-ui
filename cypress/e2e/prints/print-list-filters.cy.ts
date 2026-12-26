@@ -105,10 +105,14 @@ describe('Print List Filters', () => {
     cy.contains('mat-option', printerA).click();
     cy.get('body').type('{esc}');
 
-    cy.get('[cy-print-row]').each(($row) => {
-      cy.wrap($row)
-        .find('.mat-column-printer')
-        .should('contain.text', printerA);
+    // One query that Cypress can repeat, not `.each()` over the rows: the
+    // unfiltered rows stay up until the filtered response lands and replaces
+    // them, so rows captured now may be detached before they are read.
+    cy.get('[cy-print-row] .mat-column-printer').should(($printers) => {
+      expect($printers).to.have.length.at.least(1);
+      $printers.each((_, printer) => {
+        expect(printer.textContent).to.contain(printerA);
+      });
     });
     cy.contains('[cy-print-row]', printTitleB).should('not.exist');
     cy.get('.filter-toggle-btn .mat-badge-content').should('have.text', '1');

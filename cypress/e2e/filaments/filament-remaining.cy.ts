@@ -77,7 +77,16 @@ describe('Material detail — remaining and prints', () => {
     cy.viewport(1440, 900);
 
     createTrackedFilament('Sticky E2E - ' + new Date().getTime()).then((id) => {
-      cy.visit(`/filament/${id}`);
+      // The router scrolls a new page to the top once it has rendered, which can
+      // be after the form is on screen. Scrolling before that is undone, so wait
+      // for the router's own scroll first.
+      cy.visit(`/filament/${id}`, {
+        onBeforeLoad: (win) => {
+          cy.spy(win, 'scrollTo').as('routerScroll');
+        },
+      });
+      cy.get('app-filament-remaining-card').should('be.visible');
+      cy.get('@routerScroll').should('have.been.called');
 
       // Scroll the long form far enough that a non-sticky card would be well
       // above the viewport, then require the card to be pinned at its sticky

@@ -118,6 +118,29 @@ describe('AnalyticsFilterBarComponent', () => {
     ).toBe('rgb(17, 17, 17)');
   });
 
+  it('loads the materials when their menu opens, and lists them in it', async () => {
+    const filamentService = TestBed.inject(
+      FilamentService
+    ) as MockedObject<FilamentService>;
+    expect(
+      filamentService.getCurrentUserFilamentSummaries
+    ).not.toHaveBeenCalled();
+
+    const trigger = (
+      fixture.nativeElement as HTMLElement
+    ).querySelector<HTMLElement>(
+      '[data-testid="material-select"] .mat-mdc-select-trigger'
+    )!;
+    trigger.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const options = Array.from(document.querySelectorAll('mat-option'));
+    expect(options.map((o) => o.textContent?.trim())).toEqual([
+      'Galaxy Black - Polymaker - PLA - Black',
+    ]);
+  });
+
   it('removing a chip clears that filter', () => {
     store.setPrinterIds([1]);
     fixture.detectChanges();

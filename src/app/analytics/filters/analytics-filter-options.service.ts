@@ -1,6 +1,14 @@
-import { Injectable, computed, inject } from '@angular/core';
+import { Injectable, computed, inject, signal, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { catchError, map, of } from 'rxjs';
+import {
+  Observable,
+  catchError,
+  finalize,
+  forkJoin,
+  map,
+  of,
+  switchMap,
+} from 'rxjs';
 import { FilamentService } from 'src/app/core/services/filament.service';
 import {
   PrinterService,
@@ -12,6 +20,9 @@ export interface FilterOption {
   label: string;
   colorHex?: string;
 }
+
+/** The API's own cap on this list (`GetFilamentSummaryForUser`). */
+const MATERIAL_PAGE_SIZE = 100;
 
 @Injectable({ providedIn: 'root' })
 export class AnalyticsFilterOptionsService {
@@ -51,10 +62,62 @@ export class AnalyticsFilterOptionsService {
       )
   );
 
-  readonly materials = toSignal(
-    this.filamentService.getCurrentUserFilamentSummaries(1, 200).pipe(
-      map((page) =>
-        (page?.items ?? []).map((filament) => ({
+  private readonly materialOptions = signal<FilterOption[] | null>(null);
+  private loadingMaterials = false;
+
+  /** Every active material, once `loadMaterials` has been asked for them; empty until then. */
+  readonly materials = computed<FilterOption[]>(
+    () => this.materialOptions() ?? []
+  );
+
+  /** False until the materials have arrived, so an empty list can say which kind of empty it is. */
+  readonly materialsLoaded = computed(() => this.materialOptions() !== null);
+
+  /**
+   * Loads the materials once, when something first needs them. Most visits never open the
+   * material filter, and the API works out what is left on every spool to answer this. A failed
+   * load can be asked for again.
+   */
+  loadMaterials(): void {
+    if (this.loadingMaterials || untracked(this.materialOptions) !== null) {
+      return;
+    }
+
+    this.loadingMaterials = true;
+    this.everyMaterial()
+      .pipe(finalize(() => (this.loadingMaterials = false)))
+      .subscribe({
+        next: (materials) => this.materialOptions.set(materials),
+        // The page stays usable without this filter, so a failure leaves the list empty.
+        error: () => undefined,
+      });
+  }
+
+  /** The API answers with at most MATERIAL_PAGE_SIZE materials a request, whatever is asked for. */
+  private everyMaterial(): Observable<FilterOption[]> {
+    const page = (pageNumber: number) =>
+      this.filamentService.getCurrentUserFilamentSummaries(
+        pageNumber,
+        MATERIAL_PAGE_SIZE
+      );
+
+    return page(1).pipe(
+      switchMap((first) => {
+        const totalPages = first.paging?.totalPages ?? 1;
+        const rest = Array.from(
+          { length: Math.max(0, totalPages - 1) },
+          (_, i) => page(i + 2)
+        );
+        return rest.length === 0
+          ? of([first])
+          : forkJoin(rest).pipe(map((others) => [first, ...others]));
+      }),
+      map((pages) => {
+        // Keyed by id: a spool that moved between pages while they loaded would come twice.
+        const byId = new Map(
+          pages.flatMap((p) => p.items ?? []).map((f) => [f.id, f] as const)
+        );
+        return [...byId.values()].map((filament) => ({
           id: filament.id,
           label: [
             filament.displayName,
@@ -67,10 +130,8 @@ export class AnalyticsFilterOptionsService {
           colorHex: filament.colorHex
             ? `#${filament.colorHex.replace(/^#/, '')}`
             : undefined,
-        }))
-      ),
-      catchError(() => of([] as FilterOption[]))
-    ),
-    { initialValue: [] as FilterOption[] }
-  );
+        }));
+      })
+    );
+  }
 }

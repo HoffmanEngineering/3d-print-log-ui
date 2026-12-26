@@ -27,6 +27,7 @@ export class AnalyticsFilterControlsComponent {
    */
   readonly printers = this.options.printers;
   readonly materials = this.options.materials;
+  readonly materialsLoaded = this.options.materialsLoaded;
 
   readonly statusOptions = [
     { id: PrintStatus.Success, label: 'Success' },
@@ -36,6 +37,12 @@ export class AnalyticsFilterControlsComponent {
     { id: PrintStatus.Printing, label: 'Printing' },
     { id: PrintStatus.Pending, label: 'Pending' },
   ];
+
+  onMaterialsOpened(opened: boolean): void {
+    if (opened) {
+      this.options.loadMaterials();
+    }
+  }
 
   onPrinters(ids: number[]): void {
     this.store.setPrinterIds(ids);

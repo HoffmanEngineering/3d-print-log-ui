@@ -56,12 +56,10 @@ describe('printDetailResolver', () => {
     });
   });
 
-  it('resolves with a null user when getUserSummary fails', async () => {
+  // The editor shows nothing about who uploaded the print, and used to wait for them anyway.
+  it('resolves the print without asking for its uploader', async () => {
     printService.getPrintDetail.mockReturnValue(
       of({ id: 1, title: 'Public print', createdByUserId: 7 } as any)
-    );
-    userService.getUserSummary.mockReturnValue(
-      throwError(() => new Error('403'))
     );
 
     const result = runResolver(printDetailResolver, routeFor('1'));
@@ -69,6 +67,7 @@ describe('printDetailResolver', () => {
 
     expect((value as any).print.id).toBe(1);
     expect((value as any).user).toBeNull();
+    expect(userService.getUserSummary).not.toHaveBeenCalled();
   });
 
   // Without this the resolver rejects, the router cancels navigation, and the

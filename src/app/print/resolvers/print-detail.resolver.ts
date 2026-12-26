@@ -1,5 +1,6 @@
 import { inject } from '@angular/core';
 import { ActivatedRouteSnapshot, ResolveFn } from '@angular/router';
+import { map } from 'rxjs/operators';
 import { NewPrintStoreService } from 'src/app/core/stores/new-print-store.service';
 import { PrintDetail } from '../../core/services/print.service';
 import { CuraParserService } from '../services/integration/cura-parser.service';
@@ -23,8 +24,11 @@ export const printDetailResolver: ResolveFn<PrintDetailForEdit> = (route) => {
   const printId = +route.paramMap.get('id');
 
   if (Number.isInteger(printId)) {
-    // Never rejects — see PrintDetailLoaderService.
-    return inject(PrintDetailLoaderService).load(printId);
+    // Never rejects — see PrintDetailLoaderService. The editor shows nothing about the uploader,
+    // so it does not wait for a second request to load them.
+    return inject(PrintDetailLoaderService)
+      .loadPrint(printId)
+      .pipe(map((print) => ({ print, user: null })));
   }
 
   let defaultPrint: PrintDetail | null = null;

@@ -84,6 +84,8 @@ import {
   PrintStatus,
   PrintViewStatus,
 } from '../../core/services/print.service';
+import { CopiedPhotos } from 'src/app/print/services/print-detail-loader.service';
+import { DeferredSkeletonController } from 'src/app/shared/skeleton/deferred-skeleton';
 import { AchievementService } from 'src/app/core/services/achievement.service';
 import {
   ONBOARDING_LOOKUP_TIMEOUT_MS,
@@ -449,6 +451,13 @@ export class EditPrintDetailComponent
    */
   readonly saving = signal(false);
 
+  /** True while the photos of the print being copied are on their way. */
+  readonly copyingPhotos = signal(false);
+  protected readonly copyingPhotosNotice = new DeferredSkeletonController();
+  private photoCopy: Subscription | undefined;
+  /** Save was pressed while the photos were still being copied, so it runs when they are in. */
+  private saveOncePhotosAreCopied = false;
+
   /**
    * Set when Save is pressed by a user with no printers: the "add your printer" block then
    * shows its error. A print needs a printer, and that block stands in for the printer select,
@@ -573,6 +582,9 @@ export class EditPrintDetailComponent
     this.estimatedCompletedDateSubscription?.unsubscribe?.();
 
     this.actualCompletedDateSubscription?.unsubscribe?.();
+
+    this.photoCopy?.unsubscribe();
+    this.copyingPhotosNotice.destroy();
   }
 
   canDeactivate(): boolean {
@@ -629,6 +641,7 @@ export class EditPrintDetailComponent
       }
       this.printForm = this.buildFormFromPrintDetail(data.print.print);
       this.updateCachedImagesForStrip();
+      this.copyPhotos(data.print.copiedPhotos);
       this.printOnLoad = this.readPrintOnLoad(data.print.print);
 
       // update print form with the last loaded filament
@@ -1462,6 +1475,58 @@ export class EditPrintDetailComponent
   }
 
   // We will create multiple form controls inside defined form controls photos.
+  /** Loads the photos of the print being copied into this new one, by value. */
+  private copyPhotos(copied: CopiedPhotos | undefined): void {
+    this.photoCopy?.unsubscribe();
+    this.saveOncePhotosAreCopied = false;
+    if (this.copyingPhotos()) {
+      this.copyingPhotos.set(false);
+      this.copyingPhotosNotice.stop();
+    }
+    if (!copied?.images.length) {
+      return;
+    }
+
+    this.copyingPhotos.set(true);
+    this.copyingPhotosNotice.start();
+    this.photoCopy = forkJoin(
+      copied.images.map((image) =>
+        this.printService.getPrintImage(copied.printId, image.id).pipe(
+          catchError(() => of('')),
+          map((url) => ({ url, isDefault: image.isDefault }))
+        )
+      )
+    ).subscribe((photos) => {
+      photos
+        // '' is a photo that could not be fetched. Uploading that would fail after the new
+        // print was created, so the copy goes without it.
+        .filter(({ url }) => url !== '')
+        .forEach(({ url, isDefault }, displayOrder) => {
+          const control = this.createItem({
+            id: undefined,
+            url,
+            file: null,
+            isDefault,
+            displayOrder,
+          });
+          this.images.push(control);
+          if (isDefault || !this.selectedImage) {
+            this.selectedImage = control;
+          }
+        });
+      this.updateCachedImagesForStrip();
+      this.syncSelectedImageIndex();
+      this.copyingPhotos.set(false);
+      this.copyingPhotosNotice.stop();
+      this.changeDetector.markForCheck();
+
+      if (this.saveOncePhotosAreCopied) {
+        this.saveOncePhotosAreCopied = false;
+        this.onSubmit();
+      }
+    });
+  }
+
   createItem(data: PrintImageValue): FormControl<PrintImageValue> {
     const newItem = this.formBuilder.control(data);
 
@@ -1625,7 +1690,7 @@ export class EditPrintDetailComponent
   onDragOver(event: DragEvent): void {
     event.preventDefault();
     event.stopPropagation();
-    if (this.images.length < this.maxImages()) {
+    if (!this.copyingPhotos() && this.images.length < this.maxImages()) {
       this.isDragOver = true;
     }
   }
@@ -1647,7 +1712,7 @@ export class EditPrintDetailComponent
     this.isDragOver = false;
 
     const files = event.dataTransfer?.files;
-    if (files) {
+    if (files && !this.copyingPhotos()) {
       this.processDroppedFiles(files);
     }
   }
@@ -1895,6 +1960,12 @@ export class EditPrintDetailComponent
         this.loggingService.logEvent('EditPrintDetail_PrinterRequired');
       }
       this.focusFirstInvalidControl();
+      return;
+    }
+
+    if (this.copyingPhotos()) {
+      // Saving now would leave the photos behind. `saving` stays on, so the button spins.
+      this.saveOncePhotosAreCopied = true;
       return;
     }
 

@@ -48,7 +48,12 @@
               <span>Drop images here</span>
             </div>
           }
-          @if (images.length < 1) {
+          @if (copyingPhotosNotice.visible()) {
+            <p class="copying-photos" role="status" data-cy="copying-photos">
+              Copying photos…
+            </p>
+          }
+          @if (images.length < 1 && !copyingPhotos()) {
             @if (useCaptureInput) {
               <button
                 type="button"

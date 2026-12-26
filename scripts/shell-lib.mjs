@@ -52,6 +52,11 @@ export function setHeadMetadata(html, { title, description }) {
     /<script\b[^>]*type=["']application\/ld\+json["'][\s\S]*?<\/script>/gi,
     ''
   );
+  // Home preloads its hero image, which no shell shows.
+  out = out.replace(
+    /<link\b(?=[^>]*\brel=["']preload["'])(?=[^>]*\bas=["']image["'])[^>]*>/gi,
+    ''
+  );
   // Add noindex once, before </head>.
   if (!/name=["']robots["']/i.test(out)) {
     out = out.replace(
@@ -67,6 +72,55 @@ export function buildShell(indexHtml, { bodyHtml, title, description }) {
   out = stripSsrArtifacts(out);
   out = setHeadMetadata(out, { title, description });
   return out;
+}
+
+const QUOTE = '["\'`]';
+
+/** The app's entry script, as the built index references it. */
+export function mainScript(html) {
+  const name = html.match(
+    /<script\b[^>]*\bsrc=["']\/?(main-[\w-]+\.js)["']/i
+  )?.[1];
+  if (!name) throw new Error('no main-*.js script in the built index');
+  return name;
+}
+
+/** The chunk a top-level lazy route loads, read from the built main script. */
+export function routeChunk(mainJs, path) {
+  const name = mainJs.match(
+    new RegExp(
+      `path:\\s*${QUOTE}${path}${QUOTE},\\s*loadChildren:[^,]*?import\\(${QUOTE}\\./([\\w-]+\\.js)${QUOTE}\\)`
+    )
+  )?.[1];
+  if (!name) throw new Error(`no lazy chunk found for the "${path}" route`);
+  return name;
+}
+
+/** A chunk and everything it imports statically, each once. `read` returns a chunk's source. */
+export function chunkClosure(entry, read) {
+  const statics = new RegExp(
+    `(?:\\bfrom|\\bimport)\\s*${QUOTE}\\./([\\w-]+\\.js)${QUOTE}`,
+    'g'
+  );
+  const found = new Set([entry]);
+  for (const name of found) {
+    for (const [, dep] of read(name).matchAll(statics)) found.add(dep);
+  }
+  return [...found];
+}
+
+/**
+ * Preloads a route's chunks from the document. Otherwise the browser learns about them only after
+ * main has run and then after the route's own chunk has arrived: two more round trips in a row.
+ */
+export function addModulePreloads(html, chunks) {
+  const links = chunks
+    .filter(
+      (name) => !html.includes(`"${name}"`) && !html.includes(`/${name}"`)
+    )
+    .map((name) => `<link rel="modulepreload" href="${name}">`)
+    .join('');
+  return html.replace(/<\/head>/i, () => `${links}</head>`);
 }
 
 export function findSsrArtifacts(html) {

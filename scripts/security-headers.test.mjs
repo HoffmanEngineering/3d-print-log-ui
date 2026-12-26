@@ -411,7 +411,7 @@ test('the list-skeleton rewrites are untouched', () => {
   const routes = Object.fromEntries(
     config.routes.filter((r) => r.rewrite).map((r) => [r.route, r.rewrite])
   );
-  assert.equal(routes['/prints'], '/shells/list-skeleton.html');
+  assert.equal(routes['/prints'], '/shells/prints.html');
   assert.equal(routes['/materials'], '/shells/list-skeleton.html');
   assert.equal(routes['/filament'], '/shells/list-skeleton.html');
   assert.equal(routes['/printers'], '/shells/list-skeleton.html');

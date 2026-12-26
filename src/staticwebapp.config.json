@@ -65,7 +65,7 @@
         "cache-control": "public, max-age=3600"
       }
     },
-    { "route": "/prints", "rewrite": "/shells/list-skeleton.html" },
+    { "route": "/prints", "rewrite": "/shells/prints.html" },
     { "route": "/materials", "rewrite": "/shells/list-skeleton.html" },
     { "route": "/filament", "rewrite": "/shells/list-skeleton.html" },
     { "route": "/printers", "rewrite": "/shells/list-skeleton.html" },

@@ -24,7 +24,12 @@ export function matchSwaRoute(pattern, path) {
   const source = normalizeSwaRoute(pattern)
     .split('*')
     .map((part) => part.replace(/[.+?^${}()|[\]\\]/g, '\\$&'))
-    .join('.*');
+    .join('.*')
+    // `*.{js,css}`: SWA's extension list, escaped just above.
+    .replace(
+      /\\\{([\w,]+)\\\}$/,
+      (_, list) => `(?:${list.split(',').join('|')})`
+    );
   return new RegExp(`^${source}$`, 'i').test(normalizeSwaRoute(path));
 }
 

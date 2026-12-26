@@ -119,6 +119,7 @@ Campaign emails sent by the API reference images at `https://www.3dprintlog.com/
 - **Adding a top-level route to `app.routes.ts` means adding its two rules too**, or a hard refresh on that page 404s. `scripts/swa-routes.test.mjs` fails until you do. The same goes for a new doc alias (`/docs/<alias>`).
 - **Never add a rule for a prerendered path** (marketing pages, `/docs/<page>`). A rewrite shadows the static HTML, and the same test fails on it.
 - An unknown path _under_ a known segment (`/prints/1/nope`) still loads the app, and the Angular `**` route renders `NotFoundComponent`.
+- **`/*.{js,css}` is cached for a year (`immutable`)**, because the build puts a content hash in those names. A script or stylesheet without a hash needs its own rule above that one, as `/assets/js/*` has, or browsers keep the old file after a deploy.
 - To check the behavior locally, run `npx @azure/static-web-apps-cli start dist/print-log-ui/browser` after `npm run build`.
 
 ### Agent discovery files

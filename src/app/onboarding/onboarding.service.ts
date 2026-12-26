@@ -17,6 +17,9 @@ import {
 /** How long navigation or a dialog waits on an onboarding lookup before going on without it. */
 export const ONBOARDING_LOOKUP_TIMEOUT_MS = 3000;
 
+/** localStorage: set once the API has said this user will never see the welcome flow again. */
+export const WELCOME_NOT_NEEDED_KEY = 'onboarding_welcome_not_needed';
+
 /**
  * Decides whether a new user is shown the welcome flow and the getting-started checklist,
  * and records when they finish. Nothing here may block the app: every failed lookup reads as
@@ -70,14 +73,25 @@ export class OnboardingService {
       if (!OnboardingService.isWelcomeTarget(targetUrl)) {
         return false;
       }
+      // The print list waits for this answer before it asks for its data, so a returning user
+      // must not pay a round trip on every launch to hear the same final "no".
+      if (OnboardingService.readWelcomeNotNeeded()) {
+        return false;
+      }
       const status = await this.status();
       if (!status.onboardingEligible) {
+        // Eligibility comes from the account's creation date, so a real "no" is final. The
+        // fallback for a failed lookup is not an answer and is never remembered.
+        if (status !== INELIGIBLE_STATUS) {
+          OnboardingService.rememberWelcomeNotNeeded();
+        }
         return false;
       }
       const finished = await this.settings.getCurrentUsersSettingByType(
         UserSettingType.Onboarding_WelcomeFinishedAt
       );
       if (finished) {
+        OnboardingService.rememberWelcomeNotNeeded();
         return false;
       }
       const page = await lastValueFrom(
@@ -152,8 +166,9 @@ export class OnboardingService {
     return (family?.tiers.length ?? 0) > 0;
   }
 
-  /** Drops the cached status and the session flags; called on logout. */
+  /** Drops the cached status, the session flags and the remembered answer; called on logout. */
   clear(): void {
+    OnboardingService.forgetWelcomeNotNeeded();
     this.statusPromise = null;
     this.welcomeFinished = false;
     this.acknowledged.set(false);
@@ -206,6 +221,30 @@ export class OnboardingService {
     this.logging.logException(
       error instanceof Error ? error : new Error(String(error))
     );
+  }
+
+  private static readWelcomeNotNeeded(): boolean {
+    try {
+      return localStorage.getItem(WELCOME_NOT_NEEDED_KEY) === 'true';
+    } catch {
+      return false;
+    }
+  }
+
+  private static rememberWelcomeNotNeeded(): void {
+    try {
+      localStorage.setItem(WELCOME_NOT_NEEDED_KEY, 'true');
+    } catch {
+      // No storage: the next launch asks the API again.
+    }
+  }
+
+  private static forgetWelcomeNotNeeded(): void {
+    try {
+      localStorage.removeItem(WELCOME_NOT_NEEDED_KEY);
+    } catch {
+      // No storage: nothing was remembered.
+    }
   }
 
   private static isWelcomeTarget(targetUrl: string): boolean {

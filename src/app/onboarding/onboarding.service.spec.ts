@@ -14,7 +14,10 @@ import {
   OnboardingApiService,
   OnboardingStatus,
 } from './onboarding-api.service';
-import { OnboardingService } from './onboarding.service';
+import {
+  OnboardingService,
+  WELCOME_NOT_NEEDED_KEY,
+} from './onboarding.service';
 
 const ELIGIBLE: OnboardingStatus = {
   onboardingEligible: true,
@@ -63,7 +66,10 @@ describe('OnboardingService', () => {
     );
   }
 
+  afterEach(() => localStorage.removeItem(WELCOME_NOT_NEEDED_KEY));
+
   beforeEach(() => {
+    localStorage.removeItem(WELCOME_NOT_NEEDED_KEY);
     store = new Map();
     api = {
       getStatus: vi.fn().mockName('OnboardingApiService.getStatus'),
@@ -233,6 +239,67 @@ describe('OnboardingService', () => {
         throwError(() => new Error('boom'))
       );
       expect(await service.shouldShowWelcome('/prints')).toBe(false);
+    });
+  });
+
+  describe('remembering that the welcome flow is not needed', () => {
+    /** A later page load: same browser storage, nothing held in memory. */
+    async function nextLaunch(target = '/prints'): Promise<boolean> {
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({
+        providers: [
+          { provide: OnboardingApiService, useValue: api },
+          { provide: UserSettingService, useValue: settings },
+          { provide: PrinterService, useValue: printers },
+          { provide: LoggingService, useValue: logging },
+        ],
+      });
+      service = TestBed.inject(OnboardingService);
+      api.getStatus.mockClear();
+      return service.shouldShowWelcome(target);
+    }
+
+    it('asks once for an ineligible account, then never again', async () => {
+      api.getStatus.mockReturnValue(
+        of({ ...ELIGIBLE, onboardingEligible: false })
+      );
+      expect(await service.shouldShowWelcome('/prints')).toBe(false);
+      expect(await nextLaunch()).toBe(false);
+      expect(api.getStatus).not.toHaveBeenCalled();
+    });
+
+    it('asks once when the welcome flow is finished, then never again', async () => {
+      store.set(
+        UserSettingType.Onboarding_WelcomeFinishedAt,
+        setting(UserSettingType.Onboarding_WelcomeFinishedAt)
+      );
+      expect(await service.shouldShowWelcome('/prints')).toBe(false);
+      expect(await nextLaunch()).toBe(false);
+      expect(api.getStatus).not.toHaveBeenCalled();
+    });
+
+    it('does not remember a failed lookup', async () => {
+      api.getStatus.mockReturnValue(of(INELIGIBLE_STATUS));
+      expect(await service.shouldShowWelcome('/prints')).toBe(false);
+      api.getStatus.mockReturnValue(of(ELIGIBLE));
+      expect(await nextLaunch()).toBe(true);
+    });
+
+    it('does not remember an answer that only depends on having a printer', async () => {
+      setPrinterCount(1);
+      expect(await service.shouldShowWelcome('/prints')).toBe(false);
+      setPrinterCount(0);
+      expect(await nextLaunch()).toBe(true);
+    });
+
+    it('forgets on logout, so the next account is asked about', async () => {
+      api.getStatus.mockReturnValue(
+        of({ ...ELIGIBLE, onboardingEligible: false })
+      );
+      await service.shouldShowWelcome('/prints');
+      service.clear();
+      api.getStatus.mockReturnValue(of(ELIGIBLE));
+      expect(await nextLaunch()).toBe(true);
     });
   });
 

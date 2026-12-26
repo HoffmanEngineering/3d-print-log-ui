@@ -187,7 +187,7 @@ describe('FilamentPrintRowComponent', () => {
     expect(el.querySelector('.thumb-placeholder')).toBeTruthy();
   });
 
-  it('loads the thumbnail when the API reports one', () => {
+  it('loads the thumbnail when the API reports one', async () => {
     render(
       printWith([usage(12000)], {
         defaultPrintImageThumbnailUrl: '/api/Prints/7/image/3/thumbnail',
@@ -196,18 +196,23 @@ describe('FilamentPrintRowComponent', () => {
     const printService = TestBed.inject(
       PrintService
     ) as MockedObject<PrintService>;
-    expect(printService.getPrintImage).toHaveBeenCalledWith(
-      7,
-      3,
-      '/api/Prints/7/image/3/thumbnail'
+    // Lazy: fetched once the browser reports the row near the viewport.
+    await vi.waitFor(() =>
+      expect(printService.getPrintImage).toHaveBeenCalledWith(
+        7,
+        3,
+        '/api/Prints/7/image/3/thumbnail'
+      )
     );
   });
 
-  it('loads the full image from an API without thumbnails', () => {
+  it('loads the full image from an API without thumbnails', async () => {
     render(printWith([usage(12000)]));
     const printService = TestBed.inject(
       PrintService
     ) as MockedObject<PrintService>;
-    expect(printService.getPrintImage).toHaveBeenCalledWith(7, 3);
+    await vi.waitFor(() =>
+      expect(printService.getPrintImage).toHaveBeenCalledWith(7, 3)
+    );
   });
 });

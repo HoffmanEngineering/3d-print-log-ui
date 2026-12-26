@@ -2,6 +2,7 @@
   <span class="thumb">
     @if (hasImage()) {
       <app-print-image
+        loading="lazy"
         [printId]="print().id"
         [imageId]="print().defaultPrintImageId"
         [thumbnailUrl]="print().defaultPrintImageThumbnailUrl"

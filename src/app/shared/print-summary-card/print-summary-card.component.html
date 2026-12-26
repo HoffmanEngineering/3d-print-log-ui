@@ -25,6 +25,7 @@
       <div class="main-image">
         @if (print().defaultPrintImageId > 0) {
           <app-print-image
+            loading="lazy"
             [printId]="print().id"
             [imageId]="print().defaultPrintImageId"
           ></app-print-image>

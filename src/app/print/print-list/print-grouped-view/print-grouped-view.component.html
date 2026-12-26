@@ -177,6 +177,7 @@
               <div class="card-layout">
                 <div class="card-image">
                   <app-print-image
+                    loading="lazy"
                     [printId]="p.id"
                     [imageId]="p.defaultPrintImageId"
                     [thumbnailUrl]="p.defaultPrintImageThumbnailUrl"
@@ -377,6 +378,7 @@
             <div class="card-layout">
               <div class="card-image">
                 <app-print-image
+                  loading="lazy"
                   [printId]="ep.id"
                   [imageId]="ep.defaultPrintImageId"
                   [thumbnailUrl]="ep.defaultPrintImageThumbnailUrl"
@@ -593,6 +595,7 @@
         } @else if (row.kind === 'expanded-print' || row.kind === 'print') {
           <div class="print-image">
             <app-print-image
+              loading="lazy"
               [printId]="
                 row.kind === 'expanded-print'
                   ? row.print.id
@@ -633,6 +636,7 @@
         } @else if (row.kind === 'expanded-print' || row.kind === 'print') {
           <div class="print-image-medium">
             <app-print-image
+              loading="lazy"
               [printId]="
                 row.kind === 'expanded-print'
                   ? row.print.id
@@ -672,6 +676,7 @@
         } @else if (row.kind === 'expanded-print' || row.kind === 'print') {
           <div class="print-image-large">
             <app-print-image
+              loading="lazy"
               [printId]="
                 row.kind === 'expanded-print'
                   ? row.print.id

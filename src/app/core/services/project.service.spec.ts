@@ -27,6 +27,20 @@ describe('ProjectService', () => {
 
   afterEach(() => httpMock.verify());
 
+  it('asks for the prints of a project, as a visitor may', () => {
+    let titles: (string | undefined)[] = [];
+    service
+      .getProjectPrints('some-guid')
+      .subscribe((page) => (titles = page.items.map((p) => p.title)));
+
+    const req = httpMock.expectOne(
+      `${environment.printLogApiUrl}/api/Projects/some-guid/prints?PageNumber=1&PageSize=100`
+    );
+    expect(req.request.headers.has('allow-anonymous-request')).toBe(true);
+    req.flush({ items: [{ id: 1, title: 'Benchy' }], paging: {} });
+    expect(titles).toEqual(['Benchy']);
+  });
+
   it('should create a project', () => {
     const dto: AddProjectDto = {
       name: 'Voron Build',

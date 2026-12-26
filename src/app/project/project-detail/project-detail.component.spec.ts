@@ -6,7 +6,10 @@ import {
   provideHttpClient,
   withXhr,
 } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
+import {
+  HttpTestingController,
+  provideHttpClientTesting,
+} from '@angular/common/http/testing';
 import { Router } from '@angular/router';
 import { ProjectDetailComponent } from './project-detail.component';
 import {
@@ -23,11 +26,12 @@ import {
 import { AdEligibilityService } from '../../shared/ad/ad-eligibility.service';
 import { AuthService } from 'src/app/core/services/auth.service';
 import { ActivatedRoute } from '@angular/router';
-import { of, throwError } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { MatDialog } from '@angular/material/dialog';
 import { Title } from '@angular/platform-browser';
 import { MetaTagService } from 'src/app/core/services/meta-tag.service';
+import { environment } from 'src/environments/environment';
 import { ToastrService } from 'ngx-toastr';
 import { SubscriptionService } from 'src/app/core/services/subscription.service';
 import { CAN_PURCHASE_PRO } from 'src/app/core/pricing/pro-purchase';
@@ -73,6 +77,17 @@ describe('ProjectDetailComponent', () => {
 
   beforeEach(async () => {
     mockProjectService = {
+      getProjectPrints: vi.fn().mockReturnValue(
+        of({
+          items: [],
+          paging: {
+            totalCount: 0,
+            currentPage: 1,
+            pageSize: 100,
+            totalPages: 0,
+          },
+        })
+      ),
       getProjectById: vi.fn().mockName('ProjectService.getProjectById'),
       deleteProject: vi.fn().mockName('ProjectService.deleteProject'),
       updateProject: vi.fn().mockName('ProjectService.updateProject'),
@@ -582,6 +597,17 @@ describe('ProjectDetailComponent — create mode (id === "new")', () => {
 
   beforeEach(async () => {
     mockProjectService = {
+      getProjectPrints: vi.fn().mockReturnValue(
+        of({
+          items: [],
+          paging: {
+            totalCount: 0,
+            currentPage: 1,
+            pageSize: 100,
+            totalPages: 0,
+          },
+        })
+      ),
       getProjectById: vi.fn().mockName('ProjectService.getProjectById'),
       createProject: vi.fn().mockName('ProjectService.createProject'),
       deleteProject: vi.fn().mockName('ProjectService.deleteProject'),
@@ -779,6 +805,17 @@ describe('ProjectDetailComponent — metadata from /seo', () => {
     id = 'abc-123'
   ) => {
     const projectService = {
+      getProjectPrints: vi.fn().mockReturnValue(
+        of({
+          items: [],
+          paging: {
+            totalCount: 0,
+            currentPage: 1,
+            pageSize: 100,
+            totalPages: 0,
+          },
+        })
+      ),
       getProjectById: vi.fn().mockName('ProjectService.getProjectById'),
     };
     projectService.getProjectById.mockReturnValue(of(mockProject));
@@ -964,6 +1001,17 @@ describe('ProjectDetailComponent — image limit', () => {
   ) => {
     const project = { ...mockProject, images: imagesOf(opts.imageCount ?? 0) };
     projectService = {
+      getProjectPrints: vi.fn().mockReturnValue(
+        of({
+          items: [],
+          paging: {
+            totalCount: 0,
+            currentPage: 1,
+            pageSize: 100,
+            totalPages: 0,
+          },
+        })
+      ),
       getProjectById: vi.fn().mockName('ProjectService.getProjectById'),
       createProject: vi.fn().mockName('ProjectService.createProject'),
       updateProject: vi.fn().mockName('ProjectService.updateProject'),
@@ -1342,5 +1390,217 @@ describe('ProjectDetailComponent — image limit', () => {
         'Limit Reached'
       );
     });
+  });
+});
+
+describe('ProjectDetailComponent — what it loads', () => {
+  const thumbnailPath = (id: number) =>
+    `/api/Projects/abc-123/images/${id}/thumbnail`;
+
+  let fixture: ComponentFixture<ProjectDetailComponent>;
+  let component: ProjectDetailComponent;
+  let http: HttpTestingController;
+  let project$: Subject<ProjectDetailDto>;
+  let prints$: Subject<{ items: PrintSummary[] }>;
+  let getPrintSummaries: Mock;
+
+  const settle = async () => {
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+  };
+
+  const withImages = (count: number, thumbnails = true): ProjectDetailDto => ({
+    ...mockProject,
+    images: Array.from({ length: count }, (_, i) => ({
+      id: 100 + i,
+      isDefault: i === 0,
+      displayOrder: i,
+      ...(thumbnails ? { thumbnailUrl: thumbnailPath(100 + i) } : {}),
+    })),
+  });
+
+  /** Ids of the full-size images asked for and not yet answered. */
+  const fullSizeRequests = () =>
+    http
+      .match((r) => /\/images\/\d+$/.test(r.url))
+      .map((req) => ({
+        id: Number(req.request.url.split('/').pop()),
+        req,
+      }));
+
+  const print = (title: string) =>
+    ({
+      id: 1,
+      title,
+      printer: { id: 1, make: 'Prusa', model: 'MK4', name: '' },
+      filamentUsage: [],
+    }) as unknown as PrintSummary;
+
+  beforeEach(async () => {
+    project$ = new Subject();
+    prints$ = new Subject();
+    getPrintSummaries = vi.fn().mockReturnValue(of({ items: [print('old')] }));
+
+    await TestBed.configureTestingModule({
+      imports: [ProjectDetailComponent, NoopAnimationsModule],
+      providers: [
+        {
+          provide: ProjectService,
+          useValue: {
+            getProjectById: vi.fn().mockReturnValue(project$),
+            getProjectPrints: vi.fn().mockReturnValue(prints$),
+          },
+        },
+        { provide: PrintService, useValue: { getPrintSummaries } },
+        {
+          provide: AdEligibilityService,
+          useValue: { canShowAds: signal(false) },
+        },
+        { provide: AuthService, useValue: { userProfile: signal({ id: 1 }) } },
+        {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { params: { id: 'abc-123' } } },
+        },
+        { provide: MatDialog, useValue: { open: vi.fn() } },
+        { provide: ToastrService, useValue: toastrStub() },
+        provideHttpClient(withXhr()),
+        provideHttpClientTesting(),
+      ],
+    }).compileComponents();
+
+    http = TestBed.inject(HttpTestingController);
+    fixture = TestBed.createComponent(ProjectDetailComponent);
+    component = fixture.componentInstance;
+    await settle();
+  });
+
+  it('asks for the prints without waiting for the project', async () => {
+    expect(
+      TestBed.inject(ProjectService).getProjectPrints
+    ).toHaveBeenCalledExactlyOnceWith('abc-123');
+
+    prints$.next({ items: [print('new')] });
+    project$.next(withImages(0));
+    await settle();
+
+    expect(component.prints().map((p) => p.title)).toEqual(['new']);
+    expect(getPrintSummaries).not.toHaveBeenCalled();
+  });
+
+  it('falls back to the print summary, with the owner, on an older API', async () => {
+    prints$.error(new HttpErrorResponse({ status: 404 }));
+    await settle();
+    expect(getPrintSummaries).not.toHaveBeenCalled();
+
+    project$.next(withImages(0));
+    await settle();
+
+    expect(getPrintSummaries).toHaveBeenCalledTimes(1);
+    expect(getPrintSummaries.mock.lastCall!.slice(-2)).toEqual([1, 'abc-123']);
+    expect(component.prints().map((p) => p.title)).toEqual(['old']);
+  });
+
+  it('loads the selected image full size, then the next one, and no others', async () => {
+    project$.next(withImages(4));
+    await settle();
+
+    const first = fullSizeRequests();
+    expect(first.map((r) => r.id)).toEqual([100]);
+    // The strip's four slots and the carousel's preview are thumbnails.
+    expect(
+      new Set(
+        http
+          .match((r) => r.url.endsWith('/thumbnail'))
+          .map((r) => r.request.url)
+      )
+    ).toEqual(
+      new Set(
+        [100, 101, 102, 103].map(
+          (id) => `${environment.printLogApiUrl}${thumbnailPath(id)}`
+        )
+      )
+    );
+
+    first[0].req.flush(new Blob(['a']));
+    await settle();
+    const second = fullSizeRequests();
+    expect(second.map((r) => r.id)).toEqual([101]);
+
+    second[0].req.flush(new Blob(['b']));
+    await settle();
+    expect(fullSizeRequests()).toEqual([]);
+  });
+
+  it('loads an image when it is chosen, and does not load it twice', async () => {
+    project$.next(withImages(4));
+    await settle();
+    fullSizeRequests().forEach((r) => r.req.flush(new Blob(['a'])));
+    await settle();
+    fullSizeRequests().forEach((r) => r.req.flush(new Blob(['b'])));
+
+    component.onImageSelected({ id: 103 });
+    await settle();
+    const chosen = fullSizeRequests();
+    expect(chosen.map((r) => r.id)).toEqual([103]);
+    chosen[0].req.flush(new Blob(['d']));
+    await settle();
+    const shown = () =>
+      (
+        fixture.nativeElement.querySelector(
+          '.carousel-image'
+        ) as HTMLImageElement
+      ).src;
+    expect(shown()).toMatch(/^blob:/);
+
+    component.onImageSelected({ id: 100 });
+    await settle();
+    expect(shown()).toMatch(/^blob:/);
+    expect(fullSizeRequests()).toEqual([]);
+  });
+
+  it('shows full-size images loaded after editing began', async () => {
+    project$.next(withImages(2));
+    await settle();
+    component.onEditClick();
+    await settle();
+
+    const pending = fullSizeRequests();
+    expect(pending.map((r) => r.id)).toEqual([100]);
+    http.match((r) => r.url.endsWith('/thumbnail'));
+    pending[0].req.flush(new Blob(['a']));
+    await settle();
+
+    expect(
+      (
+        fixture.nativeElement.querySelector(
+          '.carousel-image'
+        ) as HTMLImageElement
+      ).src
+    ).toMatch(/^blob:/);
+  });
+
+  it('keeps the page up when an image fails, and tries again when it is chosen', async () => {
+    project$.next(withImages(2));
+    await settle();
+    fullSizeRequests()[0].req.error(new ProgressEvent('error'));
+    await settle();
+    expect(fullSizeRequests()).toEqual([]);
+
+    component.onImageSelected({ id: 101 });
+    await settle();
+    expect(fullSizeRequests().map((r) => r.id)).toEqual([101]);
+    component.onImageSelected({ id: 100 });
+    await settle();
+    expect(fullSizeRequests().map((r) => r.id)).toEqual([100]);
+  });
+
+  it('still fills the strip from full images when the API sends no thumbnails', async () => {
+    project$.next(withImages(3, false));
+    await settle();
+
+    expect(new Set(fullSizeRequests().map((r) => r.id))).toEqual(
+      new Set([100, 101, 102])
+    );
   });
 });

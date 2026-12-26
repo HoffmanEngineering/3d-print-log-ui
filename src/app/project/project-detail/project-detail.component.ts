@@ -12,8 +12,8 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { formatNumber } from '@angular/common';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { AsyncPipe, formatNumber } from '@angular/common';
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
@@ -38,7 +38,17 @@ import {
   of,
   throwError,
 } from 'rxjs';
-import { catchError, map, mergeMap, take, tap, toArray } from 'rxjs/operators';
+import {
+  catchError,
+  filter,
+  finalize,
+  map,
+  mergeMap,
+  switchMap,
+  take,
+  tap,
+  toArray,
+} from 'rxjs/operators';
 import { ToastrService } from 'ngx-toastr';
 import {
   ProjectService,
@@ -56,6 +66,7 @@ import {
   PrintSummary,
   PrintStatus,
 } from 'src/app/core/services/print.service';
+import { PagedList } from 'src/app/core/types/paging';
 import { PrintCardComponent } from 'src/app/print/print-card/print-card.component';
 import { AuthService } from 'src/app/core/services/auth.service';
 import { todayUtcCivilDate } from 'src/app/core/utils/civil-date';
@@ -64,10 +75,12 @@ import { LoggingService } from 'src/app/core/services/logging.service';
 import { openSimpleDialog } from 'src/app/shared/simple-dialog/simple-dialog.component';
 import { AdComponent } from 'src/app/shared/ad/ad.component';
 import { SidebarAdComponent } from 'src/app/shared/ad/sidebar-ad.component';
+import { AuthImagePipe } from 'src/app/shared/pipes/auth-image.pipe';
 import { DurationPipe } from 'src/app/shared/pipes/duration.pipe';
 import { ProjectEditFormComponent } from './project-edit-form/project-edit-form.component';
 import { ImageCarouselComponent } from 'src/app/shared/image-carousel/image-carousel.component';
 import { ImageThumbnailStripComponent } from 'src/app/shared/image-thumbnail-strip/image-thumbnail-strip.component';
+import { apiUrl } from 'src/app/core/utils/api-url';
 import { environment } from 'src/environments/environment';
 import { SubscriptionService } from 'src/app/core/services/subscription.service';
 import { CAN_PURCHASE_PRO } from 'src/app/core/pricing/pro-purchase';
@@ -135,6 +148,8 @@ interface UploadOutcome {
     ImageThumbnailStripComponent,
     PrintCardComponent,
     CivilDatePipe,
+    AuthImagePipe,
+    AsyncPipe,
   ],
 })
 export class ProjectDetailComponent implements OnInit {
@@ -163,9 +178,12 @@ export class ProjectDetailComponent implements OnInit {
   readonly fileInputRef =
     viewChild.required<ElementRef<HTMLInputElement>>('fileInput');
 
+  /** Full-size images loaded so far, by image id. */
   private readonly resolvedUrls = signal<Map<number, SafeUrl>>(new Map());
+  private readonly imagesLoading = new Set<number>();
 
   readonly project = signal<ProjectDetailDto | null>(null);
+  private readonly project$ = toObservable(this.project);
   /** The model source as an absolute http(s) URL, or null when it must not be linked. */
   protected readonly sourceUrl = computed(() =>
     safeExternalUrl(this.project()?.url)
@@ -217,6 +235,18 @@ export class ProjectDetailComponent implements OnInit {
       });
     });
 
+    // The strip shows thumbnails, so only the image on display is needed full size, and then
+    // the one after it, so that the next arrow is instant.
+    effect(() => {
+      const list = this.displayedImages();
+      const index = this.selectedImageIndex();
+      const resolved = this.resolvedUrls();
+      const missing = list
+        .slice(index, index + 2)
+        .find((img) => img.id && !img.resolvedUrl && !resolved.has(img.id));
+      if (missing) untracked(() => this.loadFullImage(missing.id!));
+    });
+
     // A public project lifts the shell's noindex; the next page, reached in-app, gets it back.
     this.destroyRef.onDestroy(() => this.metaTagService.restoreShellRobots());
   }
@@ -230,17 +260,21 @@ export class ProjectDetailComponent implements OnInit {
   readonly carouselImages = computed<ProjectImageValue[]>(() => {
     const p = this.project();
     if (!p || p.images.length === 0) return [];
-    const resolved = this.resolvedUrls();
-    return p.images
-      .toSorted((a, b) => a.displayOrder - b.displayOrder)
-      .map((img) => ({
-        id: img.id,
-        url: `${environment.printLogApiUrl}/api/Projects/${p.id}/images/${img.id}`,
-        resolvedUrl: resolved.get(img.id),
-        isDefault: img.isDefault,
-        displayOrder: img.displayOrder,
-      }));
+    return this.toImageValues(p);
   });
+
+  private readonly displayedImages = computed(() =>
+    this.isEditing() ? this.images() : this.carouselImages()
+  );
+
+  /** The image in the carousel, with its full-size picture once that has loaded. */
+  protected readonly selectedImage = computed<ProjectImageValue | undefined>(
+    () => {
+      const image = this.displayedImages()[this.selectedImageIndex()];
+      if (!image?.id || image.resolvedUrl) return image;
+      return { ...image, resolvedUrl: this.resolvedUrls().get(image.id) };
+    }
+  );
 
   readonly ProjectStatus = ProjectStatus;
   readonly ProjectViewStatus = ProjectViewStatus;
@@ -281,6 +315,18 @@ export class ProjectDetailComponent implements OnInit {
     );
   }
 
+  private toImageValues(p: ProjectDetailDto): ProjectImageValue[] {
+    return p.images
+      .toSorted((a, b) => a.displayOrder - b.displayOrder)
+      .map((img) => ({
+        id: img.id,
+        url: `${environment.printLogApiUrl}/api/Projects/${p.id}/images/${img.id}`,
+        thumbnailUrl: apiUrl(img.thumbnailUrl),
+        isDefault: img.isDefault,
+        displayOrder: img.displayOrder,
+      }));
+  }
+
   private emptyProject(): ProjectDetailDto {
     return {
       id: '',
@@ -318,6 +364,8 @@ export class ProjectDetailComponent implements OnInit {
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe((lookup) => this.seoLookup.set(lookup));
 
+      this.loadPrints(id);
+
       this.projectService
         .getProjectById(id)
         .pipe(takeUntilDestroyed(this.destroyRef))
@@ -326,11 +374,6 @@ export class ProjectDetailComponent implements OnInit {
             this.project.set(p);
             this.titleService.setTitle(`${p.name} | 3D Print Log`);
             this.loading.set(false);
-            this.loadPrints(id);
-            this.preloadImages(
-              id,
-              p.images.map((i) => i.id)
-            );
           },
           error: () => {
             this.loading.set(false);
@@ -340,45 +383,62 @@ export class ProjectDetailComponent implements OnInit {
     }
   }
 
-  private preloadImages(projectId: string, imageIds: number[]): void {
-    const cached = this.resolvedUrls();
-    const anonHeaders = new HttpHeaders().set(
-      'allow-anonymous-request',
-      'true'
-    );
-    imageIds
-      .filter((id) => !cached.has(id))
-      .forEach((imageId) => {
-        const url = `${environment.printLogApiUrl}/api/Projects/${projectId}/images/${imageId}`;
-        this.http
-          .get(url, { responseType: 'blob', headers: anonHeaders })
-          .pipe(take(1), takeUntilDestroyed(this.destroyRef))
-          .subscribe((blob) => {
-            const safeUrl = this.sanitizer.bypassSecurityTrustUrl(
-              URL.createObjectURL(blob)
-            );
-            this.resolvedUrls.update((m) => new Map(m).set(imageId, safeUrl));
-          });
+  private loadFullImage(imageId: number): void {
+    if (this.imagesLoading.has(imageId)) return;
+    this.imagesLoading.add(imageId);
+    const url = `${environment.printLogApiUrl}/api/Projects/${this.project()!.id}/images/${imageId}`;
+    const headers = new HttpHeaders().set('allow-anonymous-request', 'true');
+    this.http
+      .get(url, { responseType: 'blob', headers })
+      .pipe(
+        finalize(() => this.imagesLoading.delete(imageId)),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe({
+        next: (blob) => {
+          const safeUrl = this.sanitizer.bypassSecurityTrustUrl(
+            URL.createObjectURL(blob)
+          );
+          this.resolvedUrls.update((m) => new Map(m).set(imageId, safeUrl));
+        },
+        // The thumbnail stays up; choosing the image again retries.
+        error: () => {},
       });
   }
 
   loadPrints(projectId: string): void {
-    const ownerId = this.project()?.createdByUserId;
-    this.printService
-      .getPrintSummaries(
-        1,
-        100,
-        '',
-        null,
-        [],
-        [],
-        undefined,
-        undefined,
-        ownerId,
-        projectId
+    this.projectService
+      .getProjectPrints(projectId)
+      .pipe(
+        // An API from before that endpoint: the print summary has the same rows, but needs
+        // the owner's id, which comes with the project.
+        catchError(() => this.loadPrintsThroughSummary(projectId)),
+        takeUntilDestroyed(this.destroyRef)
       )
-      .pipe(take(1))
       .subscribe((result) => this.prints.set(result.items));
+  }
+
+  private loadPrintsThroughSummary(
+    projectId: string
+  ): Observable<PagedList<PrintSummary>> {
+    return this.project$.pipe(
+      filter((p) => p !== null),
+      take(1),
+      switchMap((p) =>
+        this.printService.getPrintSummaries(
+          1,
+          100,
+          '',
+          null,
+          [],
+          [],
+          undefined,
+          undefined,
+          p.createdByUserId,
+          projectId
+        )
+      )
+    );
   }
 
   onPrintDeleted(print: PrintSummary): void {
@@ -419,18 +479,8 @@ export class ProjectDetailComponent implements OnInit {
 
   onEditClick(): void {
     const p = this.project()!;
-    const sorted = p.images.toSorted((a, b) => a.displayOrder - b.displayOrder);
-    const resolved = this.resolvedUrls();
-    this.images.set(
-      sorted.map((img) => ({
-        id: img.id,
-        url: `${environment.printLogApiUrl}/api/Projects/${p.id}/images/${img.id}`,
-        resolvedUrl: resolved.get(img.id),
-        isDefault: img.isDefault,
-        displayOrder: img.displayOrder,
-      }))
-    );
-    this.defaultImageIdOnLoad = sorted.find((i) => i.isDefault)?.id ?? null;
+    this.images.set(this.toImageValues(p));
+    this.defaultImageIdOnLoad = p.images.find((i) => i.isDefault)?.id ?? null;
     this.imageIdsToDelete = [];
     this.selectedImageIndex.set(0);
     this.isEditing.set(true);
@@ -513,10 +563,6 @@ export class ProjectDetailComponent implements OnInit {
           this.isSaving.set(false);
           this.images.set([]);
           this.imageIdsToDelete = [];
-          this.preloadImages(
-            updated.id,
-            updated.images.map((i) => i.id)
-          );
           this.loggingService.logEvent('ProjectDetail_Created', {
             hasImages: stagedImages.length > 0,
           });
@@ -631,10 +677,6 @@ export class ProjectDetailComponent implements OnInit {
           this.isSaving.set(false);
           this.images.set([]);
           this.imageIdsToDelete = [];
-          this.preloadImages(
-            p.id,
-            updated.images.map((i) => i.id)
-          );
           this.loggingService.logEvent('ProjectDetail_Saved', {
             hasNewImages: newImages.length > 0,
             deletedImageCount: idsToDelete.length,

@@ -15,6 +15,7 @@ import { PrinterSummary } from './printer.service';
 import {
   PrintFilamentSummaryDto,
   PrintStatus,
+  PrintSummary,
   PrintSummarySortColumn,
 } from './print.service';
 import { SortDirection } from '../types/sort-request';
@@ -44,6 +45,8 @@ export interface ProjectImageDto {
 export interface ProjectImageValue {
   id?: number;
   url?: string;
+  /** Absolute thumbnail URL; absent for staged images and from APIs older than #281. */
+  thumbnailUrl?: string;
   resolvedUrl?: SafeUrl;
   /** Populated only for newly staged (not yet uploaded) images. */
   file?: File;
@@ -287,6 +290,26 @@ export class ProjectService {
     return this.http.get<ProjectDetailDto>(
       `${this.baseApi}/api/Projects/${id}`,
       { headers }
+    );
+  }
+
+  /**
+   * The project's prints, newest first, for anyone who can see the project. Unlike the print
+   * summary, it needs only the project's id, so it can be asked for alongside the project. An API
+   * from before the endpoint answers 404.
+   */
+  getProjectPrints(
+    id: string,
+    pageNumber = 1,
+    pageSize = 100
+  ): Observable<PagedList<PrintSummary>> {
+    const headers = new HttpHeaders().set('allow-anonymous-request', 'true');
+    const params = new HttpParams()
+      .set('PageNumber', pageNumber)
+      .set('PageSize', pageSize);
+    return this.http.get<PagedList<PrintSummary>>(
+      `${this.baseApi}/api/Projects/${id}/prints`,
+      { headers, params }
     );
   }
 

@@ -3,11 +3,13 @@ import {
   Component,
   computed,
   DestroyRef,
+  effect,
   inject,
   input,
   OnInit,
   output,
   signal,
+  untracked,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatIconModule } from '@angular/material/icon';
@@ -84,6 +86,13 @@ export class FileAttachmentSectionComponent implements OnInit {
     () => this.loaded() && this.activeFileCount() < this.maxFiles()
   );
 
+  /** The quota shows only to an editing Pro user, so only they wait for the figure behind it. */
+  protected readonly showsQuota = computed(
+    () => this.isPro() && this.editable()
+  );
+  protected readonly storageUsageKnown =
+    this.subscriptionService.storageUsageKnown;
+
   readonly formattedQuotaUsage = computed(() => {
     const used = this.subscriptionService.usedFileStorageBytes();
     const max = this.subscriptionService.maxFileStorageBytes();
@@ -103,6 +112,14 @@ export class FileAttachmentSectionComponent implements OnInit {
   readonly canDownload = computed(
     () => this.isOwner() || this.allowFileDownloads()
   );
+
+  constructor() {
+    effect(() => {
+      if (this.showsQuota()) {
+        untracked(() => this.subscriptionService.loadStorageUsage());
+      }
+    });
+  }
 
   ngOnInit(): void {
     if (this.printId()) {

@@ -12,6 +12,7 @@ describe('SubscriptionService', () => {
   let service: SubscriptionService;
   let httpMock: HttpTestingController;
   const baseUrl = `${environment.printLogApiUrl}/api/Subscription`;
+  const planUrl = `${baseUrl}/me?includeStorage=false`;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -41,7 +42,7 @@ describe('SubscriptionService', () => {
   it('exposes the image cap from the /me response', () => {
     service.loadSubscription();
 
-    httpMock.expectOne(`${baseUrl}/me`).flush({
+    httpMock.expectOne(planUrl).flush({
       status: 'active',
       plan: 'pro_monthly',
       currentPeriodEnd: null,
@@ -94,7 +95,7 @@ describe('SubscriptionService', () => {
 
       service.loadSubscription();
 
-      const req = httpMock.expectOne(`${baseUrl}/me`);
+      const req = httpMock.expectOne(planUrl);
       expect(req.request.method).toBe('GET');
       req.flush(mockDto);
 
@@ -108,7 +109,7 @@ describe('SubscriptionService', () => {
       expect(service.loaded()).toBe(false);
 
       service.loadSubscription();
-      const req = httpMock.expectOne(`${baseUrl}/me`);
+      const req = httpMock.expectOne(planUrl);
       expect(service.loaded()).toBe(false);
 
       req.flush({ isPro: false } as SubscriptionDto);
@@ -118,11 +119,84 @@ describe('SubscriptionService', () => {
     it('reports loaded after a failed /me, keeping the free defaults', () => {
       service.loadSubscription();
       httpMock
-        .expectOne(`${baseUrl}/me`)
+        .expectOne(planUrl)
         .flush('boom', { status: 500, statusText: 'Server Error' });
 
       expect(service.loaded()).toBe(true);
       expect(service.isPro()).toBe(false);
+    });
+  });
+
+  describe('storage used', () => {
+    const plan = (used: number | null): SubscriptionDto => ({
+      status: 'active',
+      plan: 'pro_monthly',
+      currentPeriodEnd: null,
+      cancelAtPeriodEnd: false,
+      isPro: true,
+      maxImages: 20,
+      maxImagesPerPrint: 20,
+      maxFilesPerPrint: 5,
+      maxFileStorageBytes: 1000,
+      usedFileStorageBytes: used,
+    });
+
+    it('is not part of the plan check, and loads once when asked for', () => {
+      service.loadSubscription();
+      httpMock.expectOne(planUrl).flush(plan(null));
+      expect(service.isPro()).toBe(true);
+      expect(service.storageUsageKnown()).toBe(false);
+
+      service.loadStorageUsage();
+      service.loadStorageUsage();
+      httpMock.expectOne(`${baseUrl}/me`).flush(plan(400));
+      service.loadStorageUsage();
+
+      expect(service.storageUsageKnown()).toBe(true);
+      expect(service.usedFileStorageBytes()).toBe(400);
+    });
+
+    it('needs no second request against an API that always sends it', () => {
+      service.loadSubscription();
+      httpMock.expectOne(planUrl).flush(plan(400));
+
+      service.loadStorageUsage();
+
+      expect(service.usedFileStorageBytes()).toBe(400);
+    });
+
+    it('survives a later plan check, with the uploads counted since', () => {
+      service.loadStorageUsage();
+      httpMock.expectOne(`${baseUrl}/me`).flush(plan(400));
+      service.incrementUsedStorage(50);
+      service.decrementUsedStorage(20);
+
+      service.loadSubscription();
+      httpMock.expectOne(planUrl).flush(plan(null));
+
+      expect(service.usedFileStorageBytes()).toBe(430);
+    });
+
+    it('does not count an upload into a total it does not have', () => {
+      service.loadSubscription();
+      httpMock.expectOne(planUrl).flush(plan(null));
+
+      service.incrementUsedStorage(50);
+      service.decrementUsedStorage(10);
+
+      expect(service.storageUsageKnown()).toBe(false);
+    });
+
+    it('can be asked for again after a failure', () => {
+      service.loadStorageUsage();
+      httpMock
+        .expectOne(`${baseUrl}/me`)
+        .flush(null, { status: 500, statusText: 'Server Error' });
+
+      service.loadStorageUsage();
+      httpMock.expectOne(`${baseUrl}/me`).flush(plan(400));
+
+      expect(service.usedFileStorageBytes()).toBe(400);
     });
   });
 

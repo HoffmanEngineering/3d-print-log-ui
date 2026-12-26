@@ -16,7 +16,8 @@ export interface SubscriptionDto {
   maxImagesPerPrint: number;
   maxFilesPerPrint: number;
   maxFileStorageBytes: number;
-  usedFileStorageBytes: number;
+  /** Null when left out: {@link SubscriptionService.loadStorageUsage} asks for it. */
+  usedFileStorageBytes: number | null;
 }
 
 @Injectable({
@@ -59,6 +60,11 @@ export class SubscriptionService {
   readonly usedFileStorageBytes = computed(
     () => this._subscription()?.usedFileStorageBytes ?? 0
   );
+  /** False until the storage used has been loaded; {@link usedFileStorageBytes} is 0 till then. */
+  readonly storageUsageKnown = computed(
+    () => this._subscription()?.usedFileStorageBytes != null
+  );
+  private storageUsageLoading = false;
 
   private readonly _loaded = signal(false);
   /**
@@ -67,26 +73,59 @@ export class SubscriptionService {
    */
   readonly loaded = this._loaded.asReadonly();
 
+  /**
+   * Loads the plan and its limits, on every page load. The storage used is left out: the API adds
+   * up every file and image the user has to work it out, and one section shows it.
+   */
   loadSubscription(): void {
+    this.http
+      .get<SubscriptionDto>(`${this.baseApiUrl}/me`, {
+        params: { includeStorage: false },
+      })
+      .subscribe({
+        next: (dto) => {
+          // An API from before includeStorage sends the total anyway.
+          this._subscription.update((previous) => ({
+            ...dto,
+            usedFileStorageBytes:
+              dto.usedFileStorageBytes ??
+              previous?.usedFileStorageBytes ??
+              null,
+          }));
+          this._loaded.set(true);
+        },
+        // A failed lookup keeps the free defaults, as it always has.
+        error: () => this._loaded.set(true),
+      });
+  }
+
+  /** Loads the storage used, unless it is known or on its way. Call it where the figure shows. */
+  loadStorageUsage(): void {
+    if (this.storageUsageKnown() || this.storageUsageLoading) {
+      return;
+    }
+    this.storageUsageLoading = true;
     this.http.get<SubscriptionDto>(`${this.baseApiUrl}/me`).subscribe({
       next: (dto) => {
+        this.storageUsageLoading = false;
         this._subscription.set(dto);
-        this._loaded.set(true);
       },
-      // A failed lookup keeps the free defaults, as it always has.
-      error: () => this._loaded.set(true),
+      // The figure stays hidden. The API still refuses an upload over the quota.
+      error: () => (this.storageUsageLoading = false),
     });
   }
 
   incrementUsedStorage(bytes: number): void {
     this._subscription.update((s) =>
-      s ? { ...s, usedFileStorageBytes: s.usedFileStorageBytes + bytes } : s
+      s?.usedFileStorageBytes != null
+        ? { ...s, usedFileStorageBytes: s.usedFileStorageBytes + bytes }
+        : s
     );
   }
 
   decrementUsedStorage(bytes: number): void {
     this._subscription.update((s) =>
-      s
+      s?.usedFileStorageBytes != null
         ? {
             ...s,
             usedFileStorageBytes: Math.max(0, s.usedFileStorageBytes - bytes),

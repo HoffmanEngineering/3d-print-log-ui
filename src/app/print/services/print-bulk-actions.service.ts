@@ -109,8 +109,6 @@ export class PrintBulkActionsService {
   /** True while a batch is running. Actions are disabled for the duration. */
   public readonly isRunning = this.running.asReadonly();
 
-  public readonly processedCount = this.processed.asReadonly();
-
   public readonly totalCount = this.total.asReadonly();
 
   /** Determinate progress bar value, 0-100. */

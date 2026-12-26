@@ -6,8 +6,6 @@ import {
   FilamentPreferredDisplayResult,
   buildConversionFallbackTooltip,
   convertFilamentValue,
-  getActualPreferredDisplay,
-  getEstimatedPreferredDisplay,
   formatMilliliters,
   formatVolumeTotal,
   getFilamentPreferredDisplay,
@@ -73,10 +71,6 @@ describe('getFilamentPreferredDisplay', () => {
       ).toBe(true);
       expect(
         getFilamentPreferredDisplay(fu, PrintFilamentSourceMeasurement.Volume)!
-          .isEstimated
-      ).toBe(true);
-      expect(
-        getActualPreferredDisplay(fu, PrintFilamentSourceMeasurement.Weight)!
           .isEstimated
       ).toBe(true);
     });
@@ -348,99 +342,6 @@ describe('getFilamentPreferredDisplay', () => {
       expect(tooltip).not.toContain('showing source unit (volume)');
     });
   });
-
-  describe('getActualPreferredDisplay', () => {
-    it('returns direct actual match', () => {
-      const fu = makeFu({
-        amountMg: 25000,
-        source: PrintFilamentSourceMeasurement.Weight,
-      });
-      const result = getActualPreferredDisplay(
-        fu,
-        PrintFilamentSourceMeasurement.Weight
-      )!;
-      expect(result.displayString).toBe('25.0g');
-      expect(result.isFallback).toBe(false);
-      expect(result.isEstimated).toBe(false);
-    });
-
-    it('converts actual source to preferred unit', () => {
-      const fu = makeFu({
-        lengthInM: 10,
-        source: PrintFilamentSourceMeasurement.Length,
-        filament: STANDARD_FILAMENT as any,
-      });
-      const result = getActualPreferredDisplay(
-        fu,
-        PrintFilamentSourceMeasurement.Weight
-      )!;
-      expect(result.isFallback).toBe(false);
-      expect(parseFloat(result.displayString)).toBeGreaterThan(29);
-    });
-
-    it('falls back when conversion is not possible', () => {
-      const fu = makeFu({
-        lengthInM: 5,
-        source: PrintFilamentSourceMeasurement.Length,
-      });
-      const result = getActualPreferredDisplay(
-        fu,
-        PrintFilamentSourceMeasurement.Weight
-      )!;
-      expect(result.displayString).toBe('5.0m');
-      expect(result.isFallback).toBe(true);
-    });
-
-    it('returns null when no actual data', () => {
-      const fu = makeFu({
-        estimatedAmountMg: 10000,
-        estimatedSource: PrintFilamentSourceMeasurement.Weight,
-      });
-      expect(
-        getActualPreferredDisplay(fu, PrintFilamentSourceMeasurement.Weight)
-      ).toBeNull();
-    });
-  });
-
-  describe('getEstimatedPreferredDisplay', () => {
-    it('returns direct estimated match', () => {
-      const fu = makeFu({
-        estimatedAmountMg: 15000,
-        estimatedSource: PrintFilamentSourceMeasurement.Weight,
-      });
-      const result = getEstimatedPreferredDisplay(
-        fu,
-        PrintFilamentSourceMeasurement.Weight
-      )!;
-      expect(result.displayString).toBe('15.0g');
-      expect(result.isEstimated).toBe(true);
-      expect(result.isFallback).toBe(false);
-    });
-
-    it('converts estimated source to preferred unit', () => {
-      const fu = makeFu({
-        estimatedLengthInM: 5,
-        estimatedSource: PrintFilamentSourceMeasurement.Length,
-        filament: STANDARD_FILAMENT as any,
-      });
-      const result = getEstimatedPreferredDisplay(
-        fu,
-        PrintFilamentSourceMeasurement.Weight
-      )!;
-      expect(result.isEstimated).toBe(true);
-      expect(result.isFallback).toBe(false);
-    });
-
-    it('returns null when no estimated data', () => {
-      const fu = makeFu({
-        amountMg: 10000,
-        source: PrintFilamentSourceMeasurement.Weight,
-      });
-      expect(
-        getEstimatedPreferredDisplay(fu, PrintFilamentSourceMeasurement.Weight)
-      ).toBeNull();
-    });
-  });
 });
 
 // printlog-bridge#97: a resin row is measured in mL. Whatever unit the reader prefers, it shows
@@ -468,15 +369,6 @@ describe('volume-sourced (resin) usage', () => {
           expect(result.isEstimated).toBe(true);
           expect(result.isFallback).toBe(false);
           expect(result.fallbackTooltip).toBeNull();
-        });
-
-        it(`shows each side in mL for preferred unit ${unit}`, () => {
-          expect(getActualPreferredDisplay(fu, unit)!.displayString).toBe(
-            '42.5mL'
-          );
-          const estimate = getEstimatedPreferredDisplay(fu, unit)!;
-          expect(estimate.displayString).toBe('40.0mL');
-          expect(estimate.isFallback).toBe(false);
         });
       }
     });

@@ -1340,10 +1340,6 @@ export class PrintListComponent implements OnInit, OnDestroy {
     }
   }
 
-  public navigateToPrint(printId: number): void {
-    this.router.navigate([printId], { relativeTo: this.activatedRoute });
-  }
-
   public getPrintEndDate(print: PrintSummary) {
     if (
       print.startDate &&
@@ -1431,23 +1427,6 @@ export class PrintListComponent implements OnInit, OnDestroy {
     } else {
       return (price as FilamentPriceInvalid).message;
     }
-  }
-
-  public getTotalFilamentCost(filamentUsage: PrintFilamentSummaryDto[]) {
-    const defaultPrice = this.defaultFilamentPriceSetting?.value ?? null;
-
-    const symbol = this.preferredCurrencySymbolSetting?.value ?? '$';
-
-    const total = this.printService.calculateTotalPrintCost(
-      filamentUsage,
-      symbol,
-      defaultPrice
-    );
-
-    if (total.total.valid) {
-      return `${total.total.formattedPrice}`;
-    }
-    return '';
   }
 
   public getElectricityCost(print: PrintSummary): string {

@@ -94,11 +94,6 @@ export class PrinterMaintenanceService {
     });
   }
 
-  getPrinterMaintenanceEntry(entryId: string): Observable<any> {
-    const url = `${this.baseApi}/api/PrinterMaintenance/${entryId}`;
-    return this.http.get(url);
-  }
-
   addPrinterMaintenanceEntry(
     entry: AddPrinterMaintenanceDto
   ): Observable<PrinterMaintenanceDto> {

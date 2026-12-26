@@ -14,7 +14,6 @@ class ProdShapedQrCodeService extends QrCodeService {
   override importQrcode(): Promise<typeof import('qrcode')> {
     const api = {
       toString: () => Promise.resolve('<svg>default-export</svg>'),
-      toDataURL: () => Promise.resolve('data:image/png;base64,default'),
     };
     // Default-only, null-prototype namespace (matches the split prod chunk).
     const ns = Object.assign(Object.create(null), { default: api });
@@ -40,14 +39,6 @@ describe('QrCodeService', () => {
       const svg = await prodService.generateSvg('https://example.com/x');
       expect(svg).toBe('<svg>default-export</svg>');
     });
-
-    it('unwraps .default for generateDataUrl too', async () => {
-      const prodService = new ProdShapedQrCodeService();
-      const dataUrl = await prodService.generateDataUrl(
-        'https://example.com/x'
-      );
-      expect(dataUrl).toBe('data:image/png;base64,default');
-    });
   });
 
   describe('generateSvg', () => {
@@ -69,16 +60,6 @@ describe('QrCodeService', () => {
 
       expect(svg).toBeTruthy();
       expect(svg).toContain('<svg');
-    });
-  });
-
-  describe('generateDataUrl', () => {
-    it('should generate a valid data URL', async () => {
-      const data = 'https://example.com/test';
-      const dataUrl = await service.generateDataUrl(data);
-
-      expect(dataUrl).toBeTruthy();
-      expect(dataUrl).toMatch(/^data:image\/png;base64,/);
     });
   });
 

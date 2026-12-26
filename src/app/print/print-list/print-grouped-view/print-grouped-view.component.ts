@@ -32,7 +32,6 @@ import {
 import {
   ElectricityCostValid,
   FilamentPriceValid,
-  PrintFilamentSummaryDto,
   PrintFilamentSourceMeasurement,
   PrintService,
   PrintStatus,
@@ -320,7 +319,7 @@ export class PrintGroupedViewComponent implements OnInit {
     this.loadFeed();
   }
 
-  onProjectToggle(projectId: string, _totalPrintCount: number): void {
+  onProjectToggle(projectId: string): void {
     const map = new Map(this.expandedProjectPrints());
     if (map.has(projectId)) {
       map.delete(projectId);

@@ -1,8 +1,4 @@
-import {
-  formatTickDate,
-  parseLocalDate,
-  tickCountForWidth,
-} from './chart-axis';
+import { formatTickDate, parseLocalDate } from './chart-axis';
 
 describe('parseLocalDate', () => {
   it('keeps a date-only value on its civil date regardless of timezone', () => {
@@ -24,26 +20,6 @@ describe('parseLocalDate', () => {
   it('leaves values carrying a time component to the normal parser', () => {
     const parsed = parseLocalDate('2026-07-01T12:00:00Z');
     expect(parsed.getTime()).toBe(Date.parse('2026-07-01T12:00:00Z'));
-  });
-});
-
-describe('tickCountForWidth', () => {
-  it('thins ticks on narrow charts rather than overlapping labels', () => {
-    expect(tickCountForWidth(320)).toBeLessThanOrEqual(4);
-    expect(tickCountForWidth(1440)).toBeGreaterThanOrEqual(8);
-  });
-
-  it('never returns fewer than two ticks', () => {
-    expect(tickCountForWidth(0)).toBe(2);
-    expect(tickCountForWidth(40)).toBe(2);
-  });
-
-  it('increases monotonically with width', () => {
-    const widths = [320, 480, 768, 1024, 1440, 1920];
-    const counts = widths.map(tickCountForWidth);
-    for (let i = 1; i < counts.length; i++) {
-      expect(counts[i]).toBeGreaterThanOrEqual(counts[i - 1]);
-    }
   });
 });
 

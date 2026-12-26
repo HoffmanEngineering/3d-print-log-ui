@@ -51,10 +51,6 @@ export class SlicerRegistry {
     inject(CrealityPrintFileParserService),
   ];
 
-  getSupportedSlicerNames(): string[] {
-    return this.parsers.map((p) => p.slicerName);
-  }
-
   resolve(gcode: string): ResolvedParser {
     const windowed = trimGcodeWindow(gcode);
 

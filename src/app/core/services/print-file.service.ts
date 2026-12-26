@@ -163,12 +163,4 @@ export class PrintFileService {
     }
     return { valid: true };
   }
-
-  static getAllowedExtensions(): string[] {
-    return [...PrintFileService.ALLOWED_EXTENSIONS];
-  }
-
-  static getMaxFileSizeBytes(): number {
-    return PrintFileService.MAX_FILE_SIZE_BYTES;
-  }
 }

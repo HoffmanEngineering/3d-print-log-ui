@@ -5,7 +5,6 @@ import {
   OnDestroy,
   computed,
   effect,
-  inject,
   input,
   output,
   signal,

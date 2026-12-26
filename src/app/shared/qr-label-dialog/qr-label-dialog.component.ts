@@ -280,7 +280,6 @@ export class QrLabelDialogComponent implements OnInit, OnDestroy {
     const pages = this.pages();
     const paperDims = this.paperDimensions();
     const cols = this.columns();
-    const rows = this.rows();
     const size = this.labelSize();
 
     const pagesHtml = pages

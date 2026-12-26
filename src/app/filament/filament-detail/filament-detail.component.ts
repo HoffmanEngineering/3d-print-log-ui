@@ -1483,14 +1483,6 @@ export class FilamentDetailComponent
       });
   }
 
-  public getMaterialCategoryName(nickname: string): string {
-    const category = this.materialCategories.find((m) => {
-      return m.nickname === nickname;
-    });
-
-    return category?.name ?? '';
-  }
-
   public printQrLabel(): void {
     const filamentId = this.filamentForm.get('id')?.value;
     if (!filamentId) {

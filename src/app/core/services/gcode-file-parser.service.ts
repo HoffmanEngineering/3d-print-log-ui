@@ -3,7 +3,6 @@ import { MatDialog } from '@angular/material/dialog';
 import { ToastrService } from 'ngx-toastr';
 import { PrintDetail } from 'src/app/core/services/print.service';
 import { GcodeViewerModalComponent } from 'src/app/shared/gcode-viewer-modal/gcode-viewer-modal.component';
-import { ParserUnavailableDialogComponent } from 'src/app/shared/parser-unavailable-dialog/parser-unavailable-dialog.component';
 import { ParsedNewPrint } from './file-parsers/core/gcode-new-print-parser';
 import { SlicerRegistry } from './file-parsers/core/slicer-registry';
 import { LoggingService } from './logging.service';
@@ -27,10 +26,6 @@ export class GcodeFileParserService {
   private readonly registry = inject(SlicerRegistry);
   private readonly dialog = inject(MatDialog);
   private readonly toastrService = inject(ToastrService);
-
-  public getSupportedSlicers(): string[] {
-    return this.registry.getSupportedSlicerNames();
-  }
 
   public async parse(
     gcode: string,
@@ -91,14 +86,6 @@ export class GcodeFileParserService {
       });
 
       dialogRef.afterClosed().subscribe((result) => resolve(result));
-    });
-  }
-
-  showParserUnavailableDialog() {
-    this.dialog.open(ParserUnavailableDialogComponent, {
-      minWidth: 300,
-      maxWidth: 450,
-      data: { supportedSlicers: this.getSupportedSlicers().join(', ') },
     });
   }
 }

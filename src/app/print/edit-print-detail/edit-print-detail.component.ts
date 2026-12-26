@@ -178,22 +178,6 @@ export interface PrintImageValue {
   displayOrder?: number;
 }
 
-export interface PrintFilamentUsageFormValue {
-  id: string;
-  amountG: number | null;
-  lengthInM: number | null;
-  volumeMl: number | null;
-  source: PrintFilamentSourceMeasurement;
-  estimatedAmountG: number | null;
-  estimatedLengthInM: number | null;
-  estimatedVolumeMl: number | null;
-  estimatedSource: PrintFilamentSourceMeasurement;
-  filament: FilamentSummary | null;
-  notes: string | null;
-  slot: number | null;
-  actualIsEstimate: boolean;
-}
-
 export type FilamentUsageFormGroup = FormGroup<{
   id: FormControl<string>;
   amountG: FormControl<number | null>;
@@ -209,28 +193,6 @@ export type FilamentUsageFormGroup = FormGroup<{
   slot: FormControl<number | null>;
   actualIsEstimate: FormControl<boolean>;
 }>;
-
-export interface PrintFormValue {
-  id: number | null;
-  title: string;
-  printerId: number | null;
-  startDate: Date;
-  startTime: string;
-  estimatedPrintTimeInSeconds: string | null;
-  estimatedFilamentUsageG: number | null;
-  printTimeInSeconds: string | null;
-  filamentUsageG: number | null;
-  filamentType: string;
-  filamentUsage: PrintFilamentUsageFormValue[];
-  notes: string;
-  url: string;
-  fileName: string;
-  status: PrintStatus;
-  viewStatus: PrintViewStatus;
-  images: PrintImageValue[];
-  allowComments: boolean;
-  allowFileDownloads: boolean;
-}
 
 /**
  * An amount the print does not have (a G-code import sets no actual amount) loads as empty.
@@ -2782,13 +2744,6 @@ export class EditPrintDetailComponent
     // Mark both as dirty since data changed
     fromGroup.markAsDirty();
     toGroup.markAsDirty();
-  }
-
-  public compareByFilamentId(
-    itemOne: FilamentSummary,
-    itemTwo: FilamentSummary
-  ) {
-    return itemOne && itemTwo && itemOne.id === itemTwo.id;
   }
 
   getPreferredUnitSecondaryDisplay(

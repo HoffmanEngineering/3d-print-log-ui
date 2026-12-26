@@ -78,9 +78,6 @@ describe('PrinterMaintenanceComponent', () => {
       deletePrinterMaintenanceEntry: vi
         .fn()
         .mockName('PrinterMaintenanceService.deletePrinterMaintenanceEntry'),
-      getPrinterMaintenanceEntry: vi
-        .fn()
-        .mockName('PrinterMaintenanceService.getPrinterMaintenanceEntry'),
       updatePrinterMaintenanceEntry: vi
         .fn()
         .mockName('PrinterMaintenanceService.updatePrinterMaintenanceEntry'),

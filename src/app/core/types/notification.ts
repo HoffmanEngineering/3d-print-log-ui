@@ -32,7 +32,3 @@ export interface UnreadCountResponse {
   /** How many of the unread notifications are achievements: the celebration signal. */
   unreadAchievementCount?: number;
 }
-
-export interface MarkNotificationsReadRequest {
-  notificationIds: string[];
-}

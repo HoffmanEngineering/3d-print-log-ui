@@ -115,10 +115,7 @@
                   class="expand-btn mobile-expand-btn"
                   (click)="
                     $event.stopPropagation();
-                    onProjectToggle(
-                      row.item.projectId!,
-                      row.item.printCount ?? 0
-                    )
+                    onProjectToggle(row.item.projectId!)
                   "
                   [attr.aria-label]="
                     (expandedProjectPrints().has(row.item.projectId!)
@@ -708,8 +705,7 @@
               mat-stroked-button
               class="expand-btn"
               (click)="
-                $event.stopPropagation();
-                onProjectToggle(row.item.projectId!, row.item.printCount ?? 0)
+                $event.stopPropagation(); onProjectToggle(row.item.projectId!)
               "
               [attr.aria-label]="
                 (expandedProjectPrints().has(row.item.projectId!)

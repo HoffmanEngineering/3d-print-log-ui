@@ -450,23 +450,6 @@ export class FilamentService {
     );
   }
 
-  /**
-   * Add an adjustment to a filament. Optionally set the isActive flag.
-   */
-  addAdjustmentAmount(
-    filamentId: string,
-    adjustmentValue: number,
-    note: string,
-    isActive?: boolean
-  ): Observable<FilamentDetail> {
-    return this.addAdjustment(
-      filamentId,
-      () => adjustmentValue,
-      note,
-      isActive
-    );
-  }
-
   /** `amountFor` reads the fetched detail; null adds no adjustment. */
   private addAdjustment(
     filamentId: string,

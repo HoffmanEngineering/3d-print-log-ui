@@ -29,7 +29,7 @@ import {
 import { PagedList } from 'src/app/core/types/paging';
 import {
   ProjectService,
-  ProjectSummaryDto,
+  ProjectLookupDto,
   ProjectStatus,
 } from 'src/app/core/services/project.service';
 
@@ -74,7 +74,7 @@ export class ProjectSelectorComponent implements OnInit {
   readonly ProjectStatus = ProjectStatus;
 
   searchControl = new FormControl<string>('');
-  readonly filteredProjects = signal<ProjectSummaryDto[]>([]);
+  readonly filteredProjects = signal<ProjectLookupDto[]>([]);
   readonly selectedProject = signal<ProjectSelection | null>(null);
   readonly showNewOption = signal(false);
   readonly isDefaultView = signal(true);
@@ -135,12 +135,12 @@ export class ProjectSelectorComponent implements OnInit {
           const lookup =
             q.length === 0
               ? (this.isDefaultView.set(true),
-                this.projectService.getProjectSummaries(1, 25, {
+                this.projectService.getProjectLookup(1, 25, {
                   status: ProjectStatus.InProgress,
                   sortBy: 'updatedDate',
                 }))
               : (this.isDefaultView.set(false),
-                this.projectService.getProjectSummaries(1, 25, { search: q }));
+                this.projectService.getProjectLookup(1, 25, { search: q }));
 
           // catchError sits on the INNER observable. On the outer pipe it would
           // terminate the stream and the input would stop searching altogether.
@@ -155,7 +155,7 @@ export class ProjectSelectorComponent implements OnInit {
                   totalCount: 0,
                 },
                 items: [],
-              } as PagedList<ProjectSummaryDto>);
+              } as PagedList<ProjectLookupDto>);
             })
           );
         }),
@@ -191,7 +191,7 @@ export class ProjectSelectorComponent implements OnInit {
     this.searchControl.setValue(projectName, { emitEvent: false });
   }
 
-  selectExistingProject(project: ProjectSummaryDto): void {
+  selectExistingProject(project: ProjectLookupDto): void {
     const selection: ProjectSelection = {
       type: 'existing',
       projectId: project.id,

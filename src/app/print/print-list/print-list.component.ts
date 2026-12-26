@@ -23,7 +23,7 @@ import {
 import { debounce } from 'lodash-es';
 import { ActiveToast, ToastrService } from 'ngx-toastr';
 import { Subject, Subscription } from 'rxjs';
-import { filter, finalize, map, take } from 'rxjs/operators';
+import { filter, finalize, take } from 'rxjs/operators';
 import { setIfChanged } from 'src/app/core/utils/set-if-changed';
 import {
   FilamentService,
@@ -31,10 +31,7 @@ import {
 } from 'src/app/core/services/filament.service';
 import { GcodeFileParserService } from 'src/app/core/services/gcode-file-parser.service';
 import { LoggingService } from 'src/app/core/services/logging.service';
-import {
-  PrinterService,
-  PrinterSummary,
-} from 'src/app/core/services/printer.service';
+import { PrinterSummary } from 'src/app/core/services/printer.service';
 import { DeferredSkeletonController } from 'src/app/shared/skeleton/deferred-skeleton';
 import { volumeTotalLabel } from 'src/app/shared/utils/filament-display.utils';
 import {
@@ -207,7 +204,6 @@ export function resetAddPrinterToastShown(): void {
 export class PrintListComponent implements OnInit, OnDestroy {
   private activatedRoute = inject(ActivatedRoute);
   private readonly changeDetector = inject(ChangeDetectorRef);
-  private printerService = inject(PrinterService);
   private toastrService = inject(ToastrService);
   private titleService = inject(Title);
   private router = inject(Router);
@@ -710,29 +706,11 @@ export class PrintListComponent implements OnInit, OnDestroy {
       if (this.activeFilterCount() > 0) {
         this.isFilterPanelOpen.set(true);
       }
-    });
 
-    /**
-     * Show the Add Printer prompt if needed.
-     */
-    this.subscriptions.add(
-      this.printerService
-        .getCurrentUserPrinterSummaries(1, 1, '', false)
-        .pipe(map((page) => page.paging.totalCount === 0))
-        .subscribe({
-          next: (shouldShowPrompt) => {
-            this.hasPrinters.set(!shouldShowPrompt);
-            this.syncAddPrinterPrompt();
-          },
-          error: (error) => {
-            // A failed lookup must not leave the first-run user staring at a
-            // blank page, so assume they have printers and offer Add print.
-            this.loggingService.logException(error);
-            this.hasPrinters.set(true);
-            this.syncAddPrinterPrompt();
-          },
-        })
-    );
+      // The resolved list is every active printer, up to 100, so an empty one means there are none.
+      this.hasPrinters.set(data.printers.length > 0);
+      this.syncAddPrinterPrompt();
+    });
 
     this.mobileQuery = this.media.matchMedia('(max-width: 800px)');
 

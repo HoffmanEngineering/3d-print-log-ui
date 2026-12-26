@@ -72,6 +72,7 @@ import { MatSelect, MatOption } from '@angular/material/select';
 import { PrinterAvatarComponent } from '../../shared/printer-avatar/printer-avatar.component';
 import { MatChipSet, MatChip, MatChipRemove } from '@angular/material/chips';
 import { MatTooltip } from '@angular/material/tooltip';
+import { PRINT_LIST_VIEW_MODE_KEY } from '../resolvers/print-list.resolver';
 import { PrintListHintSlotComponent } from './print-list-hint-slot/print-list-hint-slot.component';
 import {
   MatButtonToggleGroup,
@@ -360,10 +361,8 @@ export class PrintListComponent implements OnInit, OnDestroy {
     return ['select', ...this.displayedColumns()];
   }
 
-  private readonly VIEW_MODE_KEY = 'print_list_view_mode';
-
   private _viewMode: 'list' | 'grouped' =
-    (localStorage.getItem('print_list_view_mode') as 'list' | 'grouped') ??
+    (localStorage.getItem(PRINT_LIST_VIEW_MODE_KEY) as 'list' | 'grouped') ??
     'list';
 
   get viewMode(): 'list' | 'grouped' {
@@ -373,7 +372,7 @@ export class PrintListComponent implements OnInit, OnDestroy {
   set viewMode(value: 'list' | 'grouped') {
     const previous = this._viewMode;
     this._viewMode = value;
-    localStorage.setItem(this.VIEW_MODE_KEY, value);
+    localStorage.setItem(PRINT_LIST_VIEW_MODE_KEY, value);
 
     // updateFilter() skips the flat fetch while grouped is selected, so the
     // rows still on hand are whatever the last list-view load produced — stale
@@ -681,8 +680,11 @@ export class PrintListComponent implements OnInit, OnDestroy {
       this.defaultElectricityWattageSetting =
         data.defaultElectricityWattageSetting;
 
-      const pagedResponse: PagedList<PrintSummary> = data.printList;
-      this.handlePagedList(pagedResponse);
+      // Null when the list opened grouped: see onGroupedFeedLoaded().
+      const pagedResponse: PagedList<PrintSummary> | null = data.printList;
+      if (pagedResponse) {
+        this.handlePagedList(pagedResponse);
+      }
 
       this.printers.set(data.printers);
       this.filaments = data.filaments;
@@ -809,6 +811,20 @@ export class PrintListComponent implements OnInit, OnDestroy {
     this.pageSize.set(response.paging.pageSize);
     this.totalCount.set(response.paging.totalCount);
 
+    this.printListLoaded = true;
+    this.syncAddPrinterPrompt();
+  }
+
+  /**
+   * The grouped view's count stands in for the flat page's until one is loaded. Both are zero for
+   * the same users, which is all the add-printer prompt asks of it.
+   */
+  onGroupedFeedLoaded(totalCount: number): void {
+    if (this.hasLoadedOnce()) {
+      return;
+    }
+
+    this.totalCount.set(totalCount);
     this.printListLoaded = true;
     this.syncAddPrinterPrompt();
   }

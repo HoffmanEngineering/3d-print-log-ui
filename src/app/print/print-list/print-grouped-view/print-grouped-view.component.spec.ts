@@ -169,6 +169,15 @@ describe('PrintGroupedViewComponent', () => {
     ref = fixture.componentRef;
   });
 
+  it('reports how many rows matched when the feed loads', () => {
+    const totals: number[] = [];
+    component.feedLoaded.subscribe((total) => totals.push(total));
+
+    fixture.detectChanges();
+
+    expect(totals).toEqual([component.feed()!.paging.totalCount]);
+  });
+
   it('calls getGroupedFeed on init with default inputs', async () => {
     vi.useFakeTimers();
     fixture.detectChanges();

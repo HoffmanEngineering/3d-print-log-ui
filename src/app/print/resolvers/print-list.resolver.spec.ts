@@ -3,7 +3,10 @@ import { TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot } from '@angular/router';
 import { of } from 'rxjs';
 import { PrintService } from 'src/app/core/services/print.service';
-import { printListResolver } from './print-list.resolver';
+import {
+  PRINT_LIST_VIEW_MODE_KEY,
+  printListResolver,
+} from './print-list.resolver';
 import { runResolver } from 'src/app/core/resolvers/testing/run-resolver';
 
 describe('printListResolver', () => {
@@ -59,6 +62,25 @@ describe('printListResolver', () => {
     const args = vi.mocked(printService.getPrintSummaries).mock.lastCall;
     expect(+args[0]).toBe(3);
     expect(+args[1]).toBe(25);
+  });
+
+  describe('when the list opens grouped by project', () => {
+    afterEach(() => localStorage.removeItem(PRINT_LIST_VIEW_MODE_KEY));
+
+    it('fetches nothing: the grouped view loads its own feed', () => {
+      localStorage.setItem(PRINT_LIST_VIEW_MODE_KEY, 'grouped');
+
+      expect(runResolver(printListResolver, routeWith({}))).toBeNull();
+      expect(printService.getPrintSummaries).not.toHaveBeenCalled();
+    });
+
+    it('still fetches for the flat view', () => {
+      localStorage.setItem(PRINT_LIST_VIEW_MODE_KEY, 'list');
+
+      runResolver(printListResolver, routeWith({}));
+
+      expect(printService.getPrintSummaries).toHaveBeenCalledTimes(1);
+    });
   });
 
   it('passes no range when only one end is present', () => {

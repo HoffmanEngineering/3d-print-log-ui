@@ -61,6 +61,8 @@ import {
   PrintListComponent,
   resetAddPrinterToastShown,
 } from './print-list.component';
+import { PRINT_LIST_VIEW_MODE_KEY } from '../resolvers/print-list.resolver';
+import { ProjectService } from 'src/app/core/services/project.service';
 import { PrintListHintSlotComponent } from './print-list-hint-slot/print-list-hint-slot.component';
 import { PrintEmptyStateComponent } from './print-empty-state/print-empty-state.component';
 
@@ -699,6 +701,75 @@ describe('PrintListComponent', () => {
 
       expect(component.isBusy()).toBe(false);
       expect(component.isLoading()).toBe(false);
+    });
+  });
+
+  /** The resolver answers null here: see printListResolver. */
+  describe('opened grouped by project, with no flat page loaded', () => {
+    const openGrouped = (groupedTotal: number) => {
+      localStorage.setItem(PRINT_LIST_VIEW_MODE_KEY, 'grouped');
+      TestBed.inject(ActivatedRoute).data = of({
+        printList: null,
+        printers: [],
+        filaments: [],
+      });
+      vi.spyOn(
+        TestBed.inject(ProjectService),
+        'getGroupedFeed'
+      ).mockReturnValue(
+        of({
+          items: [],
+          paging: {
+            currentPage: 1,
+            pageSize: 10,
+            totalCount: groupedTotal,
+            totalPages: 1,
+          },
+        })
+      );
+      fixture = TestBed.createComponent(PrintListComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+    };
+
+    afterEach(() => localStorage.removeItem(PRINT_LIST_VIEW_MODE_KEY));
+
+    it('fetches the flat page when switched to it, and shows its rows', async () => {
+      openGrouped(3);
+      expect(mockPrintService.getPrintSummaries).not.toHaveBeenCalled();
+      mockPrintService.getPrintSummaries.mockReturnValue(
+        of({
+          items: [],
+          paging: {
+            currentPage: 1,
+            pageSize: 10,
+            totalCount: 7,
+            totalPages: 1,
+          },
+        })
+      );
+
+      component.viewMode = 'list';
+      await vi.waitFor(() => expect(component.totalCount()).toBe(7));
+
+      expect(mockPrintService.getPrintSummaries).toHaveBeenCalledTimes(1);
+      expect(component.isLoading()).toBe(false);
+    });
+
+    it('still prompts for a printer when the user has prints but no printer', () => {
+      const mockToastrService = withNoPrinters();
+
+      openGrouped(3);
+
+      expect(mockToastrService.info).toHaveBeenCalledTimes(1);
+    });
+
+    it('leaves the prompt to the empty state when there are no prints either', () => {
+      const mockToastrService = withNoPrinters();
+
+      openGrouped(0);
+
+      expect(mockToastrService.info).not.toHaveBeenCalled();
     });
   });
 

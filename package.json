@@ -93,7 +93,7 @@
     "lint-staged": "^15.5.2",
     "playwright": "^1.65.2",
     "prettier": "3.3.3",
-    "sharp": "^0.35.3",
+    "sharp": "^0.35.6",
     "source-map-explorer": "^2.5.3",
     "start-server-and-test": "^3.0.13",
     "turndown": "^7.2.4",

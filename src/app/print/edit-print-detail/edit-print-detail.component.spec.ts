@@ -1793,6 +1793,133 @@ describe('EditPrintDetailComponent', () => {
 
     afterEach(() => editor?.destroy());
 
+    describe('matching slicer usage to loaded tool slots', () => {
+      const spool = (slot: number) => ({
+        id: `loaded-${slot}`,
+        slot,
+        filament: {
+          id: `spool-${slot}`,
+          displayName: `Spool T${slot}`,
+          materialType: 'PLA',
+        } as FilamentSummary,
+      });
+      const usage = (slot: number | null) => ({
+        ...curaPrint.filamentUsage[0],
+        filament: OTHER_FILAMENT,
+        slot,
+        estimatedAmountMg: slot === 2 ? 23000 : 12000,
+      });
+      const rowSpools = (form: EditPrintDetailComponent) =>
+        form.filamentUsage.controls.map(
+          (row) => row.controls.filament.value?.id
+        );
+
+      for (const onLoad of [true, false]) {
+        describe(onLoad ? 'on initial load' : 'after changing printers', () => {
+          function open(slots: (number | null)[], loadedSlots: number[]) {
+            printerService.getLoadedFilamentForPrinter.mockReturnValue(
+              of(loadedSlots.map(spool))
+            );
+            const form = openEditor({
+              print: {
+                ...curaPrint,
+                printerId: onLoad ? 7 : null,
+                filamentUsage: slots.map(usage),
+              },
+              printers: [printer(7, 'XL')],
+            });
+            if (!onLoad) {
+              form.printForm.controls.printerId.setValue(7);
+            }
+            return form;
+          }
+
+          it('keeps T0 and T2 usage on their own spools without adding unused tools', () => {
+            const form = open([0, 2], [3, 2, 1, 0]);
+
+            expect(rowSpools(form)).toEqual(['spool-0', 'spool-2']);
+            expect(
+              form.getPrintFromForm().filamentUsage.map((row) => ({
+                slot: row.slot,
+                estimatedAmountMg: row.estimatedAmountMg,
+              }))
+            ).toEqual([
+              { slot: 0, estimatedAmountMg: 12000 },
+              { slot: 2, estimatedAmountMg: 23000 },
+            ]);
+          });
+
+          it('leaves an empty slot as Other instead of using the next loaded spool', () => {
+            const form = open([0, 1, 2], [0, 2]);
+
+            expect(rowSpools(form)).toEqual([
+              'spool-0',
+              OTHER_FILAMENT.id,
+              'spool-2',
+            ]);
+          });
+
+          it('uses position for an older payload without tool slots', () => {
+            const form = open([null, null], [0, 1, 2]);
+
+            expect(rowSpools(form)).toEqual(['spool-0', 'spool-1', 'spool-2']);
+          });
+
+          it('keeps the used slots as Other when the printer has no loaded spools', () => {
+            const form = open([0, 2], []);
+
+            expect(rowSpools(form)).toEqual([
+              OTHER_FILAMENT.id,
+              OTHER_FILAMENT.id,
+            ]);
+          });
+
+          it('uses position only for the unslotted row in a mixed payload', () => {
+            const form = open([2, null], [0, 1, 2]);
+
+            expect(rowSpools(form)).toEqual(['spool-2', 'spool-1']);
+          });
+        });
+      }
+
+      it('preserves a resolved spool on initial load while filling Other rows', () => {
+        printerService.getLoadedFilamentForPrinter.mockReturnValue(
+          of([spool(0), spool(2)])
+        );
+        const form = openEditor({
+          print: {
+            ...curaPrint,
+            printerId: 7,
+            filamentUsage: [
+              usage(0),
+              { ...curaPrint.filamentUsage[0], slot: 2 },
+            ],
+          },
+          printers: [printer(7, 'XL')],
+        });
+
+        expect(rowSpools(form)).toEqual(['spool-0', 'spool-1']);
+      });
+
+      it('clears an earlier match when the next printer has that slot empty', () => {
+        printerService.getLoadedFilamentForPrinter.mockImplementation((id) =>
+          of(id === 7 ? [spool(0), spool(2)] : [spool(0)])
+        );
+        const form = openEditor({
+          print: {
+            ...curaPrint,
+            printerId: 7,
+            filamentUsage: [usage(0), usage(2)],
+          },
+          printers: [printer(7, 'XL'), printer(8, 'Other XL')],
+        });
+
+        form.printForm.controls.printerId.setValue(8);
+
+        expect(rowSpools(form)).toEqual(['spool-0', OTHER_FILAMENT.id]);
+      });
+    });
+
     describe('adding a printer from the printer select', () => {
       it('offers "+ Add a printer" after the printers', async () => {
         vi.useFakeTimers();

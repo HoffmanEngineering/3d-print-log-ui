@@ -638,6 +638,10 @@ export class EditPrintDetailComponent
             if (this.printForm.get('printerId').value !== printerIdOnLoad) {
               return;
             }
+            if (this.applySlottedUsage(loadedFilament, true)) {
+              this.filamentUsage.markAsPristine();
+              return;
+            }
             const defaultMeasureType =
               this.getDefaultMeasureTypeForSelectedPrinter(printerIdOnLoad);
 
@@ -908,10 +912,45 @@ export class EditPrintDetailComponent
     this.usageRefills.next(printerId);
   }
 
+  /**
+   * A slicer's per-tool rows define which slots were used. Never fill a missing slot from a
+   * neighbour or add unused tools; payloads without slots keep the legacy positional refill.
+   */
+  private applySlottedUsage(
+    loadedFilament: PrinterFilamentSummaryDto[],
+    onlyEmptyRows = false
+  ): boolean {
+    const rows = this.filamentUsage.controls;
+    if (!rows.some((row) => row.controls.slot.value !== null)) {
+      return false;
+    }
+
+    rows.forEach((row, index) => {
+      const filament = row.controls.filament.value;
+      if (onlyEmptyRows && filament && filament.id !== EMPTY_GUID) {
+        return;
+      }
+      const slot = row.controls.slot.value;
+      const loaded =
+        slot === null
+          ? loadedFilament[index]
+          : loadedFilament.find((spool) => spool.slot === slot);
+      row.controls.filament.setValue(
+        loaded?.filament ??
+          (EditPrintDetailComponent.OTHER_FILAMENT_OPTION as FilamentSummary)
+      );
+    });
+    this.changeDetector.markForCheck();
+    return true;
+  }
+
   private applyLoadedFilament(
     printerId: number | null,
     loadedFilament: PrinterFilamentSummaryDto[]
   ): void {
+    if (this.applySlottedUsage(loadedFilament)) {
+      return;
+    }
     const defaultMeasureType =
       this.getDefaultMeasureTypeForSelectedPrinter(printerId);
 
